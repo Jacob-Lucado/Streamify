@@ -672,7 +672,7 @@ public partial class WindowSetupWizard
         string folder = FolderPicker.PickFolder(
             this,
             Loc("window_settings_folder_song_output", "Path where the text file will be located."),
-            string.IsNullOrEmpty(Settings.Directory) ? AppPaths.GetAppDirectory() : Settings.Directory);
+            string.IsNullOrEmpty(Settings.Directory) ? AppPaths.GetDataDirectory() : Settings.Directory);
         if (string.IsNullOrEmpty(folder))
             return;
         Settings.Directory = folder;

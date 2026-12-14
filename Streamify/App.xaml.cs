@@ -369,6 +369,9 @@ namespace Streamify
             currentDomain.UnhandledException += MyHandler;
             base.OnStartup(e);
 
+            // Settings live in Documents\Streamify now, not beside the exe. Bring over anything an older build left there.
+            AppPaths.MoveOldDataIfNeeded();
+
             string exePath = AppPaths.GetExecutablePath();
 
             // Determine the default culture. You can use CultureInfo.CurrentUICulture or a fixed one like "en".

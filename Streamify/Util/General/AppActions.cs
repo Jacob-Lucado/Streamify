@@ -176,7 +176,7 @@ internal static class AppActions
         ShellHelper.OpenPath(Logger.LogDirectoryPath);
 
     public static void OpenAppFolder() =>
-        ShellHelper.OpenPath(Directory.GetCurrentDirectory());
+        ShellHelper.OpenPath(AppPaths.GetDataDirectory());
 
     public static void OpenWebServerUrl()
     {

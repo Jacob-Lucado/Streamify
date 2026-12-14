@@ -265,7 +265,7 @@ namespace Streamify.Util.Configuration
 
         public static void WriteConfig(ConfigTypes configType, object o, string path = null, bool isBackup = false)
         {
-            path ??= AppPaths.GetAppDirectory();
+            path ??= AppPaths.GetDataDirectory();
             Directory.CreateDirectory(path);
 
             ISerializer serializer = new SerializerBuilder()
@@ -494,7 +494,7 @@ namespace Streamify.Util.Configuration
 
         public static void ReadConfig(string path = null)
         {
-            path ??= AppPaths.GetAppDirectory();
+            path ??= AppPaths.GetDataDirectory();
             IDeserializer deserializer = new DeserializerBuilder()
                 .WithNamingConvention(CamelCaseNamingConvention.Instance)
                 //.WithTypeConverter(new SingleStringToListConverter())
@@ -689,10 +689,10 @@ namespace Streamify.Util.Configuration
             Func<SpotifyCredentials, bool> shouldRewrite,
             Func<SpotifyCredentials, SpotifyCredentials> transform)
         {
-            List<string> files = [Path.Combine(AppPaths.GetAppDirectory(), "SpotifyCredentials.bak")];
+            List<string> files = [Path.Combine(AppPaths.GetDataDirectory(), "SpotifyCredentials.bak")];
             try
             {
-                foreach (string root in new[] { AppPaths.GetAppDirectory(), GlobalObjects.RootDirectory }.Distinct())
+                foreach (string root in new[] { AppPaths.GetDataDirectory(), GlobalObjects.RootDirectory }.Distinct())
                 {
                     string backupRoot = Path.Combine(root, "Backup");
                     if (Directory.Exists(backupRoot))
@@ -788,7 +788,7 @@ namespace Streamify.Util.Configuration
         /// <summary>Load blocked artists from YAML without keeping them on <see cref="Settings.CurrentConfig"/>.</summary>
         public static BlockedSpotifyArtists LoadBlockedSpotifyArtists(string path = null)
         {
-            path ??= AppPaths.GetAppDirectory();
+            path ??= AppPaths.GetDataDirectory();
             IDeserializer deserializer = new DeserializerBuilder()
                 .WithNamingConvention(CamelCaseNamingConvention.Instance)
                 .WithTypeConverter(new ListStringOrObjectConverter<BlockedArtist>(s => new BlockedArtist { Name = s }))

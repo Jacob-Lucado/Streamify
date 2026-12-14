@@ -63,7 +63,7 @@ namespace Streamify.Util.SoundCloud
         public static bool IsReady { get; private set; }
         public static RequestObject PlayingRequest => _playingRequest;
 
-        private static string StatePath => Path.Combine(AppPaths.GetAppDirectory(), "soundcloud.json");
+        private static string StatePath => Path.Combine(AppPaths.GetDataDirectory(), "soundcloud.json");
 
         private static SavedState Saved
         {

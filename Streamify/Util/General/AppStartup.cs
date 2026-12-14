@@ -119,23 +119,21 @@ public static class AppStartup
             return false;
         }
 
-        if (string.IsNullOrEmpty(assemblyLocation) ||
-            (!assemblyLocation.Contains(@"C:\Program Files") &&
-             !assemblyLocation.Contains(@"C:\Program Files (x86)") &&
-             !assemblyLocation.Contains(@"C:\ProgramData")))
-            return true;
-
+        // Settings are saved in the data folder (Documents\Streamify), so the exe itself can live anywhere. Just make sure we can write there.
+        string dataDir = AppPaths.GetDataDirectory();
+        Logger.Info(LogSource.Core, $"DATA: {dataDir}");
         try
         {
-            File.WriteAllText(Path.Combine(assemblyLocation, "test.txt"), "test");
-            File.Delete(Path.Combine(assemblyLocation, "test.txt"));
+            string probe = Path.Combine(dataDir, ".write-test");
+            File.WriteAllText(probe, "test");
+            File.Delete(probe);
             return true;
         }
         catch (Exception)
         {
             await AppDialog.ShowAsync(
                 "Warning",
-                "Please move Streamify to a different directory. The app can't save the config when run from this directory.\nWe suggest a folder on the Desktop or in Documents.");
+                $"Streamify can't save its settings in {dataDir}.\nCheck that the folder isn't read-only or blocked by your antivirus, then start Streamify again.");
             Application.Current.Shutdown();
             return false;
         }

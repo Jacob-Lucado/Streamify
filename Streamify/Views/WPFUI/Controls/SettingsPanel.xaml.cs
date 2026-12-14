@@ -943,7 +943,7 @@ namespace Streamify.Views.WPFUI.Controls
             string selectedFolder = FolderPicker.PickFolder(
                 this,
                 Loc("window_settings_folder_import_config", "Select the folder containing the config files"),
-                AppPaths.GetAppDirectory());
+                AppPaths.GetDataDirectory());
             if (string.IsNullOrEmpty(selectedFolder)) return;
             if (!ConfigHandler.HasImportableFiles(selectedFolder))
             {
@@ -996,11 +996,11 @@ namespace Streamify.Views.WPFUI.Controls
                     NegativeButtonText = Loc("dialog_no", "No")
                 });
             if (msgResult != AppDialogResult.Primary) return;
-            File.Delete(AppPaths.GetAppDirectory() + "/config.xml");
-            File.Delete(AppPaths.GetAppDirectory() + "/AppConfig.yaml");
-            File.Delete(AppPaths.GetAppDirectory() + "/BotConfig.yaml");
-            File.Delete(AppPaths.GetAppDirectory() + "/TwitchCredentials.yaml");
-            File.Delete(AppPaths.GetAppDirectory() + "/SpotifyCredentials.yaml");
+            File.Delete(AppPaths.GetDataDirectory() + "/config.xml");
+            File.Delete(AppPaths.GetDataDirectory() + "/AppConfig.yaml");
+            File.Delete(AppPaths.GetDataDirectory() + "/BotConfig.yaml");
+            File.Delete(AppPaths.GetDataDirectory() + "/TwitchCredentials.yaml");
+            File.Delete(AppPaths.GetDataDirectory() + "/SpotifyCredentials.yaml");
             Settings.ResetConfig();
             ShellHelper.OpenPath(AppPaths.GetExecutablePath());
             Application.Current.Shutdown();
@@ -1081,7 +1081,7 @@ namespace Streamify.Views.WPFUI.Controls
         {
             // Copies the txt path to the clipboard and shows a notification
             if (string.IsNullOrEmpty(Settings.Directory))
-                Clipboard.SetDataObject(Path.Combine(AppPaths.GetAppDirectory(), "Streamify.txt"));
+                Clipboard.SetDataObject(Path.Combine(AppPaths.GetDataDirectory(), "Streamify.txt"));
             else
                 Clipboard.SetDataObject(Settings.Directory + "\\Streamify.txt");
         }
@@ -1097,7 +1097,7 @@ namespace Streamify.Views.WPFUI.Controls
             string folder = FolderPicker.PickFolder(
                 this,
                 Loc("window_settings_folder_song_output", "Path where the text file will be located."),
-                string.IsNullOrEmpty(Settings.Directory) ? AppPaths.GetAppDirectory() : Settings.Directory);
+                string.IsNullOrEmpty(Settings.Directory) ? AppPaths.GetDataDirectory() : Settings.Directory);
             if (string.IsNullOrEmpty(folder))
                 return;
             TxtbxOutputdirectory.Text = folder;

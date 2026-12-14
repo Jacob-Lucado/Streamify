@@ -54,7 +54,7 @@ internal static class GuidedSetup
     public static string DefaultOutputFilePath()
     {
         if (string.IsNullOrEmpty(Settings.Directory))
-            return Path.Combine(AppPaths.GetAppDirectory(), "Streamify.txt");
+            return Path.Combine(AppPaths.GetDataDirectory(), "Streamify.txt");
         return Path.Combine(Settings.Directory, "Streamify.txt");
     }
 

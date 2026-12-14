@@ -26,7 +26,7 @@ namespace Streamify.Util.Core
             public string DashboardUrl { get; set; }
         }
 
-        private static string CachePath => Path.Combine(AppPaths.GetAppDirectory(), CacheFileName);
+        private static string CachePath => Path.Combine(AppPaths.GetDataDirectory(), CacheFileName);
 
         public static async Task LoadAsync()
         {

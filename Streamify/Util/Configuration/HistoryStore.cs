@@ -33,8 +33,8 @@ public static class HistoryStore
     private static HistoryDocument _cache;
     private static int _migrationRunning;
 
-    public static string FilePath => Path.Combine(AppPaths.GetAppDirectory(), "history.yaml");
-    public static string LegacyFilePath => Path.Combine(AppPaths.GetAppDirectory(), "history.shr");
+    public static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "history.yaml");
+    public static string LegacyFilePath => Path.Combine(AppPaths.GetDataDirectory(), "history.shr");
 
     public static bool NeedsLegacyMigration
     {

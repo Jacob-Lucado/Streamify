@@ -81,7 +81,7 @@ namespace Streamify.Util.General
         public static ApiMetricsVm ApiMetrics { get; } = new ApiMetricsVm();
 
         public static string RootDirectory => string.IsNullOrEmpty(Settings.Directory)
-            ? AppPaths.GetAppDirectory()
+            ? AppPaths.GetDataDirectory()
             : Settings.Directory;
 
         public static SimpleTwitchUser FullRequester { get; set; }

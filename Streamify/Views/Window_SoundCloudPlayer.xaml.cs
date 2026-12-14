@@ -36,13 +36,13 @@ namespace Streamify.Views
 
             try
             {
-                string root = Path.Combine(AppPaths.GetAppDirectory(), "soundcloud-player");
+                string root = Path.Combine(AppPaths.GetDataDirectory(), "soundcloud-player");
                 Directory.CreateDirectory(root);
                 File.WriteAllText(Path.Combine(root, "index.html"), SoundCloudPage.Html);
 
                 CoreWebView2EnvironmentOptions options = new("--autoplay-policy=no-user-gesture-required");
                 CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(
-                    null, Path.Combine(AppPaths.GetAppDirectory(), "Streamify.SoundCloud.WebView2"), options);
+                    null, Path.Combine(AppPaths.GetDataDirectory(), "Streamify.SoundCloud.WebView2"), options);
                 await Web.EnsureCoreWebView2Async(env);
                 Web.CoreWebView2.SetVirtualHostNameToFolderMapping(Host, root, CoreWebView2HostResourceAccessKind.DenyCors);
                 Web.CoreWebView2.Settings.AreDevToolsEnabled = false;
