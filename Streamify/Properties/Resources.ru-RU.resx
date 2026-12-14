@@ -1098,9 +1098,6 @@
   <data name="window_settings_enable_debug_logging" xml:space="preserve">
     <value>Включить отладочное логирование</value>
   </data>
-  <data name="window_settings_streamify_api_token" xml:space="preserve">
-    <value>Токен API Streamify</value>
-  </data>
   <data name="window_settings_copy_to_clipboard" xml:space="preserve">
     <value>Копировать в буфер обмена</value>
   </data>
@@ -2171,10 +2168,6 @@ gwyden - Hertz - karimawii
     <value>Нет доступа. Проверьте API-токен.</value>
     <comment>Context: Cloud sync HTTP 401 message.</comment>
   </data>
-  <data name="window_settings_cloud_forbidden" xml:space="preserve">
-    <value>Доступ запрещён. Только с Streamify Premium.</value>
-    <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
-  </data>
   <data name="window_settings_cloud_server_error" xml:space="preserve">
     <value>Внутренняя ошибка сервера. Попробуйте позже.</value>
     <comment>Context: Cloud sync HTTP 500 message.</comment>
@@ -2445,9 +2438,6 @@ gwyden - Hertz - karimawii
   <data name="setup_token_title" xml:space="preserve">
     <value>API-токен Streamify</value>
   </data>
-  <data name="setup_token_body" xml:space="preserve">
-    <value>Для работы веб-сервисов, таких как загрузка текущей песни и добавление в очередь запросов, необходим токен API Streamify. Войдите в steamvaluechecker.com/streamify, используя свою учетную запись Twitch, сгенерируйте токен на странице своей учетной записи, а затем вставьте его сюда. Если на сайте есть функция «Импорт в Streamify», токен будет автоматически отправлен в это приложение.</value>
-  </data>
   <data name="setup_token_get" xml:space="preserve">
     <value>Получить токен</value>
   </data>
@@ -2456,9 +2446,6 @@ gwyden - Hertz - karimawii
   </data>
   <data name="setup_token_present" xml:space="preserve">
     <value>Токен сохранен. При необходимости сгенерируйте новый токен на странице своего аккаунта.</value>
-  </data>
-  <data name="window_settings_streamify_api_token_help" xml:space="preserve">
-    <value>Необходим для веб-данных о песнях и очереди запросов. Войдите в steamvaluechecker.com/streamify через Twitch, сгенерируйте токен на странице своей учетной записи, а затем вставьте его сюда или используйте функцию «Импорт в Streamify» на веб-сайте.</value>
   </data>
   <data name="window_overview_api_token_title" xml:space="preserve">
     <value>Требуется токен API Streamify.</value>
@@ -2469,88 +2456,23 @@ gwyden - Hertz - karimawii
   <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
     <value>Минимальное количество сообщений между объявлениями песен</value>
   </data>
-  <data name="cta_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
   <data name="cta_premium_tooltip" xml:space="preserve">
     <value>Итоги стрима, топ треков, облачная синхронизация и дополнительные виджеты. Streamify по-прежнему бесплатный.</value>
-  </data>
-  <data name="window_main_title_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
-  <data name="window_main_status_premium" xml:space="preserve">
-    <value>Премиум</value>
-  </data>
-  <data name="window_main_status_premium_active" xml:space="preserve">
-    <value>Подписка Streamify Premium активна. Нажмите, чтобы открыть сводку трансляции.</value>
-  </data>
-  <data name="window_main_status_premium_inactive" xml:space="preserve">
-    <value>Подписка Streamify Premium неактивна. Нажмите, чтобы разблокировать сводку, статистику и облачную синхронизацию.</value>
-  </data>
-  <data name="window_main_status_premium_no_token" xml:space="preserve">
-    <value>Добавьте токен Streamify, затем разблокируйте Premium на странице своего аккаунта.</value>
   </data>
   <data name="window_main_status_premium_invalid" xml:space="preserve">
     <value>Этот токен Streamify недействителен. Сгенерируйте новый на steamvaluechecker.com/streamify.</value>
   </data>
-  <data name="window_main_status_premium_unknown" xml:space="preserve">
-    <value>Проверка статуса Streamify Premium…</value>
-  </data>
-  <data name="window_about_premium_active" xml:space="preserve">
-    <value>Подписка Streamify Premium активна.</value>
-  </data>
-  <data name="window_about_premium_inactive" xml:space="preserve">
-    <value>Премиум-подписка неактивна — разблокируйте обзор, статистику и облачную синхронизацию.</value>
-  </data>
   <data name="window_about_premium_invalid" xml:space="preserve">
     <value>Токен Streamify недействителен.</value>
-  </data>
-  <data name="window_about_premium_no_token" xml:space="preserve">
-    <value>Добавьте токен Streamify, чтобы активировать Premium.</value>
   </data>
   <data name="window_history_open_recap" xml:space="preserve">
     <value>Краткий обзор трансляции</value>
   </data>
-  <data name="window_history_open_recap_tooltip" xml:space="preserve">
-    <value>Откройте ежедневный обзор запросов на steamvaluechecker.com/streamify. Полный список песен доступен для подписчиков Premium.</value>
-  </data>
-  <data name="window_settings_cloud_premium_hint" xml:space="preserve">
-    <value>В Streamify Premium включена облачная синхронизация.</value>
-  </data>
-  <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
-    <value>В Streamify Premium включена облачная синхронизация.</value>
-  </data>
-  <data name="setup_token_premium_active" xml:space="preserve">
-    <value>Токен сохранен. Streamify Premium активен.</value>
-  </data>
-  <data name="setup_token_premium_inactive" xml:space="preserve">
-    <value>Токен сохранен. Оформите Premium на steamvaluechecker.com/streamify/pricing, чтобы разблокировать сводку, статистику и облачную синхронизацию.</value>
-  </data>
   <data name="setup_token_invalid" xml:space="preserve">
     <value>Этот токен недействителен. Сгенерируйте новый на странице своего аккаунта.</value>
   </data>
-  <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
-    <value>Скрыть напоминания о премиум-подписке</value>
-  </data>
-  <data name="window_settings_premium_reminder_title" xml:space="preserve">
-    <value>Премиум-напоминания отключены</value>
-  </data>
-  <data name="window_settings_premium_reminder_body" xml:space="preserve">
-    <value>Streamify остаётся бесплатным. Премиум-версия добавляет обзор прослушиваний, список самых популярных песен и запросов, облачную синхронизацию и дополнительные виджеты.
-
-Вы по-прежнему можете открыть Streamify Premium в любое время с главного экрана или из раздела «О программе».</value>
-  </data>
-  <data name="setup_token_refresh_premium" xml:space="preserve">
-    <value>Обновить статус Premium</value>
-  </data>
-  <data name="setup_token_checking_premium" xml:space="preserve">
-    <value>Проверка статуса Streamify Premium…</value>
-  </data>
   <data name="window_main_premium_reminder_title" xml:space="preserve">
     <value>Streamify остаётся бесплатным</value>
-  </data>
-  <data name="window_main_premium_reminder_body" xml:space="preserve">
-    <value>В премиум-версию входят краткий обзор трансляции, самые популярные песни и запросы, облачная синхронизация и дополнительные виджеты. Разблокировать её можно в любое время на главном экране или в разделе «О программе».</value>
   </data>
   <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
     <value>Это сообщение исчезнет через {0} секунд</value>
@@ -2804,9 +2726,6 @@ gwyden - Hertz - karimawii
   <data name="setup_widget_title" xml:space="preserve">
     <value>Виджет потока</value>
   </data>
-  <data name="setup_widget_body" xml:space="preserve">
-    <value>Виджет для браузера отображает текущую песню в OBS с большим количеством настроек стиля, чем текстовый файл. Размещенные виджеты (включая премиум-версии) находятся на steamvaluechecker.com/streamify. Пропустите этот раздел, если вам нужен только файл Streamify.txt.</value>
-  </data>
   <data name="setup_widget_use" xml:space="preserve">
     <value>Используйте виджет-наложение</value>
   </data>
@@ -2815,9 +2734,6 @@ gwyden - Hertz - karimawii
   </data>
   <data name="setup_widget_gallery" xml:space="preserve">
     <value>Просмотрите виджеты</value>
-  </data>
-  <data name="setup_widget_gallery_hint" xml:space="preserve">
-    <value>Полная галерея, включая премиум-виджеты. Скопируйте URL-адрес в источник OBS в браузере.</value>
   </data>
   <data name="setup_widget_generator" xml:space="preserve">
     <value>генератор виджетов</value>
@@ -2855,9 +2771,6 @@ gwyden - Hertz - karimawii
   <data name="window_overview_widget_title" xml:space="preserve">
     <value>Виджет потока</value>
   </data>
-  <data name="window_overview_widget_body" xml:space="preserve">
-    <value>Отображение текущей песни в OBS с помощью наложения в браузере. Галерея включает в себя премиум-виджеты; генератор представляет собой более простой настройщик.</value>
-  </data>
   <data name="window_overview_widget_open_gallery" xml:space="preserve">
     <value>Просмотрите виджеты</value>
   </data>
@@ -2884,9 +2797,6 @@ gwyden - Hertz - karimawii
   </data>
   <data name="setup_tour_widget_title" xml:space="preserve">
     <value>Виджеты</value>
-  </data>
-  <data name="setup_tour_widget_body" xml:space="preserve">
-    <value>На главной странице есть карточка виджетов, а в меню «Инструменты» → «Галерея виджетов» открывается полный список виджетов (включая Premium). Наведите курсор на значки слева, когда меню свернуто, чтобы увидеть, где находится каждая страница.</value>
   </data>
   <data name="window_settings_appearance_overrule_min_width" xml:space="preserve">
     <value>Отменить минимальный размер</value>

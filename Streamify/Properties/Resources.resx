@@ -1393,7 +1393,7 @@
     <comment>Context: Checkbox in Settings System tab to enable debug logs.</comment>
   </data>
   <data name="window_settings_streamify_api_token" xml:space="preserve">
-    <value>Streamify API Token</value>
+    <value>Streamify token</value>
     <comment>Context: Label for Streamify API token field in Settings.</comment>
   </data>
   <data name="window_settings_copy_to_clipboard" xml:space="preserve">
@@ -2593,7 +2593,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Context: Cloud sync HTTP 401 message.</comment>
   </data>
   <data name="window_settings_cloud_forbidden" xml:space="preserve">
-    <value>Forbidden access. This feature is only available with Streamify Premium.</value>
+    <value>Cloud sync needs your Streamify token from Steam Value Checker. Add it under Settings → Config.</value>
     <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
   </data>
   <data name="window_settings_cloud_server_error" xml:space="preserve">
@@ -2960,7 +2960,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Context: Setup wizard step title for OBS browser widgets.</comment>
   </data>
   <data name="setup_widget_body" xml:space="preserve">
-    <value>A browser widget shows the current song in OBS with more style options than a text file. Hosted widgets (including Premium ones) live on steamvaluechecker.com/streamify. Skip this if you only want Streamify.txt.</value>
+    <value>A browser widget shows the current song in OBS with more style options than a text file. Streamify's widgets live in Overlay Studio on Steam Value Checker. Skip this if you only want Streamify.txt.</value>
   </data>
   <data name="setup_widget_use" xml:space="preserve">
     <value>Use a widget overlay</value>
@@ -2972,7 +2972,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <value>Browse widgets</value>
   </data>
   <data name="setup_widget_gallery_hint" xml:space="preserve">
-    <value>Full gallery, including Premium widgets. Copy a URL into an OBS Browser source.</value>
+    <value>Opens Overlay Studio on Steam Value Checker. Copy a widget URL into an OBS Browser source.</value>
   </data>
   <data name="setup_widget_generator" xml:space="preserve">
     <value>Widget generator</value>
@@ -3064,7 +3064,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Context: Setup wizard step title for Streamify API token.</comment>
   </data>
   <data name="setup_token_body" xml:space="preserve">
-    <value>Web services such as uploading the current song and the request queue need a Streamify API token. Log in on steamvaluechecker.com/streamify with your Twitch account, generate a token, then paste it here. The same token unlocks Premium features such as recap, stats, and cloud sync once you subscribe on steamvaluechecker.com/streamify/pricing.</value>
+    <value>Uploading the current song and the request queue (for your overlays and your Streamify page) needs a Streamify token. Sign in on steamvaluechecker.com/streamify, create a token, then paste it here. It also turns on stats, the stream recap and cloud sync. Everything is free.</value>
     <comment>Context: Setup wizard explanation of how to get and import a Streamify API token.</comment>
   </data>
   <data name="setup_token_get" xml:space="preserve">
@@ -3080,7 +3080,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Context: Status when a Streamify API token is already stored.</comment>
   </data>
   <data name="window_settings_streamify_api_token_help" xml:space="preserve">
-    <value>Required for web song data and the request queue. The same token unlocks Premium (recap, stats, cloud sync) once you subscribe on steamvaluechecker.com/streamify/pricing.</value>
+    <value>Links Streamify to your Steam Value Checker account. Needed for overlays, the online queue, stats, the stream recap and cloud sync. Create one on steamvaluechecker.com/streamify.</value>
     <comment>Context: Help text under Settings → Config → Streamify API token.</comment>
   </data>
   <data name="window_overview_api_token_title" xml:space="preserve">
@@ -3108,7 +3108,7 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Context: Home card title promoting OBS widgets.</comment>
   </data>
   <data name="window_overview_widget_body" xml:space="preserve">
-    <value>Show the current song in OBS with a browser overlay. The gallery includes Premium widgets; the generator is a simpler customizer.</value>
+    <value>Show the current song in OBS with a browser overlay. Pick and style one in Overlay Studio on Steam Value Checker.</value>
   </data>
   <data name="window_overview_widget_open_gallery" xml:space="preserve">
     <value>Browse widgets</value>
@@ -3163,13 +3163,13 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <value>Widgets</value>
   </data>
   <data name="setup_tour_widget_body" xml:space="preserve">
-    <value>Home has a widget card, and Tools → Widget gallery opens the full overlay list (including Premium). Hover the left icons when the menu is collapsed to see where each page is.</value>
+    <value>Home has a widget card, and Tools → Widget opens Overlay Studio on Steam Value Checker. Hover the left icons when the menu is collapsed to see where each page is.</value>
   </data>
   <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
     <value>Minimum messages between song announcements</value>
   </data>
   <data name="cta_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
+    <value>Streamify online</value>
     <comment>Quiet home/about CTA that opens the account or recap page.</comment>
   </data>
   <data name="cta_premium_tooltip" xml:space="preserve">
@@ -3177,85 +3177,83 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <comment>Tooltip on the Home/About Premium CTA.</comment>
   </data>
   <data name="window_main_title_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
+    <value>Streamify online</value>
     <comment>Window title when Streamify Premium is active.</comment>
   </data>
   <data name="window_main_status_premium" xml:space="preserve">
-    <value>Premium</value>
+    <value>Online</value>
     <comment>Status bar label for Streamify Premium.</comment>
   </data>
   <data name="window_main_status_premium_active" xml:space="preserve">
-    <value>Streamify Premium is active. Click to open stream recap.</value>
+    <value>Linked to Steam Value Checker. Click to open your Streamify page.</value>
   </data>
   <data name="window_main_status_premium_inactive" xml:space="preserve">
-    <value>Streamify Premium is inactive. Click to unlock recap, stats, and cloud sync.</value>
+    <value>Not confirmed by Steam Value Checker yet. Click to open your Streamify page.</value>
   </data>
   <data name="window_main_status_premium_no_token" xml:space="preserve">
-    <value>Add a Streamify token, then unlock Premium on your account page.</value>
+    <value>Add your Streamify token to link Steam Value Checker (overlays, stats, recap, cloud sync).</value>
   </data>
   <data name="window_main_status_premium_invalid" xml:space="preserve">
     <value>This Streamify token is invalid. Generate a new one on steamvaluechecker.com/streamify.</value>
   </data>
   <data name="window_main_status_premium_unknown" xml:space="preserve">
-    <value>Checking Streamify Premium status…</value>
+    <value>Checking your Steam Value Checker link…</value>
   </data>
   <data name="window_about_premium_active" xml:space="preserve">
-    <value>Streamify Premium is active</value>
+    <value>Linked to Steam Value Checker</value>
   </data>
   <data name="window_about_premium_inactive" xml:space="preserve">
-    <value>Premium is inactive — unlock recap, stats, and cloud sync</value>
+    <value>Steam Value Checker link not confirmed yet</value>
   </data>
   <data name="window_about_premium_invalid" xml:space="preserve">
     <value>Streamify token is invalid</value>
   </data>
   <data name="window_about_premium_no_token" xml:space="preserve">
-    <value>Add a Streamify token to enable Premium</value>
+    <value>Add your Streamify token to link Steam Value Checker</value>
   </data>
   <data name="window_history_open_recap" xml:space="preserve">
     <value>Stream recap</value>
     <comment>History page button that opens the hosted recap on steamvaluechecker.com/streamify.</comment>
   </data>
   <data name="window_history_open_recap_tooltip" xml:space="preserve">
-    <value>Open the day-by-day request recap on steamvaluechecker.com/streamify. The full song list is included with Premium.</value>
+    <value>Open the day-by-day request recap on your Streamify page.</value>
   </data>
   <data name="window_settings_cloud_premium_hint" xml:space="preserve">
-    <value>Cloud sync is included with Streamify Premium.</value>
+    <value>Cloud sync is included with your linked Steam Value Checker account.</value>
   </data>
   <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
-    <value>Cloud sync is included with Streamify Premium.</value>
+    <value>Cloud sync is included with your linked Steam Value Checker account.</value>
   </data>
   <data name="setup_token_premium_active" xml:space="preserve">
-    <value>Token saved. Streamify Premium is active.</value>
+    <value>Token saved. Streamify is linked to your Steam Value Checker account.</value>
   </data>
   <data name="setup_token_premium_inactive" xml:space="preserve">
-    <value>Token saved. Get Premium on steamvaluechecker.com/streamify/pricing to unlock recap, stats, and cloud sync.</value>
+    <value>Token saved, but Steam Value Checker didn't confirm it yet. Try Refresh in a moment.</value>
   </data>
   <data name="setup_token_invalid" xml:space="preserve">
     <value>This token is invalid. Generate a new one on your account page.</value>
   </data>
   <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
-    <value>Hide Premium reminders</value>
+    <value>Hide account reminders</value>
   </data>
   <data name="window_settings_premium_reminder_title" xml:space="preserve">
-    <value>Premium reminders off</value>
+    <value>Account reminders off</value>
   </data>
   <data name="window_settings_premium_reminder_body" xml:space="preserve">
-    <value>Streamify stays free. Premium adds stream recap, top songs and requesters, cloud sync, and extra widgets.
-
-You can still open Streamify Premium any time from Home or About.</value>
+    <value>Streamify is free, with nothing to unlock. These reminders are off.</value>
   </data>
   <data name="setup_token_refresh_premium" xml:space="preserve">
-    <value>Refresh Premium status</value>
+    <value>Refresh link status</value>
     <comment>Tooltip for the token-card button that re-checks Streamify Premium.</comment>
   </data>
   <data name="setup_token_checking_premium" xml:space="preserve">
-    <value>Checking Streamify Premium status…</value>
+    <value>Checking your Steam Value Checker link…</value>
   </data>
   <data name="window_main_premium_reminder_title" xml:space="preserve">
     <value>Streamify stays free</value>
   </data>
   <data name="window_main_premium_reminder_body" xml:space="preserve">
-    <value>Premium adds stream recap, top songs and requesters, cloud sync, and extra widgets. Unlock it anytime from Home or About.</value>
+    <value>Link Streamify to your Steam Value Checker account for overlays, stats, the stream recap and cloud sync. It's free.</value>
   </data>
   <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
     <value>This message will disappear in {0} seconds</value>

@@ -42,7 +42,8 @@ namespace Streamify.Util.Core.APIs
 
         public static Task ClearQueueAsync(string body) => ApiClient.Clear("queue_delete", body);
 
-        public static Task PostTelemetryAsync(string body) => ApiClient.Post("telemetry", body);
+        // Streamify doesn't collect usage data. Kept as a no-op so the callers stay as they were.
+        public static Task PostTelemetryAsync(string body) => Task.CompletedTask;
 
         public static Task PostSongAsync(string body) => ApiClient.Post("song", body);
 

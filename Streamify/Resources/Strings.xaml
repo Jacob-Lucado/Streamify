@@ -232,11 +232,11 @@ Please send any questions about this EULA to info@steamvaluechecker.com/streamif
     <system:String x:Key="setup_later_commands">Settings → Commands — enable !ssr and other chat commands, triggers, and who may use them.</system:String>
     <system:String x:Key="setup_later_responses">Settings → Responses — what the bot says in chat.</system:String>
     <system:String x:Key="setup_widget_title">Stream widget</system:String>
-    <system:String x:Key="setup_widget_body">A browser widget shows the current song in OBS with more style options than a text file. Hosted widgets (including Premium ones) live on steamvaluechecker.com/streamify. Skip this if you only want Streamify.txt.</system:String>
+    <system:String x:Key="setup_widget_body">A browser widget shows the current song in OBS with more style options than a text file. Streamify's widgets live in Overlay Studio on Steam Value Checker. Skip this if you only want Streamify.txt.</system:String>
     <system:String x:Key="setup_widget_use">Use a widget overlay</system:String>
     <system:String x:Key="setup_widget_use_hint">Turns on song upload so hosted widgets can follow what is playing. You can change this later in Settings → Output.</system:String>
     <system:String x:Key="setup_widget_gallery">Browse widgets</system:String>
-    <system:String x:Key="setup_widget_gallery_hint">Full gallery, including Premium widgets. Copy a URL into an OBS Browser source.</system:String>
+    <system:String x:Key="setup_widget_gallery_hint">Opens Overlay Studio on Steam Value Checker. Copy a widget URL into an OBS Browser source.</system:String>
     <system:String x:Key="setup_widget_generator">Widget generator</system:String>
     <system:String x:Key="setup_widget_generator_hint">Simple customizer for a basic now-playing bar.</system:String>
     <system:String x:Key="setup_widget_local">Local overlay (web server)</system:String>
@@ -265,11 +265,11 @@ Please send any questions about this EULA to info@steamvaluechecker.com/streamif
     <system:String x:Key="setup_checklist_reward">Pick a song request reward</system:String>
     <system:String x:Key="setup_checklist_widget">Set up a stream widget</system:String>
     <system:String x:Key="setup_token_title">Streamify API token</system:String>
-    <system:String x:Key="setup_token_body">Web services such as uploading the current song and the request queue need a Streamify API token. Log in on steamvaluechecker.com/streamify with your Twitch account, generate a token on your account page, then paste it here. If the website offers Import to Streamify, that sends the token to this app automatically.</system:String>
+    <system:String x:Key="setup_token_body">Uploading the current song and the request queue (for your overlays and your Streamify page) needs a Streamify token. Sign in on steamvaluechecker.com/streamify, create a token, then paste it here. It also turns on stats, the stream recap and cloud sync. Everything is free.</system:String>
     <system:String x:Key="setup_token_get">Get token</system:String>
     <system:String x:Key="setup_token_missing">No token yet. Song data and queue uploads will not work until you add one.</system:String>
     <system:String x:Key="setup_token_present">Token saved. Generate a new one on your account page if you need to replace it.</system:String>
-    <system:String x:Key="window_settings_streamify_api_token_help">Required for web song data and the request queue. Log in on steamvaluechecker.com/streamify with Twitch, generate a token on your account page, then paste it here or use Import to Streamify on the website.</system:String>
+    <system:String x:Key="window_settings_streamify_api_token_help">Links Streamify to your Steam Value Checker account. Needed for overlays, the online queue, stats, the stream recap and cloud sync. Create one on steamvaluechecker.com/streamify.</system:String>
     <system:String x:Key="window_overview_api_token_title">Streamify API token required</system:String>
     <system:String x:Key="window_overview_api_token_body">Song data and the request queue will not update on the web until you add a Streamify API token. Log in on steamvaluechecker.com/streamify with Twitch, generate a token on your account page, then import it in Settings → Config.</system:String>
     <system:String x:Key="window_console_detach">Detach</system:String>
@@ -295,7 +295,7 @@ Please send any questions about this EULA to info@steamvaluechecker.com/streamif
     <system:String x:Key="menu_widget_gallery">Widget gallery</system:String>
     <system:String x:Key="menu_widget_generator">Widget generator</system:String>
     <system:String x:Key="window_overview_widget_title">Stream widget</system:String>
-    <system:String x:Key="window_overview_widget_body">Show the current song in OBS with a browser overlay. The gallery includes Premium widgets; the generator is a simpler customizer.</system:String>
+    <system:String x:Key="window_overview_widget_body">Show the current song in OBS with a browser overlay. Pick and style one in Overlay Studio on Steam Value Checker.</system:String>
     <system:String x:Key="window_overview_widget_open_gallery">Browse widgets</system:String>
     <system:String x:Key="window_overview_widget_open_generator">Customize</system:String>
     <system:String x:Key="window_overview_widget_open_local">Local preview</system:String>
@@ -313,7 +313,7 @@ Please send any questions about this EULA to info@steamvaluechecker.com/streamif
     <system:String x:Key="setup_tour_output_title">Output and widget</system:String>
     <system:String x:Key="setup_tour_output_body">Point OBS at Streamify.txt here, or use a Browser source with a widget URL from Tools → Widget gallery.</system:String>
     <system:String x:Key="setup_tour_widget_title">Widgets</system:String>
-    <system:String x:Key="setup_tour_widget_body">Home has a widget card, and Tools → Widget gallery opens the full overlay list (including Premium). Hover the left icons when the menu is collapsed to see where each page is.</system:String>
+    <system:String x:Key="setup_tour_widget_body">Home has a widget card, and Tools → Widget opens Overlay Studio on Steam Value Checker. Hover the left icons when the menu is collapsed to see where each page is.</system:String>
     <system:String x:Key="window_settings_appearance_overrule_min_width">Overrule minimum size</system:String>
     <system:String x:Key="window_settings_appearance_overrule_min_width_hint">Lets you resize the main window below 900×500. This may break the UI layout.</system:String>
     <system:String x:Key="window_queue_pop_out">Pop out</system:String>

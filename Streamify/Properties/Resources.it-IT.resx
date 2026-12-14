@@ -1097,9 +1097,6 @@
   <data name="window_settings_enable_debug_logging" xml:space="preserve">
     <value>Abilita log di debug</value>
   </data>
-  <data name="window_settings_streamify_api_token" xml:space="preserve">
-    <value>Token API Streamify</value>
-  </data>
   <data name="window_settings_copy_to_clipboard" xml:space="preserve">
     <value>Copia negli appunti</value>
   </data>
@@ -2170,10 +2167,6 @@ Non è Streamify Premium né l’account Spotify collegato in Streamify per la r
     <value>Accesso non autorizzato. Controlla il token API.</value>
     <comment>Context: Cloud sync HTTP 401 message.</comment>
   </data>
-  <data name="window_settings_cloud_forbidden" xml:space="preserve">
-    <value>Accesso negato. Disponibile solo con Streamify Premium.</value>
-    <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
-  </data>
   <data name="window_settings_cloud_server_error" xml:space="preserve">
     <value>Errore interno del server. Riprova più tardi.</value>
     <comment>Context: Cloud sync HTTP 500 message.</comment>
@@ -2444,9 +2437,6 @@ Non è Streamify Premium né l’account Spotify collegato in Streamify per la r
   <data name="setup_token_title" xml:space="preserve">
     <value>Token API di Streamify</value>
   </data>
-  <data name="setup_token_body" xml:space="preserve">
-    <value>Servizi web come il caricamento del brano corrente e la coda delle richieste richiedono un token API di Streamify. Accedi a steamvaluechecker.com/streamify con il tuo account Twitch, genera un token nella pagina del tuo account e incollalo qui. Se il sito web offre l'opzione "Importa su Streamify", il token verrà inviato automaticamente a questa app.</value>
-  </data>
   <data name="setup_token_get" xml:space="preserve">
     <value>Ottieni il token</value>
   </data>
@@ -2455,9 +2445,6 @@ Non è Streamify Premium né l’account Spotify collegato in Streamify per la r
   </data>
   <data name="setup_token_present" xml:space="preserve">
     <value>Token salvato. Generane uno nuovo nella pagina del tuo account se devi sostituirlo.</value>
-  </data>
-  <data name="window_settings_streamify_api_token_help" xml:space="preserve">
-    <value>Necessario per i dati dei brani sul web e per la coda delle richieste. Accedi a steamvaluechecker.com/streamify con Twitch, genera un token nella pagina del tuo account, quindi incollalo qui oppure utilizza la funzione "Importa su Streamify" sul sito web.</value>
   </data>
   <data name="window_overview_api_token_title" xml:space="preserve">
     <value>È richiesto un token API di Streamify.</value>
@@ -2468,88 +2455,23 @@ Non è Streamify Premium né l’account Spotify collegato in Streamify per la r
   <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
     <value>Messaggi minimi tra gli annunci dei brani</value>
   </data>
-  <data name="cta_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
   <data name="cta_premium_tooltip" xml:space="preserve">
     <value>Recap dello stream, brani più richiesti, sync cloud e widget extra. Streamify resta gratis.</value>
-  </data>
-  <data name="window_main_title_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
-  <data name="window_main_status_premium" xml:space="preserve">
-    <value>premi</value>
-  </data>
-  <data name="window_main_status_premium_active" xml:space="preserve">
-    <value>Streamify Premium è attivo. Clicca per aprire il riepilogo dello streaming.</value>
-  </data>
-  <data name="window_main_status_premium_inactive" xml:space="preserve">
-    <value>Streamify Premium è inattivo. Clicca per sbloccare il riepilogo, le statistiche e la sincronizzazione cloud.</value>
-  </data>
-  <data name="window_main_status_premium_no_token" xml:space="preserve">
-    <value>Aggiungi un token Streamify, quindi sblocca Premium nella pagina del tuo account.</value>
   </data>
   <data name="window_main_status_premium_invalid" xml:space="preserve">
     <value>Questo token Streamify non è valido. Generane uno nuovo su steamvaluechecker.com/streamify.</value>
   </data>
-  <data name="window_main_status_premium_unknown" xml:space="preserve">
-    <value>Verifica dello stato di Streamify Premium…</value>
-  </data>
-  <data name="window_about_premium_active" xml:space="preserve">
-    <value>Streamify Premium è attivo</value>
-  </data>
-  <data name="window_about_premium_inactive" xml:space="preserve">
-    <value>Premium è inattivo: sblocca il riepilogo, le statistiche e la sincronizzazione cloud.</value>
-  </data>
   <data name="window_about_premium_invalid" xml:space="preserve">
     <value>Il token di Streamify non è valido.</value>
-  </data>
-  <data name="window_about_premium_no_token" xml:space="preserve">
-    <value>Aggiungi un token Streamify per abilitare Premium</value>
   </data>
   <data name="window_history_open_recap" xml:space="preserve">
     <value>Riepilogo dello streaming</value>
   </data>
-  <data name="window_history_open_recap_tooltip" xml:space="preserve">
-    <value>Apri il riepilogo giornaliero delle richieste su steamvaluechecker.com/streamify. L'elenco completo dei brani è incluso nell'abbonamento Premium.</value>
-  </data>
-  <data name="window_settings_cloud_premium_hint" xml:space="preserve">
-    <value>La sincronizzazione cloud è inclusa in Streamify Premium.</value>
-  </data>
-  <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
-    <value>La sincronizzazione cloud è inclusa in Streamify Premium.</value>
-  </data>
-  <data name="setup_token_premium_active" xml:space="preserve">
-    <value>Token salvato. Streamify Premium è attivo.</value>
-  </data>
-  <data name="setup_token_premium_inactive" xml:space="preserve">
-    <value>Token salvato. Passa a Premium su steamvaluechecker.com/streamify/pricing per sbloccare riepilogo, statistiche e sincronizzazione cloud.</value>
-  </data>
   <data name="setup_token_invalid" xml:space="preserve">
     <value>Questo token non è valido. Generane uno nuovo nella pagina del tuo account.</value>
   </data>
-  <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
-    <value>Nascondi i promemoria Premium</value>
-  </data>
-  <data name="window_settings_premium_reminder_title" xml:space="preserve">
-    <value>Promemoria Premium disattivati</value>
-  </data>
-  <data name="window_settings_premium_reminder_body" xml:space="preserve">
-    <value>Streamify rimane gratuito. La versione Premium aggiunge il riepilogo dello streaming, i brani più ascoltati e le richieste più frequenti, la sincronizzazione cloud e widget extra.
-
-Puoi comunque aprire Streamify Premium in qualsiasi momento dalla schermata iniziale o dalla sezione "Informazioni".</value>
-  </data>
-  <data name="setup_token_refresh_premium" xml:space="preserve">
-    <value>Aggiorna lo stato Premium</value>
-  </data>
-  <data name="setup_token_checking_premium" xml:space="preserve">
-    <value>Verifica dello stato di Streamify Premium…</value>
-  </data>
   <data name="window_main_premium_reminder_title" xml:space="preserve">
     <value>Streamify rimane gratuito</value>
-  </data>
-  <data name="window_main_premium_reminder_body" xml:space="preserve">
-    <value>La versione Premium aggiunge il riepilogo dello streaming, i brani più ascoltati e le richieste degli utenti, la sincronizzazione cloud e widget extra. Puoi sbloccarla in qualsiasi momento dalla schermata iniziale o dalla sezione "Informazioni".</value>
   </data>
   <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
     <value>Questo messaggio scomparirà tra {0} secondi</value>
@@ -2803,9 +2725,6 @@ Puoi comunque aprire Streamify Premium in qualsiasi momento dalla schermata iniz
   <data name="setup_widget_title" xml:space="preserve">
     <value>Widget di streaming</value>
   </data>
-  <data name="setup_widget_body" xml:space="preserve">
-    <value>Un widget del browser mostra il brano corrente in OBS con più opzioni di stile rispetto a un file di testo. I widget ospitati (inclusi quelli Premium) sono disponibili su steamvaluechecker.com/streamify. Salta questo passaggio se desideri solo Streamify.txt.</value>
-  </data>
   <data name="setup_widget_use" xml:space="preserve">
     <value>Utilizzare un widget sovrapposto</value>
   </data>
@@ -2814,9 +2733,6 @@ Puoi comunque aprire Streamify Premium in qualsiasi momento dalla schermata iniz
   </data>
   <data name="setup_widget_gallery" xml:space="preserve">
     <value>Sfoglia i widget</value>
-  </data>
-  <data name="setup_widget_gallery_hint" xml:space="preserve">
-    <value>Galleria completa, inclusi i widget Premium. Copia un URL nella sorgente del browser di OBS.</value>
   </data>
   <data name="setup_widget_generator" xml:space="preserve">
     <value>Generatore di widget</value>
@@ -2854,9 +2770,6 @@ Puoi comunque aprire Streamify Premium in qualsiasi momento dalla schermata iniz
   <data name="window_overview_widget_title" xml:space="preserve">
     <value>Widget di streaming</value>
   </data>
-  <data name="window_overview_widget_body" xml:space="preserve">
-    <value>Mostra il brano corrente in OBS con una sovrapposizione del browser. La galleria include widget Premium; il generatore è uno strumento di personalizzazione più semplice.</value>
-  </data>
   <data name="window_overview_widget_open_gallery" xml:space="preserve">
     <value>Sfoglia i widget</value>
   </data>
@@ -2883,9 +2796,6 @@ Puoi comunque aprire Streamify Premium in qualsiasi momento dalla schermata iniz
   </data>
   <data name="setup_tour_widget_title" xml:space="preserve">
     <value>Widget</value>
-  </data>
-  <data name="setup_tour_widget_body" xml:space="preserve">
-    <value>Nella schermata Home è presente una scheda widget, e il pulsante Strumenti → Galleria widget apre l'elenco completo dei widget (inclusi quelli Premium). Passando il mouse sopra le icone a sinistra quando il menu è compresso, è possibile visualizzare la posizione di ciascuna pagina.</value>
   </data>
   <data name="window_settings_appearance_overrule_min_width" xml:space="preserve">
     <value>Sovrascrivi la dimensione minima</value>

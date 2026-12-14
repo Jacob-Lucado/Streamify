@@ -1098,9 +1098,6 @@
   <data name="window_settings_enable_debug_logging" xml:space="preserve">
     <value>Activer les journaux de débogage</value>
   </data>
-  <data name="window_settings_streamify_api_token" xml:space="preserve">
-    <value>Jeton API Streamify</value>
-  </data>
   <data name="window_settings_copy_to_clipboard" xml:space="preserve">
     <value>Copier dans le presse-papiers</value>
   </data>
@@ -2171,10 +2168,6 @@ Ce n’est pas Streamify Premium, ni le compte Spotify lié dans Streamify pour 
     <value>Accès non autorisé. Vérifiez votre jeton API.</value>
     <comment>Context: Cloud sync HTTP 401 message.</comment>
   </data>
-  <data name="window_settings_cloud_forbidden" xml:space="preserve">
-    <value>Accès refusé. Fonction réservée à Streamify Premium.</value>
-    <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
-  </data>
   <data name="window_settings_cloud_server_error" xml:space="preserve">
     <value>Erreur serveur interne. Réessayez plus tard.</value>
     <comment>Context: Cloud sync HTTP 500 message.</comment>
@@ -2445,9 +2438,6 @@ Ce n’est pas Streamify Premium, ni le compte Spotify lié dans Streamify pour 
   <data name="setup_token_title" xml:space="preserve">
     <value>jeton API Streamify</value>
   </data>
-  <data name="setup_token_body" xml:space="preserve">
-    <value>Les services web, comme le chargement du morceau en cours et la gestion de la file d'attente, nécessitent un jeton d'API Streamify. Connectez-vous à steamvaluechecker.com/streamify avec votre compte Twitch, générez un jeton sur votre page de compte, puis collez-le ici. Si le site propose l'option « Importer vers Streamify », le jeton sera automatiquement envoyé à cette application.</value>
-  </data>
   <data name="setup_token_get" xml:space="preserve">
     <value>Obtenir un jeton</value>
   </data>
@@ -2456,9 +2446,6 @@ Ce n’est pas Streamify Premium, ni le compte Spotify lié dans Streamify pour 
   </data>
   <data name="setup_token_present" xml:space="preserve">
     <value>Jeton enregistré. Générez-en un nouveau sur votre page de compte si vous devez le remplacer.</value>
-  </data>
-  <data name="window_settings_streamify_api_token_help" xml:space="preserve">
-    <value>Nécessaire pour les données des chansons en ligne et la file d'attente des requêtes. Connectez-vous à steamvaluechecker.com/streamify avec Twitch, générez un jeton sur votre page de compte, puis collez-le ici ou utilisez l'option « Importer dans Streamify » sur le site web.</value>
   </data>
   <data name="window_overview_api_token_title" xml:space="preserve">
     <value>Jeton d'API Streamify requis</value>
@@ -2469,88 +2456,23 @@ Ce n’est pas Streamify Premium, ni le compte Spotify lié dans Streamify pour 
   <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
     <value>Messages minimums entre les annonces de chansons</value>
   </data>
-  <data name="cta_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
   <data name="cta_premium_tooltip" xml:space="preserve">
     <value>Récap du stream, titres les plus demandés, sync cloud et widgets en plus. Streamify reste gratuit.</value>
-  </data>
-  <data name="window_main_title_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
-  <data name="window_main_status_premium" xml:space="preserve">
-    <value>Prime</value>
-  </data>
-  <data name="window_main_status_premium_active" xml:space="preserve">
-    <value>Streamify Premium est activé. Cliquez pour ouvrir le récapitulatif du stream.</value>
-  </data>
-  <data name="window_main_status_premium_inactive" xml:space="preserve">
-    <value>Streamify Premium est inactif. Cliquez pour débloquer le récapitulatif, les statistiques et la synchronisation cloud.</value>
-  </data>
-  <data name="window_main_status_premium_no_token" xml:space="preserve">
-    <value>Ajoutez un jeton Streamify, puis débloquez l'accès Premium sur votre page de compte.</value>
   </data>
   <data name="window_main_status_premium_invalid" xml:space="preserve">
     <value>Ce jeton Streamify est invalide. Veuillez en générer un nouveau sur steamvaluechecker.com/streamify.</value>
   </data>
-  <data name="window_main_status_premium_unknown" xml:space="preserve">
-    <value>Vérification du statut Streamify Premium…</value>
-  </data>
-  <data name="window_about_premium_active" xml:space="preserve">
-    <value>Streamify Premium est actif</value>
-  </data>
-  <data name="window_about_premium_inactive" xml:space="preserve">
-    <value>L'abonnement Premium est inactif — débloquez le récapitulatif, les statistiques et la synchronisation cloud</value>
-  </data>
   <data name="window_about_premium_invalid" xml:space="preserve">
     <value>Le jeton Streamify est invalide.</value>
-  </data>
-  <data name="window_about_premium_no_token" xml:space="preserve">
-    <value>Ajoutez un jeton Streamify pour activer l'abonnement Premium.</value>
   </data>
   <data name="window_history_open_recap" xml:space="preserve">
     <value>Récapitulatif du stream</value>
   </data>
-  <data name="window_history_open_recap_tooltip" xml:space="preserve">
-    <value>Consultez le récapitulatif quotidien des demandes sur steamvaluechecker.com/streamify. La liste complète des chansons est incluse dans l'abonnement Premium.</value>
-  </data>
-  <data name="window_settings_cloud_premium_hint" xml:space="preserve">
-    <value>La synchronisation cloud est incluse avec Streamify Premium.</value>
-  </data>
-  <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
-    <value>La synchronisation cloud est incluse avec Streamify Premium.</value>
-  </data>
-  <data name="setup_token_premium_active" xml:space="preserve">
-    <value>Jeton enregistré. Streamify Premium est actif.</value>
-  </data>
-  <data name="setup_token_premium_inactive" xml:space="preserve">
-    <value>Jeton enregistré. Passez à Premium sur steamvaluechecker.com/streamify/pricing pour débloquer le récapitulatif, les statistiques et la synchronisation cloud.</value>
-  </data>
   <data name="setup_token_invalid" xml:space="preserve">
     <value>Ce jeton est invalide. Veuillez en générer un nouveau sur votre page de compte.</value>
   </data>
-  <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
-    <value>Masquer les rappels Premium</value>
-  </data>
-  <data name="window_settings_premium_reminder_title" xml:space="preserve">
-    <value>Rappels Premium désactivés</value>
-  </data>
-  <data name="window_settings_premium_reminder_body" xml:space="preserve">
-    <value>Streamify reste gratuit. La version Premium ajoute le récapitulatif des écoutes, les titres les plus populaires et les demandes d'écoute, la synchronisation cloud et des widgets supplémentaires.
-
-Vous pouvez toujours accéder à Streamify Premium à tout moment depuis l'accueil ou la section « À propos ».</value>
-  </data>
-  <data name="setup_token_refresh_premium" xml:space="preserve">
-    <value>Actualiser le statut Premium</value>
-  </data>
-  <data name="setup_token_checking_premium" xml:space="preserve">
-    <value>Vérification du statut Streamify Premium…</value>
-  </data>
   <data name="window_main_premium_reminder_title" xml:space="preserve">
     <value>Streamify reste gratuit</value>
-  </data>
-  <data name="window_main_premium_reminder_body" xml:space="preserve">
-    <value>La version Premium ajoute le récapitulatif du stream, les titres les plus populaires et les demandes d'écoute, la synchronisation cloud et des widgets supplémentaires. Débloquez-la à tout moment depuis l'accueil ou la section À propos.</value>
   </data>
   <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
     <value>Ce message disparaîtra dans {0} secondes</value>
@@ -2804,9 +2726,6 @@ Vous pouvez toujours accéder à Streamify Premium à tout moment depuis l'accue
   <data name="setup_widget_title" xml:space="preserve">
     <value>Widget de flux</value>
   </data>
-  <data name="setup_widget_body" xml:space="preserve">
-    <value>Un widget de navigateur affiche le morceau en cours dans OBS avec plus d'options de style qu'un fichier texte. Les widgets hébergés (y compris les Premium) se trouvent sur steamvaluechecker.com/streamify. Ignorez cette étape si vous souhaitez uniquement utiliser Streamify.txt.</value>
-  </data>
   <data name="setup_widget_use" xml:space="preserve">
     <value>Utilisez une superposition de widget.</value>
   </data>
@@ -2815,9 +2734,6 @@ Vous pouvez toujours accéder à Streamify Premium à tout moment depuis l'accue
   </data>
   <data name="setup_widget_gallery" xml:space="preserve">
     <value>Parcourir les widgets</value>
-  </data>
-  <data name="setup_widget_gallery_hint" xml:space="preserve">
-    <value>Galerie complète, incluant les widgets Premium. Copiez une URL dans une source du navigateur OBS.</value>
   </data>
   <data name="setup_widget_generator" xml:space="preserve">
     <value>Générateur de widgets</value>
@@ -2855,9 +2771,6 @@ Vous pouvez toujours accéder à Streamify Premium à tout moment depuis l'accue
   <data name="window_overview_widget_title" xml:space="preserve">
     <value>Widget de flux</value>
   </data>
-  <data name="window_overview_widget_body" xml:space="preserve">
-    <value>Affichez le morceau en cours dans OBS via une superposition de navigateur. La galerie inclut des widgets Premium ; le générateur est un outil de personnalisation plus simple.</value>
-  </data>
   <data name="window_overview_widget_open_gallery" xml:space="preserve">
     <value>Parcourir les widgets</value>
   </data>
@@ -2884,9 +2797,6 @@ Vous pouvez toujours accéder à Streamify Premium à tout moment depuis l'accue
   </data>
   <data name="setup_tour_widget_title" xml:space="preserve">
     <value>Widgets</value>
-  </data>
-  <data name="setup_tour_widget_body" xml:space="preserve">
-    <value>L'onglet Accueil contient une section Widgets, et Outils → Galerie de widgets ouvre la liste complète des widgets superposés (y compris les widgets Premium). Survolez les icônes de gauche lorsque le menu est réduit pour afficher l'emplacement de chaque page.</value>
   </data>
   <data name="window_settings_appearance_overrule_min_width" xml:space="preserve">
     <value>Remplacer la taille minimale</value>

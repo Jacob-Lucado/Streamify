@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -52,6 +52,7 @@ public static class AppStartup
         }
         EndPhase("internet check");
 
+        await StreamifyConfigService.LoadAsync();
         await MaintenanceStatusService.RefreshAsync();
         MaintenanceStatusService.Start();
         EndPhase("maintenance status");

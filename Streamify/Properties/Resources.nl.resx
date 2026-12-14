@@ -1151,9 +1151,6 @@
   <data name="window_settings_enable_debug_logging" xml:space="preserve">
     <value>Debugloggen inschakelen</value>
   </data>
-  <data name="window_settings_streamify_api_token" xml:space="preserve">
-    <value>Streamify API-token</value>
-  </data>
   <data name="window_settings_copy_to_clipboard" xml:space="preserve">
     <value>Kopiëren naar klembord</value>
   </data>
@@ -2224,10 +2221,6 @@ Dit is niet Streamify Premium, en niet het Spotify-account dat in Streamify is g
     <value>Geen toegang. Controleer je API-token.</value>
     <comment>Context: Cloud sync HTTP 401 message.</comment>
   </data>
-  <data name="window_settings_cloud_forbidden" xml:space="preserve">
-    <value>Geen toegang. Deze functie is alleen beschikbaar met Streamify Premium.</value>
-    <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
-  </data>
   <data name="window_settings_cloud_server_error" xml:space="preserve">
     <value>Interne serverfout. Probeer later opnieuw.</value>
     <comment>Context: Cloud sync HTTP 500 message.</comment>
@@ -2498,9 +2491,6 @@ Dit is niet Streamify Premium, en niet het Spotify-account dat in Streamify is g
   <data name="setup_token_title" xml:space="preserve">
     <value>Streamify API-token</value>
   </data>
-  <data name="setup_token_body" xml:space="preserve">
-    <value>Webdiensten zoals het uploaden van het huidige nummer en de wachtrij voor verzoeken vereisen een Streamify API-token. Log in op steamvaluechecker.com/streamify met je Twitch-account, genereer een token op je accountpagina en plak deze hier. Als de website de optie 'Importeren naar Streamify' aanbiedt, wordt het token automatisch naar deze app verzonden.</value>
-  </data>
   <data name="setup_token_get" xml:space="preserve">
     <value>Token verkrijgen</value>
   </data>
@@ -2509,9 +2499,6 @@ Dit is niet Streamify Premium, en niet het Spotify-account dat in Streamify is g
   </data>
   <data name="setup_token_present" xml:space="preserve">
     <value>Token opgeslagen. Genereer een nieuwe op je accountpagina als je deze wilt vervangen.</value>
-  </data>
-  <data name="window_settings_streamify_api_token_help" xml:space="preserve">
-    <value>Vereist voor websonggegevens en de aanvraagwachtrij. Log in op steamvaluechecker.com/streamify met Twitch, genereer een token op je accountpagina en plak deze hier of gebruik 'Importeren naar Streamify' op de website.</value>
   </data>
   <data name="window_overview_api_token_title" xml:space="preserve">
     <value>Een Streamify API-token is vereist.</value>
@@ -2522,88 +2509,23 @@ Dit is niet Streamify Premium, en niet het Spotify-account dat in Streamify is g
   <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
     <value>Minimale berichten tussen aankondigingen van nummers</value>
   </data>
-  <data name="cta_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
   <data name="cta_premium_tooltip" xml:space="preserve">
     <value>Stream-recap, topnummers, cloud-sync en extra widgets. Streamify blijft gratis.</value>
-  </data>
-  <data name="window_main_title_premium" xml:space="preserve">
-    <value>Streamify Premium</value>
-  </data>
-  <data name="window_main_status_premium" xml:space="preserve">
-    <value>Premie</value>
-  </data>
-  <data name="window_main_status_premium_active" xml:space="preserve">
-    <value>Streamify Premium is geactiveerd. Klik om het streamoverzicht te openen.</value>
-  </data>
-  <data name="window_main_status_premium_inactive" xml:space="preserve">
-    <value>Streamify Premium is inactief. Klik om overzichten, statistieken en cloudsynchronisatie te ontgrendelen.</value>
-  </data>
-  <data name="window_main_status_premium_no_token" xml:space="preserve">
-    <value>Voeg een Streamify-token toe en ontgrendel vervolgens Premium op je accountpagina.</value>
   </data>
   <data name="window_main_status_premium_invalid" xml:space="preserve">
     <value>Dit Streamify-token is ongeldig. Genereer een nieuw token op steamvaluechecker.com/streamify.</value>
   </data>
-  <data name="window_main_status_premium_unknown" xml:space="preserve">
-    <value>Mijn Streamify Premium-status controleren…</value>
-  </data>
-  <data name="window_about_premium_active" xml:space="preserve">
-    <value>Streamify Premium is actief</value>
-  </data>
-  <data name="window_about_premium_inactive" xml:space="preserve">
-    <value>Premium is inactief — ontgrendel samenvattingen, statistieken en cloudsynchronisatie</value>
-  </data>
   <data name="window_about_premium_invalid" xml:space="preserve">
     <value>Het Streamify-token is ongeldig.</value>
-  </data>
-  <data name="window_about_premium_no_token" xml:space="preserve">
-    <value>Voeg een Streamify-token toe om Premium te activeren.</value>
   </data>
   <data name="window_history_open_recap" xml:space="preserve">
     <value>Samenvatting van de stream</value>
   </data>
-  <data name="window_history_open_recap_tooltip" xml:space="preserve">
-    <value>Bekijk het dagelijkse overzicht van de verzoeknummers op steamvaluechecker.com/streamify. De volledige lijst met nummers is beschikbaar met Premium.</value>
-  </data>
-  <data name="window_settings_cloud_premium_hint" xml:space="preserve">
-    <value>Cloudsynchronisatie is inbegrepen bij Streamify Premium.</value>
-  </data>
-  <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
-    <value>Cloudsynchronisatie is inbegrepen bij Streamify Premium.</value>
-  </data>
-  <data name="setup_token_premium_active" xml:space="preserve">
-    <value>Token opgeslagen. Streamify Premium is geactiveerd.</value>
-  </data>
-  <data name="setup_token_premium_inactive" xml:space="preserve">
-    <value>Token opgeslagen. Neem Premium op steamvaluechecker.com/streamify/pricing om samenvattingen, statistieken en cloudsynchronisatie te ontgrendelen.</value>
-  </data>
   <data name="setup_token_invalid" xml:space="preserve">
     <value>Dit token is ongeldig. Genereer een nieuw token op uw accountpagina.</value>
   </data>
-  <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
-    <value>Premium-herinneringen verbergen</value>
-  </data>
-  <data name="window_settings_premium_reminder_title" xml:space="preserve">
-    <value>Premium-herinneringen uitgeschakeld</value>
-  </data>
-  <data name="window_settings_premium_reminder_body" xml:space="preserve">
-    <value>Streamify blijft gratis. Premium biedt een overzicht van streams, de populairste nummers en verzoeknummers, cloudsynchronisatie en extra widgets.
-
-Je kunt Streamify Premium nog steeds op elk moment openen via Home of Over.</value>
-  </data>
-  <data name="setup_token_refresh_premium" xml:space="preserve">
-    <value>Vernieuw de Premium-status</value>
-  </data>
-  <data name="setup_token_checking_premium" xml:space="preserve">
-    <value>Mijn Streamify Premium-status controleren…</value>
-  </data>
   <data name="window_main_premium_reminder_title" xml:space="preserve">
     <value>Streamify blijft gratis</value>
-  </data>
-  <data name="window_main_premium_reminder_body" xml:space="preserve">
-    <value>Premium biedt een samenvatting van je stream, de populairste nummers en verzoeknummers, cloudsynchronisatie en extra widgets. Je kunt het op elk moment activeren via Home of Over.</value>
   </data>
   <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
     <value>Dit bericht verdwijnt over {0} seconden.</value>
@@ -2857,9 +2779,6 @@ Je kunt Streamify Premium nog steeds op elk moment openen via Home of Over.</val
   <data name="setup_widget_title" xml:space="preserve">
     <value>Stream-widget</value>
   </data>
-  <data name="setup_widget_body" xml:space="preserve">
-    <value>Een browserwidget toont het huidige nummer in OBS met meer stijlopties dan een tekstbestand. Gehoste widgets (inclusief Premium-widgets) zijn te vinden op steamvaluechecker.com/streamify. Sla dit over als je alleen Streamify.txt wilt gebruiken.</value>
-  </data>
   <data name="setup_widget_use" xml:space="preserve">
     <value>Gebruik een widget-overlay.</value>
   </data>
@@ -2868,9 +2787,6 @@ Je kunt Streamify Premium nog steeds op elk moment openen via Home of Over.</val
   </data>
   <data name="setup_widget_gallery" xml:space="preserve">
     <value>Widgets bekijken</value>
-  </data>
-  <data name="setup_widget_gallery_hint" xml:space="preserve">
-    <value>Volledige galerij, inclusief Premium widgets. Kopieer een URL naar een OBS Browser-bron.</value>
   </data>
   <data name="setup_widget_generator" xml:space="preserve">
     <value>Widgetgenerator</value>
@@ -2908,9 +2824,6 @@ Je kunt Streamify Premium nog steeds op elk moment openen via Home of Over.</val
   <data name="window_overview_widget_title" xml:space="preserve">
     <value>Stream-widget</value>
   </data>
-  <data name="window_overview_widget_body" xml:space="preserve">
-    <value>Toon het huidige nummer in OBS met een browseroverlay. De galerij bevat Premium-widgets; de generator is een eenvoudigere aanpassingsoptie.</value>
-  </data>
   <data name="window_overview_widget_open_gallery" xml:space="preserve">
     <value>Widgets bekijken</value>
   </data>
@@ -2937,9 +2850,6 @@ Je kunt Streamify Premium nog steeds op elk moment openen via Home of Over.</val
   </data>
   <data name="setup_tour_widget_title" xml:space="preserve">
     <value>Widgets</value>
-  </data>
-  <data name="setup_tour_widget_body" xml:space="preserve">
-    <value>Op de startpagina vind je een widgetkaart en via Extra → Widgetgalerij wordt de volledige lijst met overlays geopend (inclusief Premium). Beweeg de muis over de pictogrammen aan de linkerkant wanneer het menu is ingeklapt om te zien waar elke pagina zich bevindt.</value>
   </data>
   <data name="window_settings_appearance_overrule_min_width" xml:space="preserve">
     <value>Minimale grootte overrulen</value>

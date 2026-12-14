@@ -1,4 +1,4 @@
-using Streamify.Util.General;
+﻿using Streamify.Util.General;
 using MessageDialogResult = Streamify.Util.General.AppDialogResult;
 using MessageDialogStyle = Streamify.Util.General.AppDialogStyle;
 using MetroDialogSettings = Streamify.Util.General.AppDialogSettings;
@@ -91,7 +91,7 @@ public static class TwitchHandler
     private static string _currentState;
     private static string _userId;
     private static TwitchAPI _twitchApiBot;
-    public const string ClientId = "sgiysnqpffpcla6zk69yn8wmqnx56o";
+    public static string ClientId => ApplicationDetails.TwitchClientId;
     public static bool ForceDisconnect;
     public static TwitchAPI TwitchApi;
     public static ValidateAccessTokenResponse BotTokenCheck;

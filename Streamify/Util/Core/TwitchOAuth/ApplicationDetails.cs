@@ -1,12 +1,12 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Streamify.Util.Configuration;
 
 namespace Streamify.Util.Core.TwitchOAuth
 {
     public static class ApplicationDetails
     {
-        // The client ID you get from your Twitch developer console (https://dev.twitch.tv/).
-        public static string TwitchClientId = "sgiysnqpffpcla6zk69yn8wmqnx56o";
+        // Steam Value Checker's Twitch app. Loaded at startup by StreamifyConfigService (and cached), so it isn't baked in here.
+        public static string TwitchClientId = "";
 
         public static readonly List<int> RedirectPorts = [4003, 49180, 54321, 57689, 64567, 65100];
         public static readonly List<int> FetchPorts = [4004, 49181, 54322, 57690, 64568, 65101];
