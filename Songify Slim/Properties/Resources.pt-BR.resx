@@ -1,0 +1,3067 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" id="root">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="window_botresponses_artist_blocked" xml:space="preserve">
+    <value>O artista está bloqueado</value>
+  </data>
+  <data name="window_botresponses_fetch_error" xml:space="preserve">
+    <value>Erro ao buscar dados da música</value>
+  </data>
+  <data name="window_botresponses_header" xml:space="preserve">
+    <value>Configure as respostas do BOT para as seguintes situações:</value>
+  </data>
+  <data name="window_botresponses_max_songs" xml:space="preserve">
+    <value>Ao atingir o limite de músicas na fila</value>
+  </data>
+  <data name="window_botresponses_no_song" xml:space="preserve">
+    <value>Nenhuma música foi especificada (Comando vazio)</value>
+  </data>
+  <data name="window_botresponses_song_in_queue" xml:space="preserve">
+    <value>A música já está na fila</value>
+  </data>
+  <data name="window_botresponses_song_too_long" xml:space="preserve">
+    <value>Música muito longa</value>
+  </data>
+  <data name="window_blocklist_add" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="window_blocklist_clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="window_blocklist_artist" xml:space="preserve">
+    <value>Artista</value>
+  </data>
+  <data name="window_blocklist_user" xml:space="preserve">
+    <value>Do utilizador</value>
+  </data>
+  <data name="window_blocklist_blocked_artists" xml:space="preserve">
+    <value>Artistas bloqueados</value>
+  </data>
+  <data name="window_blocklist_blocked_users" xml:space="preserve">
+    <value>Usuários bloqueados</value>
+  </data>
+  <data name="window_blocklist_delete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="language_de" xml:space="preserve">
+    <value>Alemão</value>
+  </data>
+  <data name="language_en" xml:space="preserve">
+    <value>Inglês</value>
+  </data>
+  <data name="menu_song_requests_block_list" xml:space="preserve">
+    <value>Lista de bloqueio</value>
+  </data>
+  <data name="menu_twitch_connect" xml:space="preserve">
+    <value>(Re)Conectar</value>
+  </data>
+  <data name="menu_disconnect" xml:space="preserve">
+    <value>Desconectar</value>
+  </data>
+  <data name="menu_file_exit" xml:space="preserve">
+    <value>Saída</value>
+  </data>
+  <data name="menu_file" xml:space="preserve">
+    <value>Arquivo</value>
+  </data>
+  <data name="menu_file_help" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="menu_help_about" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="menu_history" xml:space="preserve">
+    <value>História</value>
+  </data>
+  <data name="menu_history_browser" xml:space="preserve">
+    <value>Histórico no Navegador</value>
+  </data>
+  <data name="menu_history_window" xml:space="preserve">
+    <value>Janela Histórico</value>
+  </data>
+  <data name="menu_queue" xml:space="preserve">
+    <value>Fila</value>
+  </data>
+  <data name="menu_song_requests_queue_browser" xml:space="preserve">
+    <value>Fila no Navegador</value>
+  </data>
+  <data name="menu_song_requests_clear_queue" xml:space="preserve">
+    <value>Limpar fila</value>
+  </data>
+  <data name="menu_song_requests_queue_window" xml:space="preserve">
+    <value>Janela de fila</value>
+  </data>
+  <data name="menu_file_settings" xml:space="preserve">
+    <value>Configurações</value>
+  </data>
+  <data name="menu_support" xml:space="preserve">
+    <value>Apoie-nos</value>
+  </data>
+  <data name="menu_file_widget" xml:space="preserve">
+    <value>Ferramenta</value>
+  </data>
+  <data name="window_settings_appearance_color" xml:space="preserve">
+    <value>Cor:</value>
+  </data>
+  <data name="window_settings_appearance_theme_dark" xml:space="preserve">
+    <value>Tema escuro</value>
+  </data>
+  <data name="window_settings_appearance_theme_light" xml:space="preserve">
+    <value>Tema claro</value>
+  </data>
+  <data name="window_settings_config_export" xml:space="preserve">
+    <value>EXPORTAR CONFIGURAÇÃO</value>
+  </data>
+  <data name="window_settings_config_import" xml:space="preserve">
+    <value>IMPORTAR CONFIGURAÇÃO</value>
+  </data>
+  <data name="window_settings_integration_autoconnect" xml:space="preserve">
+    <value>Conexão automática</value>
+  </data>
+  <data name="window_settings_integration_link" xml:space="preserve">
+    <value>LINK</value>
+  </data>
+  <data name="window_settings_integration_configure_responses" xml:space="preserve">
+    <value>Configurar respostas e comandos de bot</value>
+  </data>
+  <data name="window_settings_integration_nb_watermark" xml:space="preserve">
+    <value>Nome de usuário do NB (nome de usuário Twitch)</value>
+  </data>
+  <data name="window_settings_integration_spotify_linked" xml:space="preserve">
+    <value>Conta vinculada:</value>
+  </data>
+  <data name="window_settings_integration_twitch_channel" xml:space="preserve">
+    <value>Canal para participar</value>
+  </data>
+  <data name="window_settings_spotify_sr_channel_points" xml:space="preserve">
+    <value>ID de recompensa de pontos do canal</value>
+  </data>
+  <data name="window_settings_spotify_sr_clear_queue" xml:space="preserve">
+    <value>Limpar fila na inicialização</value>
+  </data>
+  <data name="window_settings_spotify_sr_max_length" xml:space="preserve">
+    <value>Duração máxima da música (em minutos)</value>
+  </data>
+  <data name="window_settings_spotify_sr_max_req" xml:space="preserve">
+    <value>Máximo de solicitações por usuário</value>
+  </data>
+  <data name="window_settings_spotify_sr_message_logging" xml:space="preserve">
+    <value>Habilitar registro de mensagens</value>
+  </data>
+  <data name="window_settings_spotify_sr_command" xml:space="preserve">
+    <value>Comando para fazer solicitações de músicas. (Command + Spotify Link ou Artista - Título)</value>
+  </data>
+  <data name="window_settings_spotify_sr_reward" xml:space="preserve">
+    <value>Ativar SR (recompensas do canal)</value>
+  </data>
+  <data name="window_settings_output_add_spaces" xml:space="preserve">
+    <value>Anexar espaços</value>
+  </data>
+  <data name="window_settings_output_directory" xml:space="preserve">
+    <value>Diretório de saída</value>
+  </data>
+  <data name="window_settings_output_download_album" xml:space="preserve">
+    <value>Baixe a capa do álbum (só funciona com API)</value>
+  </data>
+  <data name="window_settings_output_format" xml:space="preserve">
+    <value>Formato de saída (arquivo de texto e widget)</value>
+  </data>
+  <data name="window_settings_output_pause_text" xml:space="preserve">
+    <value>Pausar texto</value>
+  </data>
+  <data name="window_settings_output_pause_watermark" xml:space="preserve">
+    <value>Texto de pausa personalizado (em branco para arquivo de texto vazio)</value>
+  </data>
+  <data name="window_settings_output_split_artist" xml:space="preserve">
+    <value>Dividir artista, título e solicitante</value>
+  </data>
+  <data name="window_settings_output_upload_song_info" xml:space="preserve">
+    <value>Carregar informações da música</value>
+  </data>
+  <data name="window_settings_spotify_save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="window_settings_spotify_use_own_app" xml:space="preserve">
+    <value>Use o próprio aplicativo Spotify</value>
+  </data>
+  <data name="window_settings_system_autostart" xml:space="preserve">
+    <value>Inicialização automática com Windows</value>
+  </data>
+  <data name="window_settings_system_behavior" xml:space="preserve">
+    <value>Comportamento</value>
+  </data>
+  <data name="window_settings_system_check_updates" xml:space="preserve">
+    <value>VERIFIQUE AS ATUALIZAÇÕES</value>
+  </data>
+  <data name="window_settings_system_chrome_fetch_rate" xml:space="preserve">
+    <value>Taxa de busca do Chrome (segundos)</value>
+  </data>
+  <data name="window_settings_system_minimize" xml:space="preserve">
+    <value>Minimizar para a bandeja do sistema</value>
+  </data>
+  <data name="window_settings_system_send_anon_data" xml:space="preserve">
+    <value>Envie dados anônimos</value>
+  </data>
+  <data name="window_settings_system_telemetry" xml:space="preserve">
+    <value>Telemetria</value>
+  </data>
+  <data name="window_settings_tab_appearance" xml:space="preserve">
+    <value>Aparência</value>
+  </data>
+  <data name="window_settings_tab_config" xml:space="preserve">
+    <value>Configuração</value>
+  </data>
+  <data name="window_settings_tab_integration" xml:space="preserve">
+    <value>Twitch</value>
+  </data>
+  <data name="window_settings_tab_output" xml:space="preserve">
+    <value>Saída</value>
+  </data>
+  <data name="window_settings_tab_system" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="language_ru" xml:space="preserve">
+    <value>russo</value>
+  </data>
+  <data name="window_settings_spotify_use_songify_app" xml:space="preserve">
+    <value>Use o aplicativo Spotify do Songify</value>
+  </data>
+  <data name="menu_twitch_bot" xml:space="preserve">
+    <value>Configuração do bot</value>
+  </data>
+  <data name="language_es" xml:space="preserve">
+    <value>Espanhol</value>
+  </data>
+  <data name="language_fr" xml:space="preserve">
+    <value>Francês</value>
+  </data>
+  <data name="window_settings_system_translated" xml:space="preserve">
+    <value>(traduzido usando DeepL)</value>
+  </data>
+  <data name="window_botresponses_cmd_next" xml:space="preserve">
+    <value>Exibe a próxima música na fila</value>
+  </data>
+  <data name="window_botresponses_cmd_off" xml:space="preserve">
+    <value>Desligado</value>
+  </data>
+  <data name="window_botresponses_cmd_on" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="window_botresponses_cmd_pos" xml:space="preserve">
+    <value>Exibe a posição na fila das solicitações de músicas dos usuários</value>
+  </data>
+  <data name="window_botresponses_cmd_song" xml:space="preserve">
+    <value>Exibe a música atual</value>
+  </data>
+  <data name="window_botresponses_cmd_description" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="window_botresponses_cmd_enabled" xml:space="preserve">
+    <value>Habilitado</value>
+  </data>
+  <data name="window_botresponses_cmd_trigger" xml:space="preserve">
+    <value>Acionar</value>
+  </data>
+  <data name="window_settings_output_format_chat" xml:space="preserve">
+    <value>Formato de saída (Twitch Chat)</value>
+  </data>
+  <data name="window_createreward_create" xml:space="preserve">
+    <value>Criar recompensa</value>
+  </data>
+  <data name="window_createreward_cost" xml:space="preserve">
+    <value>Custo</value>
+  </data>
+  <data name="window_createreward_error" xml:space="preserve">
+    <value>Ocorreu um problema ao criar a recompensa. Certifique-se de que você ainda não tenha uma recompensa com o mesmo nome.</value>
+  </data>
+  <data name="window_createreward_success" xml:space="preserve">
+    <value>A recompensa "{name}" foi criada.</value>
+  </data>
+  <data name="menu_file_patchnotes" xml:space="preserve">
+    <value>Notas de atualização</value>
+  </data>
+  <data name="menu_twitch_login" xml:space="preserve">
+    <value>Faça login com Twitch</value>
+  </data>
+  <data name="menu_view_console" xml:space="preserve">
+    <value>Console</value>
+  </data>
+  <data name="window_botresponses_cmd_skip" xml:space="preserve">
+    <value>Ignora a música atual</value>
+  </data>
+  <data name="window_botresponses_cmd_skipvote" xml:space="preserve">
+    <value>Inicia uma votação para pular a música atual</value>
+  </data>
+  <data name="window_botresponses_cmd_skipvotecount" xml:space="preserve">
+    <value>Número de votos necessários</value>
+  </data>
+  <data name="window_settings_webserver_port" xml:space="preserve">
+    <value>Porta do servidor web</value>
+  </data>
+  <data name="window_settings_webserver_start" xml:space="preserve">
+    <value>Iniciar servidor web</value>
+  </data>
+  <data name="window_settings_webserver_open_website" xml:space="preserve">
+    <value>Abrir site</value>
+  </data>
+  <data name="window_settings_system_privacy" xml:space="preserve">
+    <value>Ocultar nomes de contas e fotos de perfil</value>
+  </data>
+  <data name="window_settings_system_open_queue_on_startup" xml:space="preserve">
+    <value>Abrir janela de fila na inicialização</value>
+  </data>
+  <data name="window_settings_integration_only_when_live" xml:space="preserve">
+    <value>Limite a atividade do Twitch para funcionar apenas quando a transmissão estiver ao vivo (é necessário fazer login no Twitch)</value>
+  </data>
+  <data name="window_settings_integration_manage_rewards" xml:space="preserve">
+    <value>Gerenciar recompensas</value>
+  </data>
+  <data name="window_settings_integration_max_sr_user" xml:space="preserve">
+    <value>Max SR/Usuário (com base no nível do usuário)</value>
+  </data>
+  <data name="window_settings_integration_refund_when" xml:space="preserve">
+    <value>Reembolsar quando</value>
+  </data>
+  <data name="window_settings_integration_refund_user_level_low" xml:space="preserve">
+    <value>O nível do usuário é muito baixo</value>
+  </data>
+  <data name="window_settings_integration_refund_user_blocked" xml:space="preserve">
+    <value>O usuário está bloqueado no SR</value>
+  </data>
+  <data name="window_settings_integration_refund_spotify_not_connected" xml:space="preserve">
+    <value>Spotify não está conectado</value>
+  </data>
+  <data name="window_settings_integration_refund_wrong_player_requested" xml:space="preserve">
+    <value>A música é para outro jogador.</value>
+  </data>
+  <data name="window_settings_integration_refund_song_not_available" xml:space="preserve">
+    <value>A música não está disponível na região</value>
+  </data>
+  <data name="window_settings_integration_refund_artist_blocked" xml:space="preserve">
+    <value>A música contém artistas bloqueados</value>
+  </data>
+  <data name="window_settings_integration_refund_song_too_long" xml:space="preserve">
+    <value>A duração da música é muito longa</value>
+  </data>
+  <data name="window_settings_integration_refund_song_already_in_queue" xml:space="preserve">
+    <value>A música já está na fila</value>
+  </data>
+  <data name="window_settings_integration_refund_no_song_found" xml:space="preserve">
+    <value>Nenhuma música foi encontrada</value>
+  </data>
+  <data name="window_settings_integration_refund_song_added" xml:space="preserve">
+    <value>A música foi adicionada à fila</value>
+  </data>
+  <data name="window_settings_tab_accounts" xml:space="preserve">
+    <value>Contas</value>
+  </data>
+  <data name="window_settings_tab_rewards" xml:space="preserve">
+    <value>Recompensas</value>
+  </data>
+  <data name="window_settings_tab_song_requests" xml:space="preserve">
+    <value>Solicitações de músicas</value>
+  </data>
+  <data name="menu_twitch_logged_in" xml:space="preserve">
+    <value>Logado com Twitch</value>
+  </data>
+  <data name="window_settings_spotify_sr_unlimited" xml:space="preserve">
+    <value>Solicitações de músicas ilimitadas</value>
+  </data>
+  <data name="menu_song_requests" xml:space="preserve">
+    <value>Solicitações de músicas</value>
+  </data>
+  <data name="menu_view" xml:space="preserve">
+    <value>Visualizar</value>
+  </data>
+  <data name="common_now_playing_placeholder" xml:space="preserve">
+    <value>Artista - Título</value>
+  </data>
+  <data name="menu_twitch_check_online_status" xml:space="preserve">
+    <value>Verifique o status on-line</value>
+  </data>
+  <data name="window_queue_title" xml:space="preserve">
+    <value>Fila de músicas</value>
+  </data>
+  <data name="common_length" xml:space="preserve">
+    <value>Comprimento</value>
+  </data>
+  <data name="common_requester" xml:space="preserve">
+    <value>Solicitante</value>
+  </data>
+  <data name="window_blocklist_title" xml:space="preserve">
+    <value>Lista negra</value>
+  </data>
+  <data name="window_history_title" xml:space="preserve">
+    <value>História da música</value>
+  </data>
+  <data name="window_settings_system_privacy_header" xml:space="preserve">
+    <value>Privacidade</value>
+  </data>
+  <data name="window_settings_tab_webserver" xml:space="preserve">
+    <value>servidor web</value>
+  </data>
+  <data name="window_settings_webserver_auto_start" xml:space="preserve">
+    <value>Iniciar automaticamente o servidor web</value>
+  </data>
+  <data name="window_settings_config_reset" xml:space="preserve">
+    <value>Redefinir configuração</value>
+  </data>
+  <data name="window_settings_webserver_stop" xml:space="preserve">
+    <value>Pare o servidor web</value>
+  </data>
+  <data name="window_settings_config_beta_updates" xml:space="preserve">
+    <value>Receba atualizações beta</value>
+  </data>
+  <data name="window_settings_system_release_channel" xml:space="preserve">
+    <value>Canal de atualizações</value>
+  </data>
+  <data name="window_settings_system_release_channel_hint" xml:space="preserve">
+    <value>Escolha quais atualizações você deseja receber.</value>
+  </data>
+  <data name="window_settings_release_channel_stable" xml:space="preserve">
+    <value>Estável</value>
+  </data>
+  <data name="window_settings_release_channel_beta" xml:space="preserve">
+    <value>Beta</value>
+  </data>
+  <data name="window_settings_release_channel_dev" xml:space="preserve">
+    <value>Dev (Instável)</value>
+  </data>
+  <data name="window_main_link_spotify" xml:space="preserve">
+    <value>Por favor, vincule sua conta do Spotify. Configurações -&gt; Spotify</value>
+  </data>
+  <data name="common_save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="common_upload" xml:space="preserve">
+    <value>Carregar</value>
+  </data>
+  <data name="common_name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="common_time" xml:space="preserve">
+    <value>Tempo</value>
+  </data>
+  <data name="window_settings_twitch_create_reward" xml:space="preserve">
+    <value>Criar nova recompensa</value>
+  </data>
+  <data name="window_botresponses_mod_skip" xml:space="preserve">
+    <value>Emissora/Moderador/Solicitante pulou a música</value>
+  </data>
+  <data name="window_botresponses_pos" xml:space="preserve">
+    <value>Resposta para o comando !pos</value>
+  </data>
+  <data name="window_botresponses_next" xml:space="preserve">
+    <value>Resposta para o próximo comando</value>
+  </data>
+  <data name="window_botresponses_title" xml:space="preserve">
+    <value>Respostas e comandos do bot</value>
+  </data>
+  <data name="window_botresponses_tab_responses" xml:space="preserve">
+    <value>Respostas</value>
+  </data>
+  <data name="window_botresponses_tab_commands" xml:space="preserve">
+    <value>Comandos</value>
+  </data>
+  <data name="window_botresponses_vote_skip" xml:space="preserve">
+    <value>O usuário votou para pular a música atual</value>
+  </data>
+  <data name="window_settings_spotify_reward_sr" xml:space="preserve">
+    <value>Recompensa por solicitações de músicas</value>
+  </data>
+  <data name="window_settings_spotify_reward_skip" xml:space="preserve">
+    <value>Recompensa por pular música</value>
+  </data>
+  <data name="window_settings_spotify_sr_moved_to_bot_config" xml:space="preserve">
+    <value>Comando !ssr movido para configuração do bot</value>
+  </data>
+  <data name="window_settings_integration_min_user_level" xml:space="preserve">
+    <value>Nível mínimo de usuário exigido para SR</value>
+  </data>
+  <data name="window_settings_integration_twitch_account" xml:space="preserve">
+    <value>Conta Twitch</value>
+  </data>
+  <data name="window_settings_twitch_logout" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="window_settings_integration_refund_disclaimer" xml:space="preserve">
+    <value>Para poder reembolsar pontos, a recompensa deve ser criada através do Songify. Selecione uma recompensa que seja administrável ou crie uma nova.</value>
+  </data>
+  <data name="dialog_bot_account" xml:space="preserve">
+    <value>Conta de bot</value>
+  </data>
+  <data name="dialog_use_as_bot_account" xml:space="preserve">
+    <value>Vinculado com sucesso a {account}. Você também gostaria de usar esta conta como bot de bate-papo?</value>
+  </data>
+  <data name="dialog_yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="dialog_no" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="window_settings_integration_stream_not_live_notification" xml:space="preserve">
+    <value>Enviar notificação off-line para bate-papo</value>
+  </data>
+  <data name="window_botresponses_song" xml:space="preserve">
+    <value>Resposta para o comando !song</value>
+  </data>
+  <data name="window_settings_system_language" xml:space="preserve">
+    <value>Linguagem</value>
+  </data>
+  <data name="window_botresponses_cmd_remove" xml:space="preserve">
+    <value>Remove a última solicitação de música do usuário.</value>
+  </data>
+  <data name="window_botresponses_song_like" xml:space="preserve">
+    <value>Resposta para o comando !songlike</value>
+  </data>
+  <data name="window_botresponses_cmd_songlike" xml:space="preserve">
+    <value>Adiciona a música atual à lista de reprodução selecionada na configuração do Spotify.</value>
+  </data>
+  <data name="window_settings_spotify_sr_userlevel_command" xml:space="preserve">
+    <value>Níveis de usuário permitidos para comando SR</value>
+  </data>
+  <data name="window_settings_spotify_sr_userlevel_reward" xml:space="preserve">
+    <value>Níveis de usuário permitidos para recompensa SR</value>
+  </data>
+  <data name="window_settings_spotify_songlike_label" xml:space="preserve">
+    <value>Lista de reprodução de músicas favoritas</value>
+  </data>
+  <data name="window_settings_spotify_songlike_tooltip" xml:space="preserve">
+    <value>A lista de reprodução à qual as músicas são adicionadas ao usar o comando !songlike ou com a opção de adicionar músicas automaticamente à lista de reprodução.</value>
+  </data>
+  <data name="window_settings_spotify_add_to_playlist" xml:space="preserve">
+    <value>Adicione todos os pedidos de música à lista de reprodução</value>
+  </data>
+  <data name="window_botresponses_song_not_in_playlist" xml:space="preserve">
+    <value>Resposta quando a música não foi encontrada na playlist de músicas permitidas</value>
+  </data>
+  <data name="window_botresponses_remove" xml:space="preserve">
+    <value>Resposta para o comando !remove</value>
+  </data>
+  <data name="language_pl" xml:space="preserve">
+    <value>polonês</value>
+  </data>
+  <data name="language_pt" xml:space="preserve">
+    <value>Português</value>
+  </data>
+  <data name="window_settings_integration_show_creds" xml:space="preserve">
+    <value>Mostrar credenciais</value>
+  </data>
+  <data name="window_settings_spotify_only_allow_from_playlist" xml:space="preserve">
+    <value>Permitir apenas músicas desta playlist (SR)</value>
+  </data>
+  <data name="window_settings_spotify_sr_block_explicit" xml:space="preserve">
+    <value>Bloquar todas as músicas explícitas</value>
+  </data>
+  <data name="window_botresponses_explicit_songs" xml:space="preserve">
+    <value>Resposta quando uma música explícita for solicitada e a opção "bloquear músicas explícitas" estiver ativada</value>
+  </data>
+  <data name="window_settings_output_requester_prefix" xml:space="preserve">
+    <value>Prefixo do texto do solicitante</value>
+  </data>
+  <data name="language_it" xml:space="preserve">
+    <value>italiano</value>
+  </data>
+  <data name="window_settings_system_use_default_browser" xml:space="preserve">
+    <value>Use o navegador padrão</value>
+  </data>
+  <data name="window_botresponses_command_on_cooldown" xml:space="preserve">
+    <value>Resposta quando o comando sr está em espera</value>
+  </data>
+  <data name="window_botresponses_no_track_found" xml:space="preserve">
+    <value>Resposta quando nenhuma trilha foi encontrada</value>
+  </data>
+  <data name="window_botresponses_cmd_vol" xml:space="preserve">
+    <value>Retorna o volume atual ou define-o. '!vol [0-100]'</value>
+  </data>
+  <data name="language_pt_br" xml:space="preserve">
+    <value>Portugues do Brasil</value>
+  </data>
+  <data name="window_botresponses_cmd_vol_ignore_mod" xml:space="preserve">
+    <value>Ignorar verificação de Emissora/Moderador</value>
+  </data>
+  <data name="menu_check_for_updates" xml:space="preserve">
+    <value>Verificar atualizações</value>
+  </data>
+  <data name="window_settings_output_apply_to_split_files" xml:space="preserve">
+    <value>Aplicar também para dividir arquivos</value>
+  </data>
+  <data name="window_settings_output_on_pause_do_nothing" xml:space="preserve">
+    <value>Não faça nada</value>
+  </data>
+  <data name="window_settings_output_on_pause_custom_text" xml:space="preserve">
+    <value>Use texto de pausa personalizado</value>
+  </data>
+  <data name="window_settings_output_on_pause_clear_all" xml:space="preserve">
+    <value>Limpar todas as saídas</value>
+  </data>
+  <data name="window_settings_rewards_click_reminder" xml:space="preserve">
+    <value>Clique aqui após selecionar a recompensa</value>
+  </data>
+  <data name="window_settings_rewards_enabled" xml:space="preserve">
+    <value>Recompensas habilitadas para Songrequests</value>
+  </data>
+  <data name="window_botresponses_cmd_queue_return" xml:space="preserve">
+    <value>Retorna as primeiras 5 músicas da fila de reprodução atual</value>
+  </data>
+  <data name="window_settings_spotify_sr_command_cd" xml:space="preserve">
+    <value>Tempo de espera do comando global (segundos)</value>
+  </data>
+  <data name="window_settings_spotify_sr_command_cd_user" xml:space="preserve">
+    <value>Tempo de espera do comando SR (por usuário)</value>
+  </data>
+  <data name="window_botresponses_command_on_user_cooldown" xml:space="preserve">
+    <value>Resposta quando o usuário está em cooldown (cooldown por usuário para o comando de solicitação de música)</value>
+  </data>
+  <data name="window_settings_system_disable_donation_reminder" xml:space="preserve">
+    <value>Desativar lembrete de doação</value>
+  </data>
+  <data name="window_settings_output_download_canvas" xml:space="preserve">
+    <value>Use Canvas se disponível</value>
+  </data>
+  <data name="window_queue_now_playing" xml:space="preserve">
+    <value>Tocando agora</value>
+  </data>
+  <data name="window_queue_song_request" xml:space="preserve">
+    <value>Pedido de música</value>
+  </data>
+  <data name="window_queue_skipping" xml:space="preserve">
+    <value>Pular</value>
+  </data>
+  <data name="window_queue_actions" xml:space="preserve">
+    <value>Ações</value>
+  </data>
+  <data name="window_settings_ytm_disclaimer" xml:space="preserve">
+    <value>Compare os códigos entre o Songify e o player do YouTube Music Desktop. Só aceite a solicitação de integração se os códigos forem correspondentes!</value>
+  </data>
+  <data name="menu_twitch_doesnt_work" xml:space="preserve">
+    <value>Não funciona?</value>
+  </data>
+  <data name="window_settings_output_pause" xml:space="preserve">
+    <value>O que fazer na pausa?</value>
+  </data>
+  <data name="window_main_widget_disclaimer" xml:space="preserve">
+    <value>O widget só funciona se "Upload Song Info" estiver habilitado. Você pode encontrar essa opção em Settings -&gt; Output. Você quer ativá-la agora?</value>
+  </data>
+  <data name="common_connected" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="common_disconnected" xml:space="preserve">
+    <value>Desconectado</value>
+  </data>
+  <data name="window_queue_queue_id" xml:space="preserve">
+    <value>Id da fila</value>
+  </data>
+  <data name="window_queue_clear_disclaimer" xml:space="preserve">
+    <value>Você realmente quer limpar a fila?</value>
+  </data>
+  <data name="common_warning" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="common_song" xml:space="preserve">
+    <value>Canção</value>
+  </data>
+  <data name="window_blocklist_blocked_songs" xml:space="preserve">
+    <value>Músicas Bloqueadas</value>
+  </data>
+  <data name="window_settings_spotify_sr_user_levels_command" xml:space="preserve">
+    <value>Níveis de usuário (comando)</value>
+  </data>
+  <data name="common_viewer" xml:space="preserve">
+    <value>Visualizador</value>
+  </data>
+  <data name="common_follower" xml:space="preserve">
+    <value>Seguidor</value>
+  </data>
+  <data name="common_subscriber" xml:space="preserve">
+    <value>Assinante</value>
+  </data>
+  <data name="common_vip" xml:space="preserve">
+    <value>VIP</value>
+  </data>
+  <data name="common_moderator" xml:space="preserve">
+    <value>Moderador</value>
+  </data>
+  <data name="window_settings_spotify_sr_user_levels_reward" xml:space="preserve">
+    <value>Níveis de usuário (recompensa)</value>
+  </data>
+  <data name="window_botresponses_command_responses" xml:space="preserve">
+    <value>Respostas de comando</value>
+  </data>
+  <data name="window_botresponses_song_request_responses" xml:space="preserve">
+    <value>Respostas de solicitação de música</value>
+  </data>
+  <data name="common_track_added" xml:space="preserve">
+    <value>A faixa foi adicionada à fila.</value>
+  </data>
+  <data name="common_fill_client_id_secret" xml:space="preserve">
+    <value>Por favor, insira o ID do cliente Spotify e o segredo</value>
+  </data>
+  <data name="common_ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="window_botresponses_user_level_too_low_command" xml:space="preserve">
+    <value>O nível do usuário é muito baixo para o comando !ssr</value>
+  </data>
+  <data name="window_botresponses_user_level_too_low_reward" xml:space="preserve">
+    <value>O nível do usuário é muito baixo para a recompensa por solicitação de música</value>
+  </data>
+  <data name="window_settings_commands_show_user_level_badges" xml:space="preserve">
+    <value>Mostrar emblemas de nível de usuário</value>
+  </data>
+  <data name="common_columns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="window_botresponses_cmd_play" xml:space="preserve">
+    <value>Retoma a reprodução atual.</value>
+  </data>
+  <data name="window_botresponses_cmd_queue" xml:space="preserve">
+    <value>Retorna as primeiras 5 músicas da fila de reprodução atual</value>
+  </data>
+  <data name="window_botresponses_cmd_pause" xml:space="preserve">
+    <value>Pausa a reprodução atual.</value>
+  </data>
+  <data name="window_botresponses_cmd_commands" xml:space="preserve">
+    <value>Retorna todos os comandos ativos do Songify.</value>
+  </data>
+  <data name="param_user_description" xml:space="preserve">
+    <value>O usuário que acionou o comando ou canalizou a recompensa</value>
+  </data>
+  <data name="param_cmd_description" xml:space="preserve">
+    <value>The chat command token the user sent (first word of the message)</value>
+  </data>
+  <data name="param_requester_description" xml:space="preserve">
+    <value>O solicitante da música atual</value>
+  </data>
+  <data name="param_conditional_text_description" xml:space="preserve">
+    <value>O texto dentro de '{{' e '}}' só será postado se a música atual for uma solicitação de música</value>
+  </data>
+  <data name="param_artist_description" xml:space="preserve">
+    <value>Artistas para a música atual ou solicitação de música</value>
+  </data>
+  <data name="param_single_artist_description" xml:space="preserve">
+    <value>Artista principal da música atual ou solicitação de música</value>
+  </data>
+  <data name="param_error_message_description" xml:space="preserve">
+    <value>Mensagem de erro se ocorrer um erro</value>
+  </data>
+  <data name="param_max_length_description" xml:space="preserve">
+    <value>Duração máxima da música em minutos</value>
+  </data>
+  <data name="param_max_requests_description" xml:space="preserve">
+    <value>Máximo de solicitações por usuário</value>
+  </data>
+  <data name="param_song_format_description" xml:space="preserve">
+    <value>{Artist} - {Title}</value>
+  </data>
+  <data name="param_playlist_name_description" xml:space="preserve">
+    <value>Nome da lista de reprodução</value>
+  </data>
+  <data name="param_playlist_url_description" xml:space="preserve">
+    <value>URL da lista de reprodução</value>
+  </data>
+  <data name="param_song_list_description" xml:space="preserve">
+    <value>Somente para o comando !pos, cria uma lista de músicas que o usuário tem na fila com sua posição</value>
+  </data>
+  <data name="param_votes_description" xml:space="preserve">
+    <value>Número de votos para votos/total</value>
+  </data>
+  <data name="param_cooldown_description" xml:space="preserve">
+    <value>O tempo de espera em segundos (para cd global e cd do usuário)</value>
+  </data>
+  <data name="param_url_description" xml:space="preserve">
+    <value>URL da música do Spotify</value>
+  </data>
+  <data name="param_queue_description" xml:space="preserve">
+    <value>Próximas 5 músicas na fila</value>
+  </data>
+  <data name="param_commands_description" xml:space="preserve">
+    <value>Lista de todos os comandos ativos</value>
+  </data>
+  <data name="common_copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="window_settings_response_variables" xml:space="preserve">
+    <value>Variáveis de Resposta</value>
+  </data>
+  <data name="language_be" xml:space="preserve">
+    <value>Bielorrusso</value>
+  </data>
+  <data name="param_userlevel_description" xml:space="preserve">
+    <value>O nível de usuário dos usuários (seguidor, assinante etc.)</value>
+  </data>
+  <data name="window_settings_integration_auto_announce" xml:space="preserve">
+    <value>Anunciar música automaticamente no chat (usa a resposta !song)</value>
+  </data>
+  <data name="param_time_to_play_description" xml:space="preserve">
+    <value>O tempo em mm:ss em que a música solicitada será reproduzida.</value>
+  </data>
+  <data name="window_botresponses_success" xml:space="preserve">
+    <value>Música adicionada com sucesso (comando e recompensa)</value>
+  </data>
+  <data name="window_botresponses_cmd_bansong" xml:space="preserve">
+    <value>Adiciona a música atual à lista de bloqueio e a ignora.</value>
+  </data>
+  <data name="window_botresponses_song_blocked" xml:space="preserve">
+    <value>A música está bloqueada</value>
+  </data>
+  <data name="window_settings_spotify_sr_add_only_to_playlist" xml:space="preserve">
+    <value>Adicionar solicitações apenas à playlist selecionada</value>
+  </data>
+  <data name="window_settings_spotify_sr_enable_for_bits" xml:space="preserve">
+    <value>Habilitar solicitações de músicas para bits</value>
+  </data>
+  <data name="window_settings_integration_refund_track_explicit" xml:space="preserve">
+    <value>A trilha é explícita</value>
+  </data>
+  <data name="window_settings_integration_refund_queue_limit" xml:space="preserve">
+    <value>O usuário atingiu o limite máximo da fila</value>
+  </data>
+  <data name="window_settings_integration_refund_song_blocked" xml:space="preserve">
+    <value>A música está bloqueada</value>
+  </data>
+  <data name="window_botresponses_refund" xml:space="preserve">
+    <value>Resposta quando os pontos do canal forem reembolsados. (vazio para nenhuma resposta)</value>
+  </data>
+  <data name="param_refund_reason_description" xml:space="preserve">
+    <value>O motivo pelo qual o resgate foi reembolsado.</value>
+  </data>
+  <data name="language_nl" xml:space="preserve">
+    <value>Holandês</value>
+  </data>
+  <data name="window_settings_twitch_disable_skip_for_requests" xml:space="preserve">
+    <value>Desativar Skip-Reward para solicitações de músicas</value>
+  </data>
+  <data name="window_settings_integration_refund_always" xml:space="preserve">
+    <value>Pedidos de músicas gratuitas</value>
+  </data>
+  <data name="menu_help_log_folder" xml:space="preserve">
+    <value>Pasta de registro</value>
+  </data>
+  <data name="window_botresponses_cmd_togglesr" xml:space="preserve">
+    <value>Ativar/Desativar Pedidos de Música (desativa-os no aplicativo e também tenta pausar a recompensa)</value>
+  </data>
+  <data name="window_createreward_prompt" xml:space="preserve">
+    <value>Descrição</value>
+  </data>
+  <data name="menu_help_app_folder" xml:space="preserve">
+    <value>Pasta Songify</value>
+  </data>
+  <data name="menu_file_check_for_updates" xml:space="preserve">
+    <value>Verifique se há atualizações</value>
+  </data>
+  <data name="menu_view_user_list" xml:space="preserve">
+    <value>Lista de usuários</value>
+  </data>
+  <data name="menu_view_webserver_url" xml:space="preserve">
+    <value>URL do servidor web</value>
+  </data>
+  <data name="window_settings_integration_stream_shared_chat" xml:space="preserve">
+    <value>Ouça os comandos do chat compartilhado.</value>
+  </data>
+  <data name="common_delete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="common_close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="common_add" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="common_cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="common_artist" xml:space="preserve">
+    <value>Artista</value>
+  </data>
+  <data name="common_title" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="common_id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="common_column_number" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="common_beta" xml:space="preserve">
+    <value>BETA</value>
+  </data>
+  <data name="common_close_x" xml:space="preserve">
+    <value>X</value>
+  </data>
+  <data name="window_queue_tab_queue" xml:space="preserve">
+    <value>Fila</value>
+  </data>
+  <data name="window_queue_tab_requestlist" xml:space="preserve">
+    <value>Lista de pedidos</value>
+  </data>
+  <data name="window_queue_tab_skiplist" xml:space="preserve">
+    <value>Lista de pular</value>
+  </data>
+  <data name="window_queue_skip_song" xml:space="preserve">
+    <value>Pular música</value>
+  </data>
+  <data name="window_queue_add_to_favorite_playlist" xml:space="preserve">
+    <value>Adicionar à playlist de favoritos</value>
+  </data>
+  <data name="window_queue_show_hide_spotify_controls" xml:space="preserve">
+    <value>Mostrar/ocultar controles do Spotify</value>
+  </data>
+  <data name="window_queue_track_id" xml:space="preserve">
+    <value>ID da faixa</value>
+  </data>
+  <data name="window_queue_played" xml:space="preserve">
+    <value>Reproduzida</value>
+  </data>
+  <data name="window_createreward_user_input_required" xml:space="preserve">
+    <value>Entrada do usuário necessária</value>
+  </data>
+  <data name="window_console_detach_attach" xml:space="preserve">
+    <value>Desanexar / anexar console</value>
+  </data>
+  <data name="window_console_clear" xml:space="preserve">
+    <value>Limpar console</value>
+  </data>
+  <data name="window_console_log" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="window_console_api_metrics" xml:space="preserve">
+    <value>Métricas da API</value>
+  </data>
+  <data name="window_console_graph" xml:space="preserve">
+    <value>Gráfico</value>
+  </data>
+  <data name="window_console_endpoint" xml:space="preserve">
+    <value>Endpoint</value>
+  </data>
+  <data name="window_console_requests_per_min" xml:space="preserve">
+    <value>Solicitações / min</value>
+  </data>
+  <data name="window_console_metrics" xml:space="preserve">
+    <value>Métricas</value>
+  </data>
+  <data name="window_blocklist_select_artist" xml:space="preserve">
+    <value>Selecionar artista</value>
+  </data>
+  <data name="window_blocklist_multiple_artists_match" xml:space="preserve">
+    <value>Vários artistas correspondem à sua pesquisa. Selecione um para bloquear.</value>
+  </data>
+  <data name="window_blocklist_block_selected" xml:space="preserve">
+    <value>Bloquear selecionados</value>
+  </data>
+  <data name="window_blocklist_resolve_artist_id" xml:space="preserve">
+    <value>Resolver ID do artista</value>
+  </data>
+  <data name="window_blocklist_skip" xml:space="preserve">
+    <value>Pular</value>
+  </data>
+  <data name="window_blocklist_use_selected" xml:space="preserve">
+    <value>Usar selecionados</value>
+  </data>
+  <data name="window_blocklist_description" xml:space="preserve">
+    <value>Bloqueie artistas, músicas ou usuários para pedidos. Artistas e músicas funcionam apenas com Spotify!</value>
+  </data>
+  <data name="window_blocklist_refresh_ids" xml:space="preserve">
+    <value>Atualizar IDs</value>
+  </data>
+  <data name="window_blocklist_remove_all" xml:space="preserve">
+    <value>Remover todos</value>
+  </data>
+  <data name="window_blocklist_tab_artists" xml:space="preserve">
+    <value>Artistas</value>
+  </data>
+  <data name="window_blocklist_tab_songs" xml:space="preserve">
+    <value>Músicas</value>
+  </data>
+  <data name="window_blocklist_tab_users" xml:space="preserve">
+    <value>Usuários</value>
+  </data>
+  <data name="window_blocklist_refresh_user_ids" xml:space="preserve">
+    <value>Atualizar IDs de usuários</value>
+  </data>
+  <data name="window_blocklist_search_multi_select" xml:space="preserve">
+    <value>A pesquisa retornou mais de um artista. Selecione um ou mais para bloquear.</value>
+  </data>
+  <data name="window_blocklist_add_selected" xml:space="preserve">
+    <value>Adicionar selecionados</value>
+  </data>
+  <data name="window_settings_getting_ready" xml:space="preserve">
+    <value>Preparando</value>
+  </data>
+  <data name="window_settings_enable_debug_logging" xml:space="preserve">
+    <value>Ativar registro de depuração</value>
+  </data>
+  <data name="window_settings_songify_api_token" xml:space="preserve">
+    <value>Token da API Songify</value>
+  </data>
+  <data name="window_settings_copy_to_clipboard" xml:space="preserve">
+    <value>Copiar para a área de transferência</value>
+  </data>
+  <data name="window_settings_extra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="window_settings_url" xml:space="preserve">
+    <value>URL</value>
+  </data>
+  <data name="window_settings_new_line" xml:space="preserve">
+    <value>Nova linha</value>
+  </data>
+  <data name="window_settings_keep_album_cover" xml:space="preserve">
+    <value>Manter capa do álbum</value>
+  </data>
+  <data name="window_settings_copy_song_url" xml:space="preserve">
+    <value>Copiar URL da música</value>
+  </data>
+  <data name="window_settings_expires_on" xml:space="preserve">
+    <value>Expira em</value>
+  </data>
+  <data name="window_settings_twitch_bot" xml:space="preserve">
+    <value>Bot do Twitch</value>
+  </data>
+  <data name="window_settings_chat_account" xml:space="preserve">
+    <value>Conta do chat</value>
+  </data>
+  <data name="window_settings_account_name" xml:space="preserve">
+    <value>Nome da conta</value>
+  </data>
+  <data name="window_settings_oauth_token" xml:space="preserve">
+    <value>Token oAuth</value>
+  </data>
+  <data name="window_settings_oauth_token_tooltip" xml:space="preserve">
+    <value>Clique aqui para obter o token oAuth.</value>
+  </data>
+  <data name="window_settings_channel_to_join" xml:space="preserve">
+    <value>Canal para entrar</value>
+  </data>
+  <data name="window_settings_offline_cancelled_tooltip" xml:space="preserve">
+    <value>Quando ativado, uma mensagem será enviada no chat quando uma ação for cancelada devido à transmissão offline.</value>
+  </data>
+  <data name="window_settings_shared_chat_tooltip" xml:space="preserve">
+    <value>Esta opção ativa a escuta do chat compartilhado, permitindo enviar comandos de chats compartilhados.</value>
+  </data>
+  <data name="window_settings_create_new_reward" xml:space="preserve">
+    <value>Criar nova recompensa</value>
+  </data>
+  <data name="window_settings_reload_rewards_tooltip" xml:space="preserve">
+    <value>Recarregar recompensas</value>
+  </data>
+  <data name="window_settings_tab_channel_rewards" xml:space="preserve">
+    <value>Recompensas do canal</value>
+  </data>
+  <data name="window_settings_tab_refund_conditions" xml:space="preserve">
+    <value>Condições de reembolso</value>
+  </data>
+  <data name="window_settings_refund_conditions_info" xml:space="preserve">
+    <value>Para poder reembolsar pontos, a recompensa deve ter sido criada pelo Songify!</value>
+  </data>
+  <data name="window_settings_poll_setup_hint" xml:space="preserve">
+    <value>Configure o sistema de votação para pular</value>
+  </data>
+  <data name="window_settings_poll_title" xml:space="preserve">
+    <value>Título da enquete</value>
+  </data>
+  <data name="window_settings_answer_1" xml:space="preserve">
+    <value>Resposta 1</value>
+  </data>
+  <data name="window_settings_answer_2" xml:space="preserve">
+    <value>Resposta 2</value>
+  </data>
+  <data name="window_settings_allow_additional_votes" xml:space="preserve">
+    <value>Permitir votos adicionais</value>
+  </data>
+  <data name="window_settings_channel_points_per_vote" xml:space="preserve">
+    <value>Pontos do canal por voto</value>
+  </data>
+  <data name="window_settings_duration" xml:space="preserve">
+    <value>Duração</value>
+  </data>
+  <data name="window_settings_seconds" xml:space="preserve">
+    <value>Segundos</value>
+  </data>
+  <data name="window_settings_skip_when_answer_wins" xml:space="preserve">
+    <value>Pular quando esta resposta ganhar</value>
+  </data>
+  <data name="window_settings_edit_commands_hint" xml:space="preserve">
+    <value>Edite comandos clicando no gatilho</value>
+  </data>
+  <data name="window_settings_right_click_command_hint" xml:space="preserve">
+    <value>Clique com o botão direito em um comando para definir quem pode usá-lo.</value>
+  </data>
+  <data name="window_settings_long_badge_names" xml:space="preserve">
+    <value>Nomes longos de emblemas</value>
+  </data>
+  <data name="window_settings_preview" xml:space="preserve">
+    <value>Visualização:</value>
+  </data>
+  <data name="window_settings_client_id" xml:space="preserve">
+    <value>ID do cliente</value>
+  </data>
+  <data name="window_settings_client_secret" xml:space="preserve">
+    <value>Segredo</value>
+  </data>
+  <data name="window_settings_spotify_fetch_rate" xml:space="preserve">
+    <value>Intervalo de consulta do Spotify (segundos)</value>
+  </data>
+  <data name="window_settings_youtube_api_key" xml:space="preserve">
+    <value>Chave da API do YouTube</value>
+  </data>
+  <data name="window_settings_test_api" xml:space="preserve">
+    <value>Testar API</value>
+  </data>
+  <data name="window_settings_twitch_auth_ports" xml:space="preserve">
+    <value>Portas de autenticação do Twitch</value>
+  </data>
+  <data name="window_settings_redirect_port" xml:space="preserve">
+    <value>Porta de redirecionamento:</value>
+  </data>
+  <data name="window_settings_fetch_port" xml:space="preserve">
+    <value>Porta de consulta:</value>
+  </data>
+  <data name="window_settings_credentials_disclaimer" xml:space="preserve">
+    <value>Não armazenamos credenciais do Twitch e Spotify! Ao restaurar um backup da nuvem, você precisará fazer login novamente no Twitch e Spotify.</value>
+  </data>
+  <data name="window_settings_save_cloud" xml:space="preserve">
+    <value>Salvar configurações na nuvem</value>
+  </data>
+  <data name="window_settings_restore_cloud" xml:space="preserve">
+    <value>Restaurar configurações da nuvem</value>
+  </data>
+  <data name="window_main_title" xml:space="preserve">
+    <value>Songify</value>
+  </data>
+  <data name="menu_faq" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="menu_github" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="menu_discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="menu_twitch" xml:space="preserve">
+    <value>Twitch</value>
+  </data>
+  <data name="menu_twitch_connect_tooltip" xml:space="preserve">
+    <value>Conectar ao Twitch</value>
+  </data>
+  <data name="menu_notifications" xml:space="preserve">
+    <value>Notificações</value>
+  </data>
+  <data name="common_mark_all_read" xml:space="preserve">
+    <value>Marcar tudo como lido</value>
+  </data>
+  <data name="window_main_pubsub_disabled" xml:space="preserve">
+    <value>PubSub foi desativado devido a erros</value>
+  </data>
+  <data name="window_main_copyright" xml:space="preserve">
+    <value>Songify v1.1.1-RC1 Copyright ©</value>
+  </data>
+  <data name="window_history_copy_url_tooltip" xml:space="preserve">
+    <value>Copiar URL do histórico</value>
+  </data>
+  <data name="window_apichart_seconds_rolling" xml:space="preserve">
+    <value>Segundos (rolante)</value>
+  </data>
+  <data name="window_apichart_requests_per_min" xml:space="preserve">
+    <value>Solicitações / min</value>
+  </data>
+  <data name="window_patchnotes_title" xml:space="preserve">
+    <value>Notas da versão</value>
+  </data>
+  <data name="window_patchnotes_changes" xml:space="preserve">
+    <value>Alterações</value>
+  </data>
+  <data name="window_about_title" xml:space="preserve">
+    <value>Sobre</value>
+  </data>
+  <data name="window_about_third_party" xml:space="preserve">
+    <value>Bibliotecas de terceiros</value>
+  </data>
+  <data name="window_about_licenses" xml:space="preserve">
+    <value>Licenças de bibliotecas de terceiros</value>
+  </data>
+  <data name="window_about_libraries_intro" xml:space="preserve">
+    <value>O Songify Slim usa as seguintes bibliotecas de código aberto.</value>
+  </data>
+  <data name="window_about_license_notice" xml:space="preserve">
+    <value>Todas as bibliotecas listadas permanecem propriedade de seus respectivos autores e são usadas de acordo com suas licenças.</value>
+  </data>
+  <data name="window_about_license_label" xml:space="preserve">
+    <value>Licença: </value>
+  </data>
+  <data name="window_about_gpl_notice" xml:space="preserve">
+    <value>Este projeto é um projeto de hobby e está licenciado sob a GNU General Public License v3.0.</value>
+  </data>
+  <data name="window_about_discord_invite" xml:space="preserve">
+    <value>Se quiser apoiar o projeto, junte-se a nós no Discord!</value>
+  </data>
+  <data name="window_about_thank_you" xml:space="preserve">
+    <value>Obrigado</value>
+  </data>
+  <data name="window_userlist_title" xml:space="preserve">
+    <value>Lista de espectadores</value>
+  </data>
+  <data name="window_userlist_sr" xml:space="preserve">
+    <value>SR</value>
+  </data>
+  <data name="window_userlist_name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="window_userlist_user_levels" xml:space="preserve">
+    <value>Níveis de usuário</value>
+  </data>
+  <data name="window_userlist_sub_tier" xml:space="preserve">
+    <value>Nível de inscrição</value>
+  </data>
+  <data name="window_userlist_cooldown" xml:space="preserve">
+    <value>Recarga</value>
+  </data>
+  <data name="window_userlist_reset_cooldown" xml:space="preserve">
+    <value>Redefinir recarga de SR</value>
+  </data>
+  <data name="window_userlist_search" xml:space="preserve">
+    <value>Pesquisar usuários…</value>
+  </data>
+  <data name="window_settings_sr_cooldown_exempt_levels" xml:space="preserve">
+    <value>Níveis isentos da recarga</value>
+  </data>
+  <data name="window_settings_sr_cooldown_exempt_users" xml:space="preserve">
+    <value>Usuários isentos da recarga por usuário</value>
+  </data>
+  <data name="window_settings_sr_cooldown_exempt_hint" xml:space="preserve">
+    <value>O streamer está sempre isento. Você também pode alternar usuários pela lista de espectadores.</value>
+  </data>
+  <data name="window_settings_sr_cooldown_exempt_placeholder" xml:space="preserve">
+    <value>Nome de usuário da Twitch</value>
+  </data>
+  <data name="window_userlist_cooldown_exempt_toggle" xml:space="preserve">
+    <value>Isentar da recarga de SR</value>
+  </data>
+  <data name="window_userlist_cooldown_exempt_remove" xml:space="preserve">
+    <value>Remover isenção da recarga de SR</value>
+  </data>
+  <data name="window_userlist_cooldown_exempt" xml:space="preserve">
+    <value>isento</value>
+  </data>
+  <data name="window_cloudimport_title" xml:space="preserve">
+    <value>Importador de configurações da nuvem</value>
+  </data>
+  <data name="window_cloudimport_intro" xml:space="preserve">
+    <value>Você está prestes a importar configurações da nuvem.</value>
+  </data>
+  <data name="window_cloudimport_import" xml:space="preserve">
+    <value>Importar</value>
+  </data>
+  <data name="window_manualtwitch_title" xml:space="preserve">
+    <value>Vinculação da conta Twitch</value>
+  </data>
+  <data name="window_manualtwitch_instructions" xml:space="preserve">
+    <value>Como fazer login no Twitch:</value>
+  </data>
+  <data name="window_manualtwitch_step1" xml:space="preserve">
+    <value>1) Clique neste botão para abrir a página de login do Twitch:</value>
+  </data>
+  <data name="window_manualtwitch_open_login" xml:space="preserve">
+    <value>Abrir página de login do Twitch</value>
+  </data>
+  <data name="window_manualtwitch_step2" xml:space="preserve">
+    <value>2) Cole o código obtido no site:</value>
+  </data>
+  <data name="window_manualtwitch_step3" xml:space="preserve">
+    <value>3) Clique neste botão para vincular sua conta ao Songify:</value>
+  </data>
+  <data name="window_manualtwitch_link" xml:space="preserve">
+    <value>VINCULAR</value>
+  </data>
+  <data name="window_universaldialog_title" xml:space="preserve">
+    <value>Diálogo</value>
+  </data>
+  <data name="uc_command_allowed_users" xml:space="preserve">
+    <value>Usuários permitidos</value>
+  </data>
+  <data name="uc_command_all" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="uc_command_add_users" xml:space="preserve">
+    <value>Adicionar usuários</value>
+  </data>
+  <data name="uc_command_add_aliases" xml:space="preserve">
+    <value>Adicionar aliases</value>
+  </data>
+  <data name="uc_command_announcement" xml:space="preserve">
+    <value>Anúncio</value>
+  </data>
+  <data name="uc_command_announce" xml:space="preserve">
+    <value>Anunciar</value>
+  </data>
+  <data name="uc_command_color" xml:space="preserve">
+    <value>Cor</value>
+  </data>
+  <data name="uc_command_color_blue" xml:space="preserve">
+    <value>azul</value>
+  </data>
+  <data name="uc_command_color_green" xml:space="preserve">
+    <value>verde</value>
+  </data>
+  <data name="uc_command_color_orange" xml:space="preserve">
+    <value>laranja</value>
+  </data>
+  <data name="uc_command_color_purple" xml:space="preserve">
+    <value>roxo</value>
+  </data>
+  <data name="uc_command_color_primary" xml:space="preserve">
+    <value>Primário</value>
+  </data>
+  <data name="uc_reward_created_by_songify" xml:space="preserve">
+    <value>Criado pelo Songify</value>
+  </data>
+  <data name="uc_reward_powerup_tooltip" xml:space="preserve">
+    <value>Power-up personalizado, pago com Bits. A Twitch não permite que os aplicativos os reembolsem.</value>
+    <comment>Context: Tooltip on a Power-up row in Settings → Rewards.</comment>
+  </data>
+  <data name="uc_reward_powerup_no_song_request" xml:space="preserve">
+    <value>Pedido de música não está disponível para Power-ups. Eles são pagos com Bits, e a política de uso aceitável de Bits da Twitch não permite uma música pré-gravada específica em troca de Bits. Use uma recompensa de pontos do canal para pedidos de música. Pular música e a votação para pular continuam disponíveis. Clique para abrir a política.</value>
+    <comment>Context: Tooltip on the question mark beside a Power-up action dropdown in Settings → Rewards.</comment>
+  </data>
+  <data name="window_settings_rewards_group_powerups" xml:space="preserve">
+    <value>Power-ups</value>
+    <comment>Context: Header above custom Power-ups in Settings → Rewards.</comment>
+  </data>
+  <data name="window_settings_rewards_group_channel_points" xml:space="preserve">
+    <value>Pontos do canal</value>
+    <comment>Context: Header above channel point rewards in Settings → Rewards.</comment>
+  </data>
+  <data name="window_settings_powerups_note" xml:space="preserve">
+    <value>Power-ups personalizados (Bits) aparecem junto com as recompensas de pontos do canal. Atribua-os a Pular música ou à votação para pular. O pedido de música fica nas recompensas de pontos do canal, porque a Twitch não permite uma música pré-gravada em troca de Bits. A Twitch não permite que os aplicativos criem ou reembolsem Power-ups.</value>
+    <comment>Context: Settings → Rewards note under the reward list.</comment>
+  </data>
+  <data name="uc_reward_song_request" xml:space="preserve">
+    <value>Pedido de música</value>
+  </data>
+  <data name="uc_reward_skip_song" xml:space="preserve">
+    <value>Pular música</value>
+  </data>
+  <data name="uc_reward_start_skip_poll" xml:space="preserve">
+    <value>Iniciar votação para pular</value>
+  </data>
+  <data name="uc_psa_mark_as_read" xml:space="preserve">
+    <value>Marcar como lido</value>
+  </data>
+  <data name="uc_reward_managed_by_songify" xml:space="preserve">
+    <value>Pode ser gerenciada pelo Songify.</value>
+  </data>
+  <data name="common_browse" xml:space="preserve">
+    <value>...</value>
+  </data>
+  <data name="common_help" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="window_settings_tab_spotify" xml:space="preserve">
+    <value>Spotify</value>
+  </data>
+  <data name="window_settings_tab_youtube" xml:space="preserve">
+    <value>YouTube</value>
+  </data>
+  <data name="window_settings_tab_songrequest" xml:space="preserve">
+    <value>Pedido de música</value>
+  </data>
+  <data name="window_settings_only_add_to_playlist" xml:space="preserve">
+    <value>Adicionar pedidos apenas à playlist selecionada</value>
+  </data>
+  <data name="window_settings_tab_polls" xml:space="preserve">
+    <value>Enquetes</value>
+  </data>
+  <data name="window_settings_time_placeholder" xml:space="preserve">
+    <value>(00:00)</value>
+  </data>
+  <data name="window_responseparams_title" xml:space="preserve">
+    <value>Parâmetros de resposta</value>
+  </data>
+  <data name="window_responseparams_hint_click_to_copy" xml:space="preserve">
+    <value>Clique em um parâmetro para copiá-lo.</value>
+  </data>
+  <data name="window_responseparams_search_watermark" xml:space="preserve">
+    <value>Pesquisar parâmetros...</value>
+  </data>
+  <data name="window_settings_preview_placeholder" xml:space="preserve">
+    <value>ContentControl</value>
+  </data>
+  <data name="menu_queue_clear" xml:space="preserve">
+    <value>Limpar fila</value>
+  </data>
+  <data name="window_settings_subscriber_t2" xml:space="preserve">
+    <value>Assinante T2</value>
+  </data>
+  <data name="window_settings_subscriber_t3" xml:space="preserve">
+    <value>Assinante T3</value>
+  </data>
+  <data name="window_settings_sync_to_all_levels_tooltip" xml:space="preserve">
+    <value>Sincronizar com todos os níveis de usuário</value>
+  </data>
+  <data name="window_settings_bits_keyword_hint" xml:space="preserve">
+    <value>Palavra-chave Bits (o SR só será acionado se essa palavra-chave estiver na mensagem Bits)</value>
+  </data>
+  <data name="window_settings_spotify_bypass_fetch_gate" xml:space="preserve">
+    <value>Ignorar o bloqueio do modo de teste/ao vivo</value>
+  </data>
+  <data name="window_settings_spotify_bypass_fetch_gate_tooltip" xml:space="preserve">
+    <value>Quando ativado, o Songify busca reproduções do Spotify mesmo quando você não está ao vivo e o Modo de Teste está desativado. Isso pode aumentar o uso da API do Spotify e o risco de ultrapassar o limite de requisições.</value>
+  </data>
+  <data name="window_main_windows_media_session_automatic" xml:space="preserve">
+    <value>Automático (sessão atual)</value>
+  </data>
+  <data name="window_main_windows_media_session_tooltip" xml:space="preserve">
+    <value>Escolha qual sessão de mídia de qual aplicativo deseja ler quando várias estiverem ativas.</value>
+  </data>
+  <data name="window_main_windows_media_session_unavailable" xml:space="preserve">
+    <value>(indisponível)</value>
+  </data>
+  <data name="window_main_windows_media_session_refresh_tooltip" xml:space="preserve">
+    <value>Atualizar sessões de mídia.</value>
+  </data>
+  <data name="window_botresponses_command_disabled" xml:space="preserve">
+    <value>Resposta de comando desativada</value>
+  </data>
+  <data name="window_settings_spotify_show_toasts" xml:space="preserve">
+    <value>Desative as notificações do Windows para erros do Spotify.</value>
+  </data>
+  <data name="window_settings_spotify_show_toasts_tooltip" xml:space="preserve">
+    <value>Notificações pop-up do Windows para limites de taxa do Spotify, problemas de login e erros de API. O banner no aplicativo ainda aparece mesmo com essa opção desativada.</value>
+  </data>
+  <data name="window_createreward_title" xml:space="preserve">
+    <value>Criar recompensa de canal</value>
+  </data>
+  <data name="window_settings_section_general" xml:space="preserve">
+    <value>Em geral</value>
+  </data>
+  <data name="window_settings_section_limits" xml:space="preserve">
+    <value>Limites</value>
+  </data>
+  <data name="window_settings_section_filters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="window_settings_section_bits" xml:space="preserve">
+    <value>Bits</value>
+  </data>
+  <data name="window_settings_section_more_options" xml:space="preserve">
+    <value>Mais opções</value>
+  </data>
+  <data name="window_settings_user_levels_none" xml:space="preserve">
+    <value>Nenhuma selecionada</value>
+  </data>
+  <data name="window_settings_section_advanced" xml:space="preserve">
+    <value>Avançado</value>
+  </data>
+  <data name="window_settings_section_backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="window_settings_section_cloud" xml:space="preserve">
+    <value>Nuvem</value>
+  </data>
+  <data name="window_settings_section_auth_ports" xml:space="preserve">
+    <value>Portas de autenticação do Twitch</value>
+  </data>
+  <data name="window_settings_twitch_refresh" xml:space="preserve">
+    <value>Atualizar login do Twitch</value>
+  </data>
+  <data name="window_settings_output_format_hint" xml:space="preserve">
+    <value>Clique com o botão direito para inserir marcadores de formatação (artista, título, solicitante, …).</value>
+  </data>
+  <data name="window_settings_sync_user_levels" xml:space="preserve">
+    <value>Sincronizar com todos os níveis de usuário</value>
+  </data>
+  <data name="window_main_spotify_idle_polling" xml:space="preserve">
+    <value>Sondando {0}s (ocioso)</value>
+  </data>
+  <data name="window_main_spotify_idle_polling_minute" xml:space="preserve">
+    <value>Sondagem a cada 1 minuto (ocioso)</value>
+  </data>
+  <data name="window_main_spotify_idle_polling_tooltip" xml:space="preserve">
+    <value>A velocidade de busca do Spotify foi reduzida durante períodos ociosos para economizar cota da API. Clique para restaurar a velocidade normal nas Configurações.</value>
+  </data>
+  <data name="menu_tools" xml:space="preserve">
+    <value>Ferramentas</value>
+    <comment>Context: Top shell menu for Widget, web server URL, queue/history in browser.</comment>
+  </data>
+  <data name="menu_more" xml:space="preserve">
+    <value>Mais…</value>
+    <comment>Context: Overflow menu in shell title bar.</comment>
+  </data>
+  <data name="nav_home" xml:space="preserve">
+    <value>Início</value>
+    <comment>Context: Shell navigation item for the overview/home page.</comment>
+  </data>
+  <data name="common_loading" xml:space="preserve">
+    <value>Carregando…</value>
+    <comment>Context: Generic loading indicator on pages (e.g. block list).</comment>
+  </data>
+  <data name="common_import" xml:space="preserve">
+    <value>Importar</value>
+    <comment>Context: Generic Import button.</comment>
+  </data>
+  <data name="common_refresh" xml:space="preserve">
+    <value>Atualizar</value>
+    <comment>Context: Generic Refresh button.</comment>
+  </data>
+  <data name="common_remove_selected" xml:space="preserve">
+    <value>Remover selecionados</value>
+    <comment>Context: Button to remove the currently selected list item(s).</comment>
+  </data>
+  <data name="common_show" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>Context: Tray menu item to show the main window.</comment>
+  </data>
+  <data name="common_website" xml:space="preserve">
+    <value>Site</value>
+    <comment>Context: Button/link to open the product website.</comment>
+  </data>
+  <data name="common_dismiss" xml:space="preserve">
+    <value>Dispensar</value>
+    <comment>Context: Tooltip or action to dismiss a banner/notification.</comment>
+  </data>
+  <data name="window_blocklist_subtitle" xml:space="preserve">
+    <value>Artistas, usuários e músicas bloqueados</value>
+    <comment>Context: Subtitle under Block list page title.</comment>
+  </data>
+  <data name="window_blocklist_categories" xml:space="preserve">
+    <value>CATEGORIAS</value>
+    <comment>Context: Section label above block-list category rail (Artists/Users/Songs).</comment>
+  </data>
+  <data name="window_blocklist_search_artist_placeholder" xml:space="preserve">
+    <value>Pesquisar artista do Spotify…</value>
+    <comment>Context: Placeholder in artist search box (Spotify lookup).</comment>
+  </data>
+  <data name="window_blocklist_filter_artists" xml:space="preserve">
+    <value>Filtrar artistas…</value>
+    <comment>Context: Placeholder for filtering the artists list.</comment>
+  </data>
+  <data name="window_blocklist_filter_users" xml:space="preserve">
+    <value>Filtrar usuários…</value>
+    <comment>Context: Placeholder for filtering the users list.</comment>
+  </data>
+  <data name="window_blocklist_filter_songs" xml:space="preserve">
+    <value>Filtrar músicas…</value>
+    <comment>Context: Placeholder for filtering the songs list.</comment>
+  </data>
+  <data name="window_blocklist_add_username" xml:space="preserve">
+    <value>Adicionar nome de usuário</value>
+    <comment>Context: Placeholder for adding a Twitch username to the block list.</comment>
+  </data>
+  <data name="window_blocklist_clear_artists" xml:space="preserve">
+    <value>Limpar artistas</value>
+    <comment>Context: Button to clear all blocked artists.</comment>
+  </data>
+  <data name="window_blocklist_clear_users" xml:space="preserve">
+    <value>Limpar usuários</value>
+    <comment>Context: Button to clear all blocked users.</comment>
+  </data>
+  <data name="window_blocklist_clear_songs" xml:space="preserve">
+    <value>Limpar músicas</value>
+    <comment>Context: Button to clear all blocked songs.</comment>
+  </data>
+  <data name="window_blocklist_item_singular" xml:space="preserve">
+    <value>1 item</value>
+    <comment>Context: Count label on category rail when exactly one entry.</comment>
+  </data>
+  <data name="window_blocklist_item_plural" xml:space="preserve">
+    <value>{0} itens</value>
+    <comment>Context: Count label on category rail; {0} = number of entries.</comment>
+  </data>
+  <data name="window_history_subtitle" xml:space="preserve">
+    <value>Músicas tocadas nos últimos dias</value>
+    <comment>Context: Subtitle under History page title.</comment>
+  </data>
+  <data name="window_history_days" xml:space="preserve">
+    <value>DIAS</value>
+    <comment>Context: Section label above history date list.</comment>
+  </data>
+  <data name="window_history_copy_url" xml:space="preserve">
+    <value>Copiar URL</value>
+    <comment>Context: Button to copy the public history URL.</comment>
+  </data>
+  <data name="window_history_save_locally" xml:space="preserve">
+    <value>Salvar localmente</value>
+    <comment>Context: Toggle to save history to disk.</comment>
+  </data>
+  <data name="window_history_delete_day" xml:space="preserve">
+    <value>Excluir dia</value>
+    <comment>Context: Context menu to delete a history day.</comment>
+  </data>
+  <data name="window_history_delete_song" xml:space="preserve">
+    <value>Excluir música</value>
+    <comment>Context: Context menu to delete a song from history.</comment>
+  </data>
+  <data name="window_history_empty" xml:space="preserve">
+    <value>Ainda sem histórico</value>
+    <comment>Context: Empty state when no history days exist.</comment>
+  </data>
+  <data name="window_history_no_songs" xml:space="preserve">
+    <value>Sem músicas neste dia</value>
+    <comment>Context: Empty state when selected day has no songs.</comment>
+  </data>
+  <data name="window_history_refresh_tooltip" xml:space="preserve">
+    <value>Recarregar arquivo de histórico</value>
+    <comment>Context: Tooltip on History Refresh button.</comment>
+  </data>
+  <data name="window_history_save_tooltip" xml:space="preserve">
+    <value>Salvar histórico no disco</value>
+    <comment>Context: Tooltip on Save locally toggle.</comment>
+  </data>
+  <data name="window_history_upload_tooltip" xml:space="preserve">
+    <value>Enviar histórico para o Songify</value>
+    <comment>Context: Tooltip on Upload history toggle.</comment>
+  </data>
+  <data name="window_settings_page_subtitle" xml:space="preserve">
+    <value>Preferências de app, música, Twitch e rede</value>
+    <comment>Context: Subtitle under Settings page title.</comment>
+  </data>
+  <data name="window_overview_nothing_playing" xml:space="preserve">
+    <value>Nada tocando</value>
+    <comment>Context: Empty state on Home/Overview when no track is playing.</comment>
+  </data>
+  <data name="window_overview_up_next" xml:space="preserve">
+    <value>A seguir</value>
+    <comment>Context: Label for the next queued track on Home.</comment>
+  </data>
+  <data name="window_overview_open_queue" xml:space="preserve">
+    <value>Abrir fila</value>
+    <comment>Context: Link/button on Home to open the queue page.</comment>
+  </data>
+  <data name="window_overview_nothing_queued" xml:space="preserve">
+    <value>Fila vazia</value>
+    <comment>Context: Empty state when the request queue has no upcoming tracks.</comment>
+  </data>
+  <data name="window_queue_no_art" xml:space="preserve">
+    <value>Sem capa</value>
+    <comment>Context: Placeholder when album art is missing in queue/home cards.</comment>
+  </data>
+  <data name="window_console_refresh_metrics" xml:space="preserve">
+    <value>Atualizar métricas</value>
+    <comment>Context: Button on Console page to refresh API metrics.</comment>
+  </data>
+  <data name="window_createreward_fields_required" xml:space="preserve">
+    <value>Nome, descrição e custo são obrigatórios.</value>
+    <comment>Context: Validation message when create-reward form is incomplete.</comment>
+  </data>
+  <data name="window_createreward_unable" xml:space="preserve">
+    <value>Não foi possível criar a recompensa.</value>
+    <comment>Context: Error when Twitch reward creation fails without exception detail.</comment>
+  </data>
+  <data name="window_main_status_twitch_api" xml:space="preserve">
+    <value>API Twitch</value>
+    <comment>Context: Status bar label for Twitch API connection.</comment>
+  </data>
+  <data name="window_main_status_twitch_bot" xml:space="preserve">
+    <value>Bot Twitch</value>
+    <comment>Context: Status bar label for Twitch chat bot connection.</comment>
+  </data>
+  <data name="window_main_status_spotify" xml:space="preserve">
+    <value>Spotify</value>
+    <comment>Context: Status bar label for Spotify connection.</comment>
+  </data>
+  <data name="window_main_status_pear" xml:space="preserve">
+    <value>Pear</value>
+    <comment>Context: Status bar label for Pear desktop player.</comment>
+  </data>
+  <data name="window_main_status_webserver" xml:space="preserve">
+    <value>Servidor web</value>
+    <comment>Context: Status bar label for local web server.</comment>
+  </data>
+  <data name="window_settings_spotify_idle_backoff_tooltip" xml:space="preserve">
+    <value>Consulta Spotify desacelerada em idle para economizar cota da API. Clique para restaurar a taxa normal nas Configurações.</value>
+    <comment>Context: Tooltip on status-bar chip when Spotify polling is in idle backoff.</comment>
+  </data>
+  <data name="window_settings_nav_general" xml:space="preserve">
+    <value>Geral</value>
+    <comment>Context: Settings left-nav group header for System/Output/Config.</comment>
+  </data>
+  <data name="window_settings_nav_music" xml:space="preserve">
+    <value>Música</value>
+    <comment>Context: Settings left-nav group header for Spotify/YouTube.</comment>
+  </data>
+  <data name="window_settings_nav_network" xml:space="preserve">
+    <value>Rede</value>
+    <comment>Context: Settings left-nav group header for Web server.</comment>
+  </data>
+  <data name="window_settings_nav_other" xml:space="preserve">
+    <value>Outros</value>
+    <comment>Context: Settings left-nav group header for uncategorized tabs.</comment>
+  </data>
+  <data name="window_settings_appearance_theme" xml:space="preserve">
+    <value>Tema</value>
+    <comment>Context: Settings appearance label for light/dark theme.</comment>
+  </data>
+  <data name="window_settings_appearance_theme_hint" xml:space="preserve">
+    <value>Tema claro ou escuro do aplicativo</value>
+    <comment>Context: Hint under Theme in Settings appearance.</comment>
+  </data>
+  <data name="window_settings_appearance_backdrop" xml:space="preserve">
+    <value>Fundo da janela</value>
+    <comment>Context: Settings appearance label for Mica/Acrylic backdrop.</comment>
+  </data>
+  <data name="window_settings_appearance_backdrop_hint" xml:space="preserve">
+    <value>Efeitos de fundo do app.</value>
+    <comment>Context: Hint under Window backdrop in Settings.</comment>
+  </data>
+  <data name="window_settings_options" xml:space="preserve">
+    <value>Opções</value>
+    <comment>Context: Section header for misc options in Settings.</comment>
+  </data>
+  <data name="window_settings_accounts_hint" xml:space="preserve">
+    <value>Vincule a conta de emissor e, opcionalmente, uma conta de bot para o chat.</value>
+    <comment>Context: Hint under Accounts section in Twitch settings.</comment>
+  </data>
+  <data name="window_settings_broadcaster" xml:space="preserve">
+    <value>EMISSOR</value>
+    <comment>Context: Uppercase label for broadcaster Twitch account card.</comment>
+  </data>
+  <data name="window_settings_bot" xml:space="preserve">
+    <value>BOT</value>
+    <comment>Context: Uppercase label for Twitch bot account card.</comment>
+  </data>
+  <data name="window_settings_chat_account_hint" xml:space="preserve">
+    <value>Escolha qual conta vinculada escreve no chat.</value>
+    <comment>Context: Hint for chat account picker in Twitch settings.</comment>
+  </data>
+  <data name="window_settings_manual_oauth_hint" xml:space="preserve">
+    <value>Avançado: cole manualmente nome de usuário, token OAuth e canal.</value>
+    <comment>Context: Hint for manual Twitch OAuth fields.</comment>
+  </data>
+  <data name="window_settings_connection_chat" xml:space="preserve">
+    <value>Conexão e chat</value>
+    <comment>Context: Section header for Twitch connection and chat options.</comment>
+  </data>
+  <data name="window_settings_poll_content" xml:space="preserve">
+    <value>Conteúdo da enquete</value>
+    <comment>Context: Section header for skip-vote poll title/options text.</comment>
+  </data>
+  <data name="window_settings_voting_options" xml:space="preserve">
+    <value>Opções de voto</value>
+    <comment>Context: Section header for poll answer buttons / choices.</comment>
+  </data>
+  <data name="window_settings_poll_skip_on_win_hint" xml:space="preserve">
+    <value>Quando esta resposta vencer a enquete, o Songify pula a música atual.</value>
+    <comment>Context: Hint for poll answer that triggers a song skip.</comment>
+  </data>
+  <data name="window_settings_who_can_request" xml:space="preserve">
+    <value>Quem pode pedir</value>
+    <comment>Context: Section header for song-request user-level permissions.</comment>
+  </data>
+  <data name="window_settings_spotify_account" xml:space="preserve">
+    <value>Conta Spotify</value>
+    <comment>Context: Section header for linked Spotify account.</comment>
+  </data>
+  <data name="window_settings_poll_interval_seconds" xml:space="preserve">
+    <value>Intervalo de consulta (segundos)</value>
+    <comment>Context: Label for numeric poll/fetch interval in seconds.</comment>
+  </data>
+  <data name="window_settings_artist_blocklist_sync" xml:space="preserve">
+    <value>Sincronizar lista de artistas bloqueados</value>
+    <comment>Context: Section header for hourly CSV artist blocklist sync.</comment>
+  </data>
+  <data name="window_settings_artist_blocklist_sync_hint" xml:space="preserve">
+    <value>Baixe de hora em hora um CSV HTTPS (ex. raw GitHub) e adicione artistas à lista Spotify. Defina o mapeamento de colunas uma vez após Detectar.</value>
+    <comment>Context: Description of artist blocklist CSV sync feature.</comment>
+  </data>
+  <data name="window_settings_csv_url" xml:space="preserve">
+    <value>URL do CSV</value>
+    <comment>Context: Label for CSV download URL field.</comment>
+  </data>
+  <data name="window_settings_name_column" xml:space="preserve">
+    <value>Coluna do nome</value>
+    <comment>Context: CSV column mapping for artist name.</comment>
+  </data>
+  <data name="window_settings_id_column" xml:space="preserve">
+    <value>Coluna do id</value>
+    <comment>Context: CSV column mapping for artist id.</comment>
+  </data>
+  <data name="window_settings_detect" xml:space="preserve">
+    <value>Detectar</value>
+    <comment>Context: Button to detect CSV columns for blocklist sync.</comment>
+  </data>
+  <data name="window_settings_sync_now" xml:space="preserve">
+    <value>Sincronizar agora</value>
+    <comment>Context: Button to run artist blocklist CSV sync immediately.</comment>
+  </data>
+  <data name="window_settings_hourly_auto_sync" xml:space="preserve">
+    <value>Sincronização automática horária</value>
+    <comment>Context: Toggle for hourly artist blocklist sync.</comment>
+  </data>
+  <data name="window_settings_last_sync_never" xml:space="preserve">
+    <value>Última sync: nunca</value>
+    <comment>Context: Status when artist blocklist has never synced.</comment>
+  </data>
+  <data name="window_settings_last_sync" xml:space="preserve">
+    <value>Última sync: {0}</value>
+    <comment>Context: Status showing last artist blocklist sync time; {0} = timestamp.</comment>
+  </data>
+  <data name="window_settings_youtube_api_key_hint" xml:space="preserve">
+    <value>Necessária para pesquisas no YouTube. Mantenha a chave privada.</value>
+    <comment>Context: Hint under YouTube API key field.</comment>
+  </data>
+  <data name="window_settings_webserver_admin_lan_hint" xml:space="preserve">
+    <value>O Songify está em execução como Administrador. O servidor web também escuta no IP da LAN para um segundo PC conectar. Faça isso só em rede confiável e considere exigir senha WebSocket abaixo.</value>
+    <comment>Context: Warning when web server runs elevated and binds to LAN.</comment>
+  </data>
+  <data name="window_settings_server" xml:space="preserve">
+    <value>Servidor</value>
+    <comment>Context: Section header for web server controls.</comment>
+  </data>
+  <data name="window_settings_webserver_urls_tooltip" xml:space="preserve">
+    <value>JSON da faixa: URL raiz — tester WebSocket: /ws-docs</value>
+    <comment>Context: Tooltip describing web server URL endpoints.</comment>
+  </data>
+  <data name="window_settings_security" xml:space="preserve">
+    <value>Segurança</value>
+    <comment>Context: Section header for web server security options.</comment>
+  </data>
+  <data name="window_settings_require_websocket_password" xml:space="preserve">
+    <value>Exigir senha WebSocket</value>
+    <comment>Context: Toggle to require password for WebSocket control commands.</comment>
+  </data>
+  <data name="window_settings_require_websocket_password_tooltip" xml:space="preserve">
+    <value>Se ativo, os comandos WebSocket precisam da senha (auth, campo ou ?password= na URL). Desligado por padrão. Não afeta a leitura de /ws/data.</value>
+    <comment>Context: Tooltip explaining WebSocket password requirement.</comment>
+  </data>
+  <data name="window_settings_websocket_password" xml:space="preserve">
+    <value>Senha WebSocket</value>
+    <comment>Context: Label for WebSocket password field.</comment>
+  </data>
+  <data name="window_settings_keep_last_log_files" xml:space="preserve">
+    <value>Manter os últimos arquivos de log</value>
+    <comment>Context: Label for how many daily log files to retain.</comment>
+  </data>
+  <data name="window_settings_keep_last_log_files_tooltip" xml:space="preserve">
+    <value>Número de arquivos de log diários a manter (normal e DEBUG em separado). Os mais antigos são apagados. 0 = manter todos.</value>
+    <comment>Context: Tooltip for log retention count.</comment>
+  </data>
+  <data name="window_about_credits" xml:space="preserve">
+    <value>Lead Developer
+Jan aka Inzaniity
+
+Contributors
+gwyden - Hertz - karimawii
+</value>
+    <comment>Context: Credits section body on About page (names may stay as-is).</comment>
+  </data>
+  <data name="window_queue_requested_by" xml:space="preserve">
+    <value>Pedido por {0}</value>
+    <comment>Context: Queue row subtitle; {0} = requester name.</comment>
+  </data>
+  <data name="window_queue_decrease_font" xml:space="preserve">
+    <value>Diminuir tamanho da fonte</value>
+    <comment>Context: Tooltip for decrease font size in queue window.</comment>
+  </data>
+  <data name="window_queue_increase_font" xml:space="preserve">
+    <value>Aumentar tamanho da fonte</value>
+    <comment>Context: Tooltip for increase font size in queue window.</comment>
+  </data>
+  <data name="window_queue_remove_from_queue" xml:space="preserve">
+    <value>Remover da fila</value>
+    <comment>Context: Context menu item to remove a track from the queue.</comment>
+  </data>
+  <data name="window_queue_previous_restart" xml:space="preserve">
+    <value>Anterior / Reiniciar</value>
+    <comment>Context: Tooltip for previous/restart player control.</comment>
+  </data>
+  <data name="window_queue_play_pause" xml:space="preserve">
+    <value>Reproduzir / Pausar</value>
+    <comment>Context: Tooltip for play/pause player control.</comment>
+  </data>
+  <data name="window_queue_next" xml:space="preserve">
+    <value>Próxima</value>
+    <comment>Context: Tooltip for next track player control.</comment>
+  </data>
+  <data name="common_skip" xml:space="preserve">
+    <value>Pular</value>
+    <comment>Context: Short button label to skip a song.</comment>
+  </data>
+  <data name="common_remove" xml:space="preserve">
+    <value>Remover</value>
+    <comment>Context: Short button/tooltip to remove an item.</comment>
+  </data>
+  <data name="common_notification" xml:space="preserve">
+    <value>Notificação</value>
+    <comment>Context: Dialog title for informational notifications.</comment>
+  </data>
+  <data name="common_error" xml:space="preserve">
+    <value>Erro</value>
+    <comment>Context: Dialog title for error messages.</comment>
+  </data>
+  <data name="common_success" xml:space="preserve">
+    <value>Sucesso</value>
+    <comment>Context: Dialog title for success messages.</comment>
+  </data>
+  <data name="common_inactive" xml:space="preserve">
+    <value>Inativo</value>
+    <comment>Context: Status label when a service is inactive.</comment>
+  </data>
+  <data name="window_main_more_count" xml:space="preserve">
+    <value>Mais… ({0})</value>
+    <comment>Context: Shell overflow header when more Spotify issues exist; {0} = count.</comment>
+  </data>
+  <data name="window_main_status_pear_inactive_unselected" xml:space="preserve">
+    <value>Inativo (não selecionado)</value>
+    <comment>Context: Pear status when Pear is not the selected player.</comment>
+  </data>
+  <data name="window_main_spotify_issue_fallback" xml:space="preserve">
+    <value>Problema do Spotify</value>
+    <comment>Context: Fallback title when a Spotify persistent issue has no title.</comment>
+  </data>
+  <data name="window_main_spotify_issue_eta" xml:space="preserve">
+    <value>Estimativa: volta a funcionar em cerca de {0} (por volta de {1}).</value>
+    <comment>Context: Spotify issue ETA; {0} = human duration, {1} = local time.</comment>
+  </data>
+  <data name="window_main_spotify_issue_eta_ready" xml:space="preserve">
+    <value>A espera estimada terminou (por volta de {0}). Se ainda falhar, pode demorar mais.</value>
+    <comment>Context: Spotify issue when cooldown ended; {0} = local time.</comment>
+  </data>
+  <data name="window_main_spotify_issue_seen_at" xml:space="preserve">
+    <value>Visto às {0}.</value>
+    <comment>Context: Spotify issue timestamp; {0} = local time.</comment>
+  </data>
+  <data name="window_main_spotify_app_owner_premium_title" xml:space="preserve">
+    <value>O app da API do Spotify precisa de Premium</value>
+  </data>
+  <data name="window_main_spotify_app_owner_premium_body" xml:space="preserve">
+    <value>O Spotify exige que o dono do seu app de API (a conta em developer.spotify.com que criou o Client ID) tenha Spotify Premium ativo.
+
+Isso não é Songify Premium nem a conta do Spotify vinculada no Songify para reprodução. Ative o Premium nessa conta do dashboard e espere algumas horas — o Spotify diz que o acesso pode atrasar após uma mudança de assinatura.</value>
+  </data>
+  <data name="common_duration_hours" xml:space="preserve">
+    <value>{0} hora(s)</value>
+    <comment>Context: Relative duration; {0} = hours.</comment>
+  </data>
+  <data name="common_duration_minutes" xml:space="preserve">
+    <value>{0} minuto(s)</value>
+    <comment>Context: Relative duration; {0} = minutes.</comment>
+  </data>
+  <data name="common_duration_seconds" xml:space="preserve">
+    <value>{0} segundo(s)</value>
+    <comment>Context: Relative duration; {0} = seconds.</comment>
+  </data>
+  <data name="window_history_select_day" xml:space="preserve">
+    <value>Selecione um dia</value>
+    <comment>Context: History detail header when no day is selected.</comment>
+  </data>
+  <data name="window_history_saving_on" xml:space="preserve">
+    <value>Salvando histórico localmente</value>
+    <comment>Context: Status when local history saving is enabled.</comment>
+  </data>
+  <data name="window_history_saving_off" xml:space="preserve">
+    <value>Salvar histórico localmente está desligado</value>
+    <comment>Context: Status when local history saving is disabled.</comment>
+  </data>
+  <data name="window_history_upload_on" xml:space="preserve">
+    <value>Enviando histórico</value>
+    <comment>Context: Status when history upload is enabled.</comment>
+  </data>
+  <data name="window_history_upload_off" xml:space="preserve">
+    <value>Envio do histórico está desligado</value>
+    <comment>Context: Status when history upload is disabled.</comment>
+  </data>
+  <data name="window_history_url_copied" xml:space="preserve">
+    <value>URL do histórico copiado</value>
+    <comment>Context: Status after copying history URL to clipboard.</comment>
+  </data>
+  <data name="window_blocklist_total" xml:space="preserve">
+    <value>{0} no total</value>
+    <comment>Context: Blocklist status; {0} = total count.</comment>
+  </data>
+  <data name="window_blocklist_filter_showing" xml:space="preserve">
+    <value>Mostrando {0} de {1} — digite para filtrar</value>
+    <comment>Context: Blocklist status when list is truncated; {0}=visible {1}=total.</comment>
+  </data>
+  <data name="window_blocklist_filter_showing_capped" xml:space="preserve">
+    <value>Mostrando os primeiros {0} de {1}</value>
+    <comment>Context: Blocklist status with filter and cap; {0}=visible {1}=total.</comment>
+  </data>
+  <data name="window_blocklist_filter_matches" xml:space="preserve">
+    <value>{0} correspondente(s) de {1}</value>
+    <comment>Context: Blocklist filtered status; {0}=matches {1}=total.</comment>
+  </data>
+  <data name="window_blocklist_spotify_not_connected" xml:space="preserve">
+    <value>O Spotify não está conectado. Conecte o Spotify para preencher a lista de bloqueio.</value>
+    <comment>Context: Dialog when Spotify is required for blocklist actions.</comment>
+  </data>
+  <data name="window_blocklist_artist_not_found" xml:space="preserve">
+    <value>Não foi encontrado um artista com esse nome no Spotify.</value>
+    <comment>Context: Dialog when Spotify artist search finds no match.</comment>
+  </data>
+  <data name="window_blocklist_search_failed" xml:space="preserve">
+    <value>Falha ao pesquisar esse artista no Spotify.</value>
+    <comment>Context: Dialog when Spotify artist search fails.</comment>
+  </data>
+  <data name="window_blocklist_spotify_refresh_hint" xml:space="preserve">
+    <value>O Spotify não está conectado. Conecte o Spotify para atualizar IDs de artistas.</value>
+    <comment>Context: Dialog when Spotify is needed to refresh artist IDs.</comment>
+  </data>
+  <data name="window_blocklist_refresh_complete" xml:space="preserve">
+    <value>Atualização concluída</value>
+    <comment>Context: Dialog title after refreshing artist IDs.</comment>
+  </data>
+  <data name="window_blocklist_refresh_none" xml:space="preserve">
+    <value>Não havia entradas de artistas antigas a resolver.</value>
+    <comment>Context: Message when no legacy artist entries needed resolving.</comment>
+  </data>
+  <data name="window_blocklist_refresh_resolved" xml:space="preserve">
+    <value>Resolvidos {0} ID(s) de artista (primeiro resultado Spotify).</value>
+    <comment>Context: Message after resolving artist IDs; {0} = count.</comment>
+  </data>
+  <data name="window_blocklist_refresh_failed" xml:space="preserve">
+    <value>Falha ao atualizar IDs de artistas. Veja os logs.</value>
+    <comment>Context: Dialog when refreshing artist IDs fails.</comment>
+  </data>
+  <data name="window_settings_main_account" xml:space="preserve">
+    <value>Conta principal:</value>
+    <comment>Context: Label for linked Twitch broadcaster account.</comment>
+  </data>
+  <data name="window_settings_bot_account" xml:space="preserve">
+    <value>Conta de bot:</value>
+    <comment>Context: Label for linked Twitch bot account.</comment>
+  </data>
+  <data name="window_settings_detecting_columns" xml:space="preserve">
+    <value>Detectando colunas…</value>
+    <comment>Context: Status while detecting CSV columns.</comment>
+  </data>
+  <data name="window_settings_detect_columns_title" xml:space="preserve">
+    <value>Detectar colunas</value>
+    <comment>Context: Dialog title for CSV column detection.</comment>
+  </data>
+  <data name="window_settings_detected_columns" xml:space="preserve">
+    <value>Detectadas {0} coluna(s). Mapeamento salvo.</value>
+    <comment>Context: Status after CSV column detection; {0} = column count.</comment>
+  </data>
+  <data name="window_settings_detect_failed" xml:space="preserve">
+    <value>Detecção falhou.</value>
+    <comment>Context: Status when CSV column detection fails.</comment>
+  </data>
+  <data name="window_settings_detect_csv_error" xml:space="preserve">
+    <value>Não foi possível carregar o CSV. Verifique a URL e tente novamente.</value>
+    <comment>Context: Dialog body when CSV cannot be loaded for column detect.</comment>
+  </data>
+  <data name="window_settings_artist_sync_title" xml:space="preserve">
+    <value>Sincronizar lista de artistas</value>
+    <comment>Context: Dialog title for artist blocklist sync results.</comment>
+  </data>
+  <data name="window_settings_artist_sync_failed" xml:space="preserve">
+    <value>Sincronização falhou. Veja os logs.</value>
+    <comment>Context: Dialog when manual artist blocklist sync fails.</comment>
+  </data>
+  <data name="window_settings_cloud_need_api_key" xml:space="preserve">
+    <value>Digite sua chave API Songify.</value>
+    <comment>Context: Cloud sync validation error.</comment>
+  </data>
+  <data name="window_settings_cloud_need_twitch" xml:space="preserve">
+    <value>Faça login na sua conta Twitch.</value>
+    <comment>Context: Cloud sync validation error when Twitch is not linked.</comment>
+  </data>
+  <data name="window_settings_cloud_saved" xml:space="preserve">
+    <value>Configurações salvas na nuvem com sucesso</value>
+    <comment>Context: Cloud sync success message.</comment>
+  </data>
+  <data name="window_settings_cloud_unauthorized" xml:space="preserve">
+    <value>Acesso não autorizado. Verifique o token API.</value>
+    <comment>Context: Cloud sync HTTP 401 message.</comment>
+  </data>
+  <data name="window_settings_cloud_forbidden" xml:space="preserve">
+    <value>Acesso proibido. Só disponível com o Songify Premium.</value>
+    <comment>Context: Cloud sync HTTP 403 message (Premium only).</comment>
+  </data>
+  <data name="window_settings_cloud_server_error" xml:space="preserve">
+    <value>Erro interno do servidor. Tente mais tarde.</value>
+    <comment>Context: Cloud sync HTTP 500 message.</comment>
+  </data>
+  <data name="window_settings_reset_confirm" xml:space="preserve">
+    <value>Tem certeza de que deseja redefinir todas as configurações?</value>
+    <comment>Context: Confirm dialog before resetting all settings.</comment>
+  </data>
+  <data name="window_settings_folder_save_config" xml:space="preserve">
+    <value>Selecione uma pasta para salvar o arquivo de configuração</value>
+    <comment>Context: Folder browser description when exporting config.</comment>
+  </data>
+  <data name="window_settings_folder_import_config" xml:space="preserve">
+    <value>Selecione a pasta com os arquivos de configuração</value>
+    <comment>Context: Folder browser description when importing config.</comment>
+  </data>
+  <data name="window_settings_config_saved" xml:space="preserve">
+    <value>Arquivo de configuração salvo com sucesso</value>
+    <comment>Context: Success dialog after exporting config.</comment>
+  </data>
+  <data name="window_settings_folder_song_output" xml:space="preserve">
+    <value>Caminho onde o arquivo de texto ficará.</value>
+    <comment>Context: Folder browser for song output text file path.</comment>
+  </data>
+  <data name="uc_psa_issued" xml:space="preserve">
+    <value>Emitido:</value>
+    <comment>Context: Label prefix for PSA issue date.</comment>
+  </data>
+  <data name="uc_psa_severity" xml:space="preserve">
+    <value>Gravidade:</value>
+    <comment>Context: Label prefix for PSA severity.</comment>
+  </data>
+  <data name="uc_psa_author" xml:space="preserve">
+    <value>Autor:</value>
+    <comment>Context: Label prefix for PSA author.</comment>
+  </data>
+  <data name="uc_command_volume_set_response" xml:space="preserve">
+    <value>Resposta Volume Set</value>
+    <comment>Context: Label for volume-set bot response field in command editor.</comment>
+  </data>
+  <data name="window_manualtwitch_title_main" xml:space="preserve">
+    <value>Vincular conta Twitch: Conta principal</value>
+    <comment>Context: Manual Twitch login window title for broadcaster/main account.</comment>
+  </data>
+  <data name="window_manualtwitch_title_bot" xml:space="preserve">
+    <value>Vincular conta Twitch: Conta de bot</value>
+    <comment>Context: Manual Twitch login window title for bot account.</comment>
+  </data>
+  <data name="window_cloudimport_permission_warning" xml:space="preserve">
+    <value>Aviso de permissões</value>
+    <comment>Context: Banner title when cloud import widens Twitch command permissions.</comment>
+  </data>
+  <data name="window_cloudimport_permission_body" xml:space="preserve">
+    <value>Esta importação amplia quem pode usar alguns comandos Twitch ou pedidos de músicas:</value>
+    <comment>Context: Intro line before bullet list of widened permissions on cloud import.</comment>
+  </data>
+  <data name="window_cloudimport_no_differences" xml:space="preserve">
+    <value>Nenhuma diferença detectada.</value>
+    <comment>Context: Shown in cloud import preview when local and cloud configs match.</comment>
+  </data>
+  <data name="window_artistimport_title" xml:space="preserve">
+    <value>Importar artistas</value>
+    <comment>Context: Title of artist CSV import dialog from blocklist.</comment>
+  </data>
+  <data name="window_artistimport_hint" xml:space="preserve">
+    <value>Carregue um CSV de arquivo ou URL HTTPS, mapeie as colunas Nome/Id e importe para a lista de artistas bloqueados.</value>
+    <comment>Context: Intro hint on artist CSV import dialog.</comment>
+  </data>
+  <data name="window_artistimport_source" xml:space="preserve">
+    <value>ORIGEM</value>
+    <comment>Context: Section header for CSV source on artist import dialog.</comment>
+  </data>
+  <data name="window_artistimport_file" xml:space="preserve">
+    <value>Arquivo</value>
+    <comment>Context: Radio option to import artists from a local CSV file.</comment>
+  </data>
+  <data name="window_artistimport_url" xml:space="preserve">
+    <value>URL</value>
+    <comment>Context: Radio option to import artists from a CSV URL.</comment>
+  </data>
+  <data name="window_artistimport_no_file" xml:space="preserve">
+    <value>Nenhum arquivo selecionado</value>
+    <comment>Context: Placeholder when no CSV file is chosen for artist import.</comment>
+  </data>
+  <data name="window_artistimport_load_csv" xml:space="preserve">
+    <value>Carregar CSV</value>
+    <comment>Context: Button to load CSV for artist import preview.</comment>
+  </data>
+  <data name="window_artistimport_id_column_optional" xml:space="preserve">
+    <value>Coluna do id (opcional)</value>
+    <comment>Context: Optional Spotify id column mapping on artist import.</comment>
+  </data>
+  <data name="window_artistimport_preview" xml:space="preserve">
+    <value>PRÉVIA</value>
+    <comment>Context: Section header for artist import CSV preview list.</comment>
+  </data>
+  <data name="window_artistimport_no_csv" xml:space="preserve">
+    <value>Nenhum CSV carregado.</value>
+    <comment>Context: Status when artist import has no CSV loaded yet.</comment>
+  </data>
+  <data name="window_history_migrate_title" xml:space="preserve">
+    <value>Updating history</value>
+    <comment>Context: Title of progress dialog while converting legacy history.shr to YAML.</comment>
+  </data>
+  <data name="window_history_migrate_body" xml:space="preserve">
+    <value>Converting your song history to the new format...</value>
+    <comment>Context: Body text on history.shr to history.yaml migration progress dialog.</comment>
+  </data>
+  <data name="window_settings_spotify_sr_userlevel_explicit" xml:space="preserve">
+    <value>Níveis de usuário permitidos para solicitar músicas explícitas</value>
+  </data>
+  <data name="window_settings_spotify_sr_user_levels_explicit" xml:space="preserve">
+    <value>Níveis de usuário (explícito)</value>
+  </data>
+  <data name="window_botresponses_cmd_skippoll" xml:space="preserve">
+    <value>Inicia uma enquete no Twitch para pular a música atual.</value>
+  </data>
+  <data name="window_botresponses_cmd_playlist" xml:space="preserve">
+    <value>Exibe a playlist atual</value>
+  </data>
+  <data name="setup_wizard_title" xml:space="preserve">
+    <value>Configure o Songify</value>
+  </data>
+  <data name="setup_welcome_title" xml:space="preserve">
+    <value>Bem-vindo ao Songify</value>
+  </data>
+  <data name="setup_welcome_body" xml:space="preserve">
+    <value>O Songify exibe a música que está sendo transmitida e aceita pedidos de músicas do Twitch. Esta configuração rápida prepara o Spotify, o Twitch e o arquivo de texto do OBS. Você pode pular qualquer etapa e alterá-la posteriormente nas Configurações.</value>
+  </data>
+  <data name="setup_player_title" xml:space="preserve">
+    <value>Qual jogador você usa?</value>
+  </data>
+  <data name="setup_player_body" xml:space="preserve">
+    <value>A maioria das pessoas usa o Spotify. Você pode alterar isso mais tarde na tela inicial.</value>
+  </data>
+  <data name="setup_spotify_title" xml:space="preserve">
+    <value>Conecte-se ao Spotify</value>
+  </data>
+  <data name="setup_spotify_body" xml:space="preserve">
+    <value>Crie um aplicativo de desenvolvedor do Spotify, cole o ID do cliente aqui e, em seguida, vincule sua conta. O botão de ajuda abrirá o guia de configuração.</value>
+  </data>
+  <data name="setup_spotify_help_tooltip" xml:space="preserve">
+    <value>Abra o guia de configuração do Spotify</value>
+  </data>
+  <data name="setup_spotify_open_guide" xml:space="preserve">
+    <value>Como obter um ID de cliente</value>
+  </data>
+  <data name="setup_spotify_linked" xml:space="preserve">
+    <value>Vinculado como {0}</value>
+  </data>
+  <data name="setup_spotify_linked_unknown" xml:space="preserve">
+    <value>Ligado</value>
+  </data>
+  <data name="setup_spotify_not_linked" xml:space="preserve">
+    <value>Ainda não está vinculado. Você pode fazer isso mais tarde em Configurações.</value>
+  </data>
+  <data name="setup_twitch_title" xml:space="preserve">
+    <value>Conecte-se à Twitch</value>
+  </data>
+  <data name="setup_twitch_body" xml:space="preserve">
+    <value>Vincule sua conta de transmissor se quiser receber pedidos de músicas no chat. Ignore esta etapa se precisar apenas de uma sobreposição com a música que está tocando. Uma conta de bot pode ser adicionada posteriormente nas Configurações.</value>
+  </data>
+  <data name="setup_twitch_linked" xml:space="preserve">
+    <value>Vinculado como {0}</value>
+  </data>
+  <data name="setup_twitch_linked_unknown" xml:space="preserve">
+    <value>Conta da Twitch vinculada.</value>
+  </data>
+  <data name="setup_twitch_not_linked" xml:space="preserve">
+    <value>Opcional, caso você precise apenas de uma sobreposição com a programação em reprodução.</value>
+  </data>
+  <data name="setup_output_title" xml:space="preserve">
+    <value>Arquivo de saída da música</value>
+  </data>
+  <data name="setup_output_body" xml:space="preserve">
+    <value>O Songify grava a música atual neste arquivo de texto. No OBS, adicione uma fonte de texto e aponte-a para o arquivo Songify.txt.</value>
+  </data>
+  <data name="setup_done_title" xml:space="preserve">
+    <value>Você está pronto</value>
+  </data>
+  <data name="setup_done_body" xml:space="preserve">
+    <value>Qualquer tarefa ainda em andamento pode ser finalizada em Início ou Configurações. Um breve tour pode mostrar onde cada item está localizado.</value>
+  </data>
+  <data name="setup_skip" xml:space="preserve">
+    <value>Pular</value>
+  </data>
+  <data name="setup_back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="setup_next" xml:space="preserve">
+    <value>Próxima</value>
+  </data>
+  <data name="setup_finish" xml:space="preserve">
+    <value>Terminar</value>
+  </data>
+  <data name="setup_show_me_around" xml:space="preserve">
+    <value>Mostre-me tudo</value>
+  </data>
+  <data name="setup_step_label" xml:space="preserve">
+    <value>Etapa {0} de {1}</value>
+  </data>
+  <data name="setup_checklist_title" xml:space="preserve">
+    <value>Começando</value>
+  </data>
+  <data name="setup_checklist_body" xml:space="preserve">
+    <value>Conclua estas etapas para que o Songify possa exibir a música atual e aceitar pedidos.</value>
+  </data>
+  <data name="setup_checklist_dismiss" xml:space="preserve">
+    <value>Dispensar</value>
+  </data>
+  <data name="setup_checklist_go" xml:space="preserve">
+    <value>Ir</value>
+  </data>
+  <data name="setup_checklist_spotify" xml:space="preserve">
+    <value>Link do Spotify</value>
+  </data>
+  <data name="setup_checklist_twitch" xml:space="preserve">
+    <value>Link da Twitch (para pedidos de músicas)</value>
+  </data>
+  <data name="setup_checklist_output" xml:space="preserve">
+    <value>Arquivo de saída da música (OBS)</value>
+  </data>
+  <data name="menu_setup_wizard" xml:space="preserve">
+    <value>Assistente de configuração</value>
+  </data>
+  <data name="setup_tour_home_title" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="setup_tour_home_body" xml:space="preserve">
+    <value>Esta é a visão geral. Use o menu suspenso do reprodutor para escolher o Spotify ou outra fonte. As músicas que estão tocando agora e as próximas músicas solicitadas aparecem aqui.</value>
+  </data>
+  <data name="setup_tour_spotify_title" xml:space="preserve">
+    <value>Configurações do Spotify</value>
+  </data>
+  <data name="setup_tour_spotify_body" xml:space="preserve">
+    <value>Em Configurações → Música → Spotify, você insere seu ID de cliente e vincula sua conta. Você pode alterar isso a qualquer momento.</value>
+  </data>
+  <data name="setup_tour_twitch_title" xml:space="preserve">
+    <value>Contas da Twitch</value>
+  </data>
+  <data name="setup_tour_twitch_body" xml:space="preserve">
+    <value>Vincule sua conta de transmissor aqui para solicitar músicas, receber recompensas e usar comandos de bate-papo. Uma conta de bot é opcional.</value>
+  </data>
+  <data name="setup_tour_output_title" xml:space="preserve">
+    <value>Saída e widget</value>
+  </data>
+  <data name="setup_tour_output_body" xml:space="preserve">
+    <value>Aponte o OBS para o arquivo Songify.txt nas configurações de Saída. Ferramentas → Widget abre a sobreposição do navegador. Pronto!</value>
+  </data>
+  <data name="window_console_detach" xml:space="preserve">
+    <value>Destacar</value>
+  </data>
+  <data name="window_console_open_window" xml:space="preserve">
+    <value>Janela do console</value>
+  </data>
+  <data name="window_console_detached_title" xml:space="preserve">
+    <value>O console está em outra janela.</value>
+  </data>
+  <data name="window_console_detached_body" xml:space="preserve">
+    <value>O registro está aberto em uma janela separada para que você possa visualizá-lo enquanto usa o restante do Songify. Feche essa janela para trazer o console de volta para cá.</value>
+  </data>
+  <data name="window_console_show_window" xml:space="preserve">
+    <value>Mostrar janela</value>
+  </data>
+  <data name="setup_checklist_token" xml:space="preserve">
+    <value>Adicionar token da API do Songify</value>
+  </data>
+  <data name="setup_token_title" xml:space="preserve">
+    <value>Token da API Songify</value>
+  </data>
+  <data name="setup_token_body" xml:space="preserve">
+    <value>Serviços web como o upload da música atual e a fila de requisições precisam de um token da API do Songify. Faça login em songify.rocks com sua conta da Twitch, gere um token na página da sua conta e cole-o aqui. Se o site oferecer a opção "Importar para o Songify", o token será enviado automaticamente para este aplicativo.</value>
+  </data>
+  <data name="setup_token_get" xml:space="preserve">
+    <value>Obter token</value>
+  </data>
+  <data name="setup_token_missing" xml:space="preserve">
+    <value>Ainda não há token. Os dados das músicas e os uploads para a fila não funcionarão até que você adicione um.</value>
+  </data>
+  <data name="setup_token_present" xml:space="preserve">
+    <value>Token salvo. Gere um novo na página da sua conta, caso precise substituí-lo.</value>
+  </data>
+  <data name="window_settings_songify_api_token_help" xml:space="preserve">
+    <value>Necessário para os dados de músicas na web e para a fila de solicitações. Faça login no songify.rocks com sua conta do Twitch, gere um token na página da sua conta e cole-o aqui ou use a opção "Importar para o Songify" no site.</value>
+  </data>
+  <data name="window_overview_api_token_title" xml:space="preserve">
+    <value>Token da API do Songify necessário</value>
+  </data>
+  <data name="window_overview_api_token_body" xml:space="preserve">
+    <value>Os dados da música e a fila de solicitações não serão atualizados na web até que você adicione um token da API do Songify. Faça login no songify.rocks com sua conta do Twitch, gere um token na página da sua conta e, em seguida, importe-o em Configurações → Configurar.</value>
+  </data>
+  <data name="window_settings_integration_min_msg_for_announce" xml:space="preserve">
+    <value>Número mínimo de mensagens entre os anúncios de músicas</value>
+  </data>
+  <data name="cta_premium" xml:space="preserve">
+    <value>Songify Premium</value>
+  </data>
+  <data name="cta_premium_tooltip" xml:space="preserve">
+    <value>Recap da live, músicas mais pedidas, sincronização na nuvem e widgets extras. O Songify continua grátis.</value>
+  </data>
+  <data name="window_main_title_premium" xml:space="preserve">
+    <value>Songify Premium</value>
+  </data>
+  <data name="window_main_status_premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="window_main_status_premium_active" xml:space="preserve">
+    <value>O Songify Premium está ativo. Clique para abrir o resumo da transmissão.</value>
+  </data>
+  <data name="window_main_status_premium_inactive" xml:space="preserve">
+    <value>O Songify Premium está inativo. Clique para desbloquear o resumo, as estatísticas e a sincronização na nuvem.</value>
+  </data>
+  <data name="window_main_status_premium_no_token" xml:space="preserve">
+    <value>Adicione um token Songify e, em seguida, desbloqueie o Premium na página da sua conta.</value>
+  </data>
+  <data name="window_main_status_premium_invalid" xml:space="preserve">
+    <value>Este token do Songify é inválido. Gere um novo em songify.rocks.</value>
+  </data>
+  <data name="window_main_status_premium_unknown" xml:space="preserve">
+    <value>Verificando o status do Songify Premium…</value>
+  </data>
+  <data name="window_about_premium_active" xml:space="preserve">
+    <value>O Songify Premium está ativo.</value>
+  </data>
+  <data name="window_about_premium_inactive" xml:space="preserve">
+    <value>O Premium está inativo — desbloqueie o resumo, as estatísticas e a sincronização na nuvem.</value>
+  </data>
+  <data name="window_about_premium_invalid" xml:space="preserve">
+    <value>O token Songify é inválido.</value>
+  </data>
+  <data name="window_about_premium_no_token" xml:space="preserve">
+    <value>Adicione um token Songify para ativar o Premium.</value>
+  </data>
+  <data name="window_history_open_recap" xml:space="preserve">
+    <value>Resumo da transmissão</value>
+  </data>
+  <data name="window_history_open_recap_tooltip" xml:space="preserve">
+    <value>Acesse o resumo diário de pedidos em songify.rocks. A lista completa de músicas está incluída na assinatura Premium.</value>
+  </data>
+  <data name="window_settings_cloud_premium_hint" xml:space="preserve">
+    <value>A sincronização na nuvem está incluída no Songify Premium.</value>
+  </data>
+  <data name="window_settings_cloud_forbidden_premium" xml:space="preserve">
+    <value>A sincronização na nuvem está incluída no Songify Premium.</value>
+  </data>
+  <data name="setup_token_premium_active" xml:space="preserve">
+    <value>Token salvo. Songify Premium está ativo.</value>
+  </data>
+  <data name="setup_token_premium_inactive" xml:space="preserve">
+    <value>Token salvo. Assine o Premium em songify.rocks/pricing para desbloquear resumo, estatísticas e sincronização na nuvem.</value>
+  </data>
+  <data name="setup_token_invalid" xml:space="preserve">
+    <value>Este token é inválido. Gere um novo na página da sua conta.</value>
+  </data>
+  <data name="window_settings_system_hide_premium_reminder" xml:space="preserve">
+    <value>Ocultar lembretes Premium</value>
+  </data>
+  <data name="window_settings_premium_reminder_title" xml:space="preserve">
+    <value>Lembretes Premium desativados</value>
+  </data>
+  <data name="window_settings_premium_reminder_body" xml:space="preserve">
+    <value>O Songify continua gratuito. A versão Premium adiciona resumo de reproduções, músicas mais ouvidas e pedidos de músicas, sincronização na nuvem e widgets extras.
+
+Você ainda pode acessar o Songify Premium a qualquer momento na página inicial ou na seção "Sobre".</value>
+  </data>
+  <data name="setup_token_refresh_premium" xml:space="preserve">
+    <value>Atualizar status Premium</value>
+  </data>
+  <data name="setup_token_checking_premium" xml:space="preserve">
+    <value>Verificando o status do Songify Premium…</value>
+  </data>
+  <data name="window_main_premium_reminder_title" xml:space="preserve">
+    <value>Songify continua gratuito</value>
+  </data>
+  <data name="window_main_premium_reminder_body" xml:space="preserve">
+    <value>A versão Premium adiciona resumo da transmissão, músicas e pedidos de reprodução mais populares, sincronização na nuvem e widgets extras. Desbloqueie-a a qualquer momento em Início ou Sobre.</value>
+  </data>
+  <data name="window_main_premium_reminder_dismiss" xml:space="preserve">
+    <value>Esta mensagem desaparecerá em {0} segundos</value>
+  </data>
+  <data name="window_main_premium_reminder_dismiss_one" xml:space="preserve">
+    <value>Esta mensagem desaparecerá em {0} segundos</value>
+  </data>
+  <data name="window_main_premium_reminder_dismiss_now" xml:space="preserve">
+    <value>Esta mensagem desaparecerá agora :)</value>
+  </data>
+  <data name="window_settings_appearance_scale" xml:space="preserve">
+    <value>Escala da interface</value>
+  </data>
+  <data name="window_settings_appearance_scale_hint" xml:space="preserve">
+    <value>Amplie o aplicativo em resoluções 1440p e 4K.</value>
+  </data>
+  <data name="window_settings_appearance_scale_value" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="window_settings_system_open_queue_pop_out" xml:space="preserve">
+    <value>Abrir como uma janela independente</value>
+  </data>
+  <data name="window_blocklist_select_song" xml:space="preserve">
+    <value>Selecione a música</value>
+  </data>
+  <data name="window_blocklist_multiple_songs_match" xml:space="preserve">
+    <value>Várias músicas corresponderam à sua pesquisa. Selecione uma para bloquear.</value>
+  </data>
+  <data name="window_settings_spotify_enable_live_gate" xml:space="preserve">
+    <value>Ativar modo de teste/portão ativo</value>
+  </data>
+  <data name="window_settings_spotify_enable_live_gate_tooltip" xml:space="preserve">
+    <value>Quando ativado, o Songify busca conteúdo do Spotify apenas enquanto você estiver ao vivo na Twitch ou o Modo de Teste estiver ativado. Isso reduz o uso da API quando a transmissão estiver offline. O Modo de Teste aparece na tela inicial e na barra de status, e desativa após 2 minutos.</value>
+  </data>
+  <data name="window_blocklist_search_song_placeholder" xml:space="preserve">
+    <value>Pesquise a música no Spotify ou cole um link…</value>
+  </data>
+  <data name="window_overview_test_mode" xml:space="preserve">
+    <value>Modo de teste</value>
+  </data>
+  <data name="window_overview_test_mode_tooltip" xml:space="preserve">
+    <value>Reproduz temporariamente a música que está tocando no Spotify enquanto você estiver offline. Desativa automaticamente após 2 minutos.</value>
+  </data>
+  <data name="window_overview_spotify_fetch_paused" xml:space="preserve">
+    <value>A atualização do Spotify está pausada.</value>
+  </data>
+  <data name="window_overview_spotify_fetch_paused_hint" xml:space="preserve">
+    <value>Transmita ao vivo no Twitch ou ative o Modo de Teste para reproduzir o conteúdo. Você pode desativar o bloqueio de transmissões ao vivo em Configurações → Spotify.</value>
+  </data>
+  <data name="window_main_status_twitch_click_hint" xml:space="preserve">
+    <value>Clique para fazer login, conectar-se e ver o status ao vivo.</value>
+  </data>
+  <data name="window_settings_appearance_nav_style" xml:space="preserve">
+    <value>Menu lateral</value>
+  </data>
+  <data name="window_settings_appearance_nav_style_hint" xml:space="preserve">
+    <value>Como a navegação principal é exibida: menu lateral expandido, superior ou inferior. O estado expandido ou recolhido do menu lateral é memorizado.</value>
+  </data>
+  <data name="window_settings_appearance_nav_left" xml:space="preserve">
+    <value>Expandido</value>
+  </data>
+  <data name="window_settings_appearance_nav_left_fluent" xml:space="preserve">
+    <value>Ícones grandes</value>
+  </data>
+  <data name="window_settings_appearance_nav_left_minimal" xml:space="preserve">
+    <value>Sobreposição</value>
+  </data>
+  <data name="window_settings_appearance_nav_top" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="window_settings_appearance_nav_bottom" xml:space="preserve">
+    <value>Fundo</value>
+  </data>
+  <data name="window_blocklist_song_not_found" xml:space="preserve">
+    <value>Não foi possível encontrar uma música com esse nome no Spotify.</value>
+  </data>
+  <data name="window_blocklist_search_song_failed" xml:space="preserve">
+    <value>Não foi possível encontrar essa música no Spotify.</value>
+  </data>
+  <data name="window_cloudimport_revision_label" xml:space="preserve">
+    <value>Versão salva</value>
+  </data>
+  <data name="window_cloudimport_schema_too_new" xml:space="preserve">
+    <value>Este arquivo salvo na nuvem foi criado por uma versão mais recente do Songify. Atualize o Songify para restaurá-lo.</value>
+  </data>
+  <data name="window_cloudimport_revision_invalid" xml:space="preserve">
+    <value>Esta versão salva não pôde ser lida.</value>
+  </data>
+  <data name="window_cloudimport_unknown_revision" xml:space="preserve">
+    <value>Salvamento desconhecido</value>
+  </data>
+  <data name="window_cloudimport_latest_revision" xml:space="preserve">
+    <value>Último salvamento</value>
+  </data>
+  <data name="window_settings_cloud_restored" xml:space="preserve">
+    <value>As configurações da nuvem foram restauradas com sucesso.</value>
+  </data>
+  <data name="window_settings_cloud_empty" xml:space="preserve">
+    <value>Ainda não há salvamento na nuvem.</value>
+  </data>
+  <data name="window_settings_cloud_need_update" xml:space="preserve">
+    <value>Este arquivo salvo na nuvem foi criado por uma versão mais recente do Songify. Por favor, atualize o Songify.</value>
+  </data>
+  <data name="window_settings_cloud_no_changes" xml:space="preserve">
+    <value>Nenhuma alteração foi detectada; as configurações locais serão mantidas.</value>
+  </data>
+  <data name="window_settings_cloud_cancelled" xml:space="preserve">
+    <value>Cancelado pelo usuário.</value>
+  </data>
+  <data name="window_settings_cloud_unavailable" xml:space="preserve">
+    <value>Erro ao conectar-se ao serviço Songify.</value>
+  </data>
+  <data name="window_settings_cloud_unprocessable" xml:space="preserve">
+    <value>O servidor rejeitou o salvamento na nuvem. Tente novamente.</value>
+  </data>
+  <data name="window_settings_cloud_bad_response" xml:space="preserve">
+    <value>Não foi possível ler as configurações da nuvem. Verifique o registro para obter detalhes.</value>
+  </data>
+  <data name="window_backupimport_title" xml:space="preserve">
+    <value>Restaurar backup</value>
+  </data>
+  <data name="window_backupimport_intro" xml:space="preserve">
+    <value>Escolha quais configurações deste backup deseja sobrescrever. Os itens desmarcados permanecerão como estão.</value>
+  </data>
+  <data name="window_import_select_all" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="window_import_select_none" xml:space="preserve">
+    <value>Não selecionar nenhuma opção.</value>
+  </data>
+  <data name="window_import_selected_count" xml:space="preserve">
+    <value>{0} de {1} selecionado</value>
+  </data>
+  <data name="window_import_group_app" xml:space="preserve">
+    <value>Configurações do aplicativo</value>
+  </data>
+  <data name="window_import_group_bot" xml:space="preserve">
+    <value>Respostas do bot</value>
+  </data>
+  <data name="window_import_group_commands" xml:space="preserve">
+    <value>Comandos do Twitch</value>
+  </data>
+  <data name="window_import_group_artists" xml:space="preserve">
+    <value>Artistas bloqueados</value>
+  </data>
+  <data name="window_import_group_spotify" xml:space="preserve">
+    <value>Conta Spotify</value>
+  </data>
+  <data name="window_import_group_twitch" xml:space="preserve">
+    <value>Conta Twitch</value>
+  </data>
+  <data name="window_settings_config_import_empty" xml:space="preserve">
+    <value>Nenhum arquivo de configuração do Songify foi encontrado nessa pasta.</value>
+  </data>
+  <data name="player_group_song_requests" xml:space="preserve">
+    <value>Pedidos de músicas</value>
+  </data>
+  <data name="player_group_now_playing" xml:space="preserve">
+    <value>Agora em reprodução apenas</value>
+  </data>
+  <data name="setup_requests_title" xml:space="preserve">
+    <value>Pedidos de músicas</value>
+  </data>
+  <data name="setup_requests_body" xml:space="preserve">
+    <value>Os espectadores podem solicitar músicas usando pontos do canal, comandos de bate-papo ou ambos. Ignore esta opção se você quiser apenas uma sobreposição com a música que está tocando.</value>
+  </data>
+  <data name="setup_requests_reward" xml:space="preserve">
+    <value>Pontos do canal</value>
+  </data>
+  <data name="setup_requests_reward_hint" xml:space="preserve">
+    <value>Os usuários resgatam uma recompensa para solicitar uma música. Em seguida, você pode criar uma recompensa ou escolher uma já existente. Reembolsos só são válidos para recompensas criadas no Songify.</value>
+  </data>
+  <data name="setup_requests_command" xml:space="preserve">
+    <value>Comandos de bate-papo</value>
+  </data>
+  <data name="setup_requests_command_hint" xml:space="preserve">
+    <value>Os espectadores digitam !ssr seguido do nome de uma música. Isso habilita o comando de solicitação de música. Edite o gatilho, os níveis de usuário e as respostas posteriormente em Configurações → Comandos. Conecte o bot pelo ícone de status do Twitch quando você entrar ao vivo.</value>
+  </data>
+  <data name="setup_requests_create_reward" xml:space="preserve">
+    <value>Criar recompensa</value>
+  </data>
+  <data name="setup_requests_open_rewards" xml:space="preserve">
+    <value>Abra as configurações de recompensa</value>
+  </data>
+  <data name="setup_requests_open_commands" xml:space="preserve">
+    <value>Abra as configurações de comando</value>
+  </data>
+  <data name="setup_requests_need_twitch" xml:space="preserve">
+    <value>Primeiro, vincule o Twitch para criar uma recompensa ou ativar os comandos de bate-papo.</value>
+  </data>
+  <data name="setup_rewards_title" xml:space="preserve">
+    <value>Escolha as recompensas por pedidos de músicas</value>
+  </data>
+  <data name="setup_rewards_body" xml:space="preserve">
+    <value>Verifique todas as recompensas de pontos do canal que devem adicionar uma música. Você pode atribuir recompensas de pular ou pular enquetes posteriormente em Configurações → Recompensas.</value>
+  </data>
+  <data name="setup_rewards_refund" xml:space="preserve">
+    <value>Os reembolsos automáticos só funcionam quando a recompensa foi criada pela Songify. Recompensas criadas no painel da Twitch não podem ser reembolsadas por lá. Recompensas criadas pela Songify exibem o ícone da Songify.</value>
+  </data>
+  <data name="setup_rewards_loading" xml:space="preserve">
+    <value>Carregando recompensas…</value>
+  </data>
+  <data name="setup_rewards_empty" xml:space="preserve">
+    <value>Ainda não há recompensas. Crie uma abaixo ou crie uma no Twitch e toque em Atualizar.</value>
+  </data>
+  <data name="setup_rewards_error" xml:space="preserve">
+    <value>Não foi possível carregar as recompensas. Conecte sua conta da Twitch e tente atualizar a página.</value>
+  </data>
+  <data name="setup_rewards_refresh" xml:space="preserve">
+    <value>Atualizar</value>
+  </data>
+  <data name="setup_rewards_manageable" xml:space="preserve">
+    <value>Reembolsos funcionam (criados no Songify)</value>
+  </data>
+  <data name="setup_rewards_selected" xml:space="preserve">
+    <value>{0} selecionado para pedidos de música</value>
+  </data>
+  <data name="setup_limits_title" xml:space="preserve">
+    <value>Regras de solicitação</value>
+  </data>
+  <data name="setup_limits_body" xml:space="preserve">
+    <value>Defina quem pode solicitar músicas usando pontos do canal e quantas músicas podem estar na fila. Você pode alterar tudo isso posteriormente sem precisar executar a configuração novamente.</value>
+  </data>
+  <data name="setup_limits_who" xml:space="preserve">
+    <value>Quem pode fazer solicitações com pontos de canal?</value>
+  </data>
+  <data name="setup_limits_who_hint" xml:space="preserve">
+    <value>Os planos de assinatura e mais opções estão em Configurações → Pedidos de músicas.</value>
+  </data>
+  <data name="setup_limits_queue" xml:space="preserve">
+    <value>Número máximo de músicas na fila (por usuário)</value>
+  </data>
+  <data name="setup_limits_queue_hint" xml:space="preserve">
+    <value>Por enquanto, isso se aplica a todos os níveis de usuário. Em Configurações → Pedidos de música, você pode definir um limite diferente para cada emblema, além de tempos de espera.</value>
+  </data>
+  <data name="setup_later_title" xml:space="preserve">
+    <value>Onde ajustar isso mais tarde</value>
+  </data>
+  <data name="setup_later_song_requests" xml:space="preserve">
+    <value>Configurações → Pedidos de músicas — quem pode pedir, limites da fila, tempos de espera.</value>
+  </data>
+  <data name="setup_later_rewards" xml:space="preserve">
+    <value>Configurações → Recompensas — selecione recompensas, pule recompensas e defina as condições de reembolso.</value>
+  </data>
+  <data name="setup_later_commands" xml:space="preserve">
+    <value>Configurações → Comandos — habilite !ssr e outros comandos de bate-papo, gatilhos e quem pode usá-los.</value>
+  </data>
+  <data name="setup_later_responses" xml:space="preserve">
+    <value>Configurações → Respostas — o que o bot diz no chat.</value>
+  </data>
+  <data name="setup_widget_title" xml:space="preserve">
+    <value>Widget de fluxo</value>
+  </data>
+  <data name="setup_widget_body" xml:space="preserve">
+    <value>Um widget para navegador exibe a música atual no OBS com mais opções de estilo do que um arquivo de texto. Widgets hospedados (incluindo os Premium) estão disponíveis em songify.rocks. Ignore esta seção se você quiser apenas o arquivo Songify.txt.</value>
+  </data>
+  <data name="setup_widget_use" xml:space="preserve">
+    <value>Use uma sobreposição de widget</value>
+  </data>
+  <data name="setup_widget_use_hint" xml:space="preserve">
+    <value>Ativa o carregamento de músicas para que os widgets hospedados possam acompanhar o que está sendo reproduzido. Você pode alterar isso posteriormente em Configurações → Saída.</value>
+  </data>
+  <data name="setup_widget_gallery" xml:space="preserve">
+    <value>Navegue pelos widgets</value>
+  </data>
+  <data name="setup_widget_gallery_hint" xml:space="preserve">
+    <value>Galeria completa, incluindo widgets Premium. Copie um URL para uma fonte do navegador OBS.</value>
+  </data>
+  <data name="setup_widget_generator" xml:space="preserve">
+    <value>Gerador de widgets</value>
+  </data>
+  <data name="setup_widget_generator_hint" xml:space="preserve">
+    <value>Personalizador simples para uma barra básica de reprodução.</value>
+  </data>
+  <data name="setup_widget_local" xml:space="preserve">
+    <value>Sobreposição local (servidor web)</value>
+  </data>
+  <data name="setup_widget_local_hint" xml:space="preserve">
+    <value>Para sobreposições HTML personalizadas e a API JSON, inicie o servidor e, em seguida, abra a página local.</value>
+  </data>
+  <data name="setup_widget_open_local" xml:space="preserve">
+    <value>Abrir página local</value>
+  </data>
+  <data name="setup_widget_port" xml:space="preserve">
+    <value>Porta do servidor web</value>
+  </data>
+  <data name="setup_checklist_requests" xml:space="preserve">
+    <value>Escolha pontos de canal ou comandos de bate-papo.</value>
+  </data>
+  <data name="setup_checklist_reward" xml:space="preserve">
+    <value>Escolha uma recompensa por pedido de música</value>
+  </data>
+  <data name="setup_checklist_widget" xml:space="preserve">
+    <value>Configure um widget de fluxo</value>
+  </data>
+  <data name="menu_widget_gallery" xml:space="preserve">
+    <value>Galeria de widgets</value>
+  </data>
+  <data name="menu_widget_generator" xml:space="preserve">
+    <value>Gerador de widgets</value>
+  </data>
+  <data name="window_overview_widget_title" xml:space="preserve">
+    <value>Widget de fluxo</value>
+  </data>
+  <data name="window_overview_widget_body" xml:space="preserve">
+    <value>Exiba a música atual no OBS com uma sobreposição no navegador. A galeria inclui widgets Premium; o gerador é um personalizador mais simples.</value>
+  </data>
+  <data name="window_overview_widget_open_gallery" xml:space="preserve">
+    <value>Navegue pelos widgets</value>
+  </data>
+  <data name="window_overview_widget_open_generator" xml:space="preserve">
+    <value>Personalizar</value>
+  </data>
+  <data name="window_overview_widget_open_local" xml:space="preserve">
+    <value>Pré-visualização local</value>
+  </data>
+  <data name="window_overview_continue_setup" xml:space="preserve">
+    <value>Continuar a configuração</value>
+  </data>
+  <data name="setup_tour_requests_title" xml:space="preserve">
+    <value>Regras para pedidos de músicas</value>
+  </data>
+  <data name="setup_tour_requests_body" xml:space="preserve">
+    <value>Em Configurações → Pedidos de músicas, você define quem pode resgatar músicas, os limites da fila por nível de usuário e os tempos de espera. As permissões de comando ficam configuradas para cada comando em Configurações → Comandos.</value>
+  </data>
+  <data name="setup_tour_rewards_title" xml:space="preserve">
+    <value>Recompensas e reembolsos</value>
+  </data>
+  <data name="setup_tour_rewards_body" xml:space="preserve">
+    <value>Escolha quais recompensas incluem uma música. Reembolsos só são válidos para recompensas criadas pela Songify (ícone da Songify). As condições de reembolso estão na seção "Reembolsos" desta página.</value>
+  </data>
+  <data name="setup_tour_widget_title" xml:space="preserve">
+    <value>Widgets</value>
+  </data>
+  <data name="setup_tour_widget_body" xml:space="preserve">
+    <value>A página inicial exibe um cartão de widgets, e em Ferramentas → Galeria de widgets, você encontra a lista completa de sobreposições (incluindo a versão Premium). Ao recolhê-lo, passe o cursor sobre os ícones à esquerda para ver a localização de cada página.</value>
+  </data>
+  <data name="window_settings_appearance_overrule_min_width" xml:space="preserve">
+    <value>Anular tamanho mínimo</value>
+  </data>
+  <data name="window_settings_appearance_overrule_min_width_hint" xml:space="preserve">
+    <value>Permite redimensionar a janela principal para menos de 900×500. Isso pode afetar o layout da interface do usuário.</value>
+  </data>
+  <data name="window_queue_pop_out" xml:space="preserve">
+    <value>Aparecer</value>
+  </data>
+  <data name="window_queue_always_on_top" xml:space="preserve">
+    <value>Sempre no topo</value>
+  </data>
+  <data name="window_queue_always_on_top_tooltip" xml:space="preserve">
+    <value>Mantenha a janela da fila sempre visível, acima das outras janelas.</value>
+  </data>
+  <data name="window_queue_pop_out_tooltip" xml:space="preserve">
+    <value>Abra a fila em uma janela separada, sem tamanho mínimo.</value>
+  </data>
+  <data name="window_queue_open_window" xml:space="preserve">
+    <value>Janela da fila</value>
+  </data>
+  <data name="window_queue_detached_title" xml:space="preserve">
+    <value>A fila está em outra janela.</value>
+  </data>
+  <data name="window_queue_detached_body" xml:space="preserve">
+    <value>A fila está aberta em uma janela separada para que você possa mantê-la visível enquanto usa o restante do Songify. Feche essa janela para trazê-la de volta para cá.</value>
+  </data>
+  <data name="window_settings_ignore_bot_messages" xml:space="preserve">
+    <value>Usuários de bate-papo ignorados</value>
+  </data>
+  <data name="window_settings_ignore_bot_messages_hint" xml:space="preserve">
+    <value>Comandos com esses nomes serão ignorados, incluindo o seu próprio. Adicione bots conhecidos e, em seguida, remova qualquer conta que você use como retransmissor de pedidos de música (por exemplo, SoundAlerts).</value>
+  </data>
+  <data name="window_settings_ignore_bot_placeholder" xml:space="preserve">
+    <value>Nome de usuário a ser ignorado</value>
+  </data>
+  <data name="window_settings_ignore_add_known_bots" xml:space="preserve">
+    <value>Adicionar bots conhecidos</value>
+  </data>
+  <data name="window_settings_ignore_remove_all" xml:space="preserve">
+    <value>Remover todos</value>
+  </data>
+  <data name="window_help_subtitle" xml:space="preserve">
+    <value>Configuração, comunidade, pastas e registro em tempo real.</value>
+  </data>
+  <data name="window_help_section_start" xml:space="preserve">
+    <value>Configure o Songify</value>
+  </data>
+  <data name="window_help_section_community" xml:space="preserve">
+    <value>Comunidade</value>
+  </data>
+  <data name="window_help_section_files" xml:space="preserve">
+    <value>Arquivos</value>
+  </data>
+  <data name="window_help_section_updates" xml:space="preserve">
+    <value>Aplicativo</value>
+  </data>
+  <data name="window_help_setup_desc" xml:space="preserve">
+    <value>Vincule contas, pedidos de músicas e widgets.</value>
+  </data>
+  <data name="window_help_patchnotes_desc" xml:space="preserve">
+    <value>Veja o que mudou nesta versão.</value>
+  </data>
+  <data name="window_help_faq_desc" xml:space="preserve">
+    <value>Respostas em songify.rocks.</value>
+  </data>
+  <data name="window_help_github_desc" xml:space="preserve">
+    <value>Reporte erros e solicite novas funcionalidades.</value>
+  </data>
+  <data name="window_help_discord_desc" xml:space="preserve">
+    <value>Converse com outros streamers e com a equipe.</value>
+  </data>
+  <data name="window_help_log_desc" xml:space="preserve">
+    <value>Abra a pasta utilizada para reportar problemas.</value>
+  </data>
+  <data name="window_help_app_desc" xml:space="preserve">
+    <value>Configuração, arquivos de saída e o próprio aplicativo.</value>
+  </data>
+  <data name="window_help_updates_desc" xml:space="preserve">
+    <value>Baixe o último lançamento do Songify.</value>
+  </data>
+  <data name="window_help_console_subtitle" xml:space="preserve">
+    <value>Registro em tempo real e métricas da API. Desanexe para mantê-lo na tela enquanto usa o restante do Songify.</value>
+  </data>
+  <data name="window_settings_appearance_accent" xml:space="preserve">
+    <value>Cor de destaque</value>
+  </data>
+  <data name="window_settings_appearance_accent_hint" xml:space="preserve">
+    <value>Clique na cor para escolher um destaque ou deixe em Sistema para usar o destaque do Windows.</value>
+  </data>
+  <data name="window_settings_appearance_accent_system" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="window_settings_appearance_accent_system_hint" xml:space="preserve">
+    <value>Use a cor de destaque do Windows.</value>
+  </data>
+  <data name="window_settings_appearance_accent_recent" xml:space="preserve">
+    <value>Recente</value>
+  </data>
+  <data name="window_titlebar_up_next" xml:space="preserve">
+    <value>A seguir: {0}</value>
+  </data>
+  <data name="window_blocklist_search_list" xml:space="preserve">
+    <value>Pesquisar nesta lista</value>
+  </data>
+  <data name="window_settings_pear_title" xml:space="preserve">
+    <value>API Pear Desktop</value>
+  </data>
+  <data name="window_settings_pear_hint" xml:space="preserve">
+    <value>A solicitação de Permitir/Negar do Pear só aparece na requisição /auth, não quando o WebSocket se conecta. Selecionar Pear ou clicar em Autorizar inicia essa requisição — permita o Songify no Pear. Cole um token aqui somente se você já tiver um.</value>
+  </data>
+  <data name="window_settings_pear_token" xml:space="preserve">
+    <value>Token da API</value>
+  </data>
+  <data name="window_settings_pear_authorize" xml:space="preserve">
+    <value>Autorizar</value>
+  </data>
+  <data name="window_settings_pear_authorize_waiting" xml:space="preserve">
+    <value>Aguardando o Pear Desktop… permita o Songify no prompt.</value>
+  </data>
+  <data name="window_twitch_commands_paused_title" xml:space="preserve">
+    <value>Comandos do Twitch pausados</value>
+  </data>
+  <data name="window_twitch_commands_paused_body" xml:space="preserve">
+    <value>Comandos e pedidos de músicas são ignorados enquanto a transmissão estiver offline, pois a atividade ao vivo no Twitch está ativada.</value>
+  </data>
+  <data name="window_twitch_commands_paused_body_again" xml:space="preserve">
+    <value>Um comando ou pedido de música foi simplesmente ignorado porque a transmissão está offline e a atividade do Twitch está ativa apenas para transmissões ao vivo.</value>
+  </data>
+  <data name="window_settings_integration_reply_disabled_command" xml:space="preserve">
+    <value>Responda no chat quando um comando desativado for usado.</value>
+  </data>
+  <data name="window_settings_spotify_proxy_title" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="window_settings_spotify_proxy_hint" xml:space="preserve">
+    <value>Encaminhe todo o tráfego do Spotify (login, API Web, buscas de links) por meio de um servidor proxy, por exemplo, se a rede da sua empresa ou escola exigir. Formatos suportados: host:porta, http://host:porta, socks5://host:porta. As alterações serão aplicadas à próxima requisição.</value>
+  </data>
+  <data name="window_settings_spotify_proxy_enable" xml:space="preserve">
+    <value>Use um proxy para o Spotify</value>
+  </data>
+  <data name="window_settings_spotify_proxy_address" xml:space="preserve">
+    <value>Endereço proxy</value>
+  </data>
+  <data name="window_settings_spotify_proxy_username" xml:space="preserve">
+    <value>Nome de usuário (opcional)</value>
+  </data>
+  <data name="window_settings_spotify_proxy_password" xml:space="preserve">
+    <value>Senha (opcional)</value>
+  </data>
+  <data name="window_settings_spotify_proxy_test" xml:space="preserve">
+    <value>Teste de conexão</value>
+  </data>
+  <data name="window_settings_search_placeholder" xml:space="preserve">
+    <value>Configurações de pesquisa</value>
+  </data>
+  <data name="window_settings_nav_pinned" xml:space="preserve">
+    <value>Fixado</value>
+  </data>
+  <data name="window_settings_pin" xml:space="preserve">
+    <value>Fixar no topo</value>
+  </data>
+  <data name="window_settings_unpin" xml:space="preserve">
+    <value>Desafixar</value>
+  </data>
+  <data name="window_settings_overview_pin_hint" xml:space="preserve">
+    <value>Marque as seções que você mais usa com a estrela na barra lateral. Elas aparecerão aqui.</value>
+  </data>
+  <data name="window_settings_search_sections" xml:space="preserve">
+    <value>Seções</value>
+  </data>
+  <data name="window_settings_search_settings" xml:space="preserve">
+    <value>Configurações</value>
+  </data>
+  <data name="window_settings_search_no_results" xml:space="preserve">
+    <value>Nenhuma configuração corresponde a "{0}"</value>
+  </data>
+</root>

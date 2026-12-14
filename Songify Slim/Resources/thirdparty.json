@@ -1,0 +1,67 @@
+[
+  {
+    "name": "AutoUpdater.NET",
+    "license": "MIT",
+    "url": "https://github.com/ravibpatel/AutoUpdater.NET"
+  },
+  {
+    "name": "EmbedIO",
+    "license": "MIT",
+    "url": "https://github.com/unosquare/embedio"
+  },
+  {
+    "name": "FuzzySharp",
+    "license": "MIT",
+    "url": "https://github.com/JakeBayer/FuzzySharp"
+  },
+  {
+    "name": "HtmlAgilityPack",
+    "license": "MIT",
+    "url": "https://github.com/zzzprojects/html-agility-pack"
+  },
+  {
+    "name": "LiveChartsCore",
+    "license": "MIT",
+    "url": "https://github.com/beto-rodriguez/LiveCharts2"
+  },
+  {
+    "name": "Newtonsoft.Json",
+    "license": "MIT",
+    "url": "https://github.com/JamesNK/Newtonsoft.Json"
+  },
+  {
+    "name": "Resource.Embedder",
+    "license": "MIT",
+    "url": "https://github.com/MarcStan/Resource.Embedder"
+  },
+  {
+    "name": "SkiaSharp",
+    "license": "MIT",
+    "url": "https://github.com/mono/SkiaSharp"
+  },
+  {
+    "name": "SpotifyAPI-NET",
+    "license": "MIT",
+    "url": "https://github.com/JohnnyCrazy/SpotifyAPI-NET"
+  },
+  {
+    "name": "TwitchLib",
+    "license": "MIT",
+    "url": "https://github.com/TwitchLib/TwitchLib"
+  },
+  {
+    "name": "Unosquare.Swan",
+    "license": "MIT",
+    "url": "https://github.com/unosquare/swan"
+  },
+  {
+    "name": "WPF-UI",
+    "license": "MIT",
+    "url": "https://github.com/lepoco/wpfui"
+  },
+  {
+    "name": "YamlDotNet",
+    "license": "MIT",
+    "url": "https://github.com/aaubry/YamlDotNet"
+  }
+]
