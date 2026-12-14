@@ -37,8 +37,9 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
 
+      # Plain cmd on purpose: the packaging step runs Windows PowerShell, which breaks if it inherits PowerShell 7's module path
       - name: Publish
-        shell: pwsh
+        shell: cmd
         run: dotnet publish "Streamify/Streamify.csproj" -c Release -r win-x64 --self-contained false -p:Version=${{ steps.ver.outputs.version }} -o publish
 
       - name: Create the release

@@ -97,13 +97,22 @@ if (-not (Test-Path -Path $zipFilePath)) {
     exit 1
 }
 
-$zipMD5 = (Get-FileHash -Algorithm MD5 -Path $zipFilePath).Hash
-$zipSHA1 = (Get-FileHash -Algorithm SHA1 -Path $zipFilePath).Hash
-$zipSHA256 = (Get-FileHash -Algorithm SHA256 -Path $zipFilePath).Hash
+# Hashes through .NET directly: when Windows PowerShell is started from PowerShell 7 (as on GitHub's runners),
+# it can pick up the wrong module path and not find Get-FileHash.
+function Get-Hash([string]$Path, [string]$Algorithm) {
+    $hasher = [System.Security.Cryptography.HashAlgorithm]::Create($Algorithm)
+    $stream = [System.IO.File]::OpenRead($Path)
+    try { return ([System.BitConverter]::ToString($hasher.ComputeHash($stream))).Replace("-", "") }
+    finally { $stream.Dispose(); $hasher.Dispose() }
+}
 
-$exeMD5 = (Get-FileHash -Algorithm MD5 -Path $exeFilePath).Hash
-$exeSHA1 = (Get-FileHash -Algorithm SHA1 -Path $exeFilePath).Hash
-$exeSHA256 = (Get-FileHash -Algorithm SHA256 -Path $exeFilePath).Hash
+$zipMD5 = Get-Hash $zipFilePath "MD5"
+$zipSHA1 = Get-Hash $zipFilePath "SHA1"
+$zipSHA256 = Get-Hash $zipFilePath "SHA256"
+
+$exeMD5 = Get-Hash $exeFilePath "MD5"
+$exeSHA1 = Get-Hash $exeFilePath "SHA1"
+$exeSHA256 = Get-Hash $exeFilePath "SHA256"
 
 $checksumFilePath = Join-Path $PublishDir "checksums.txt"
 @"
