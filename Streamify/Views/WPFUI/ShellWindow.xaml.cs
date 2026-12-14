@@ -363,7 +363,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     /// <summary>Version text for status bar.</summary>
     public string StatusBarVersion =>
-        App.IsBeta ? $"Streamify v{GlobalObjects.AppVersion} BETA © Streamify.Rocks" : $"Streamify v{Util.General.GlobalObjects.AppVersion} © Streamify.Rocks";
+        App.IsBeta ? $"Streamify v{GlobalObjects.AppVersion} BETA © Jacob Lucado" : $"Streamify v{Util.General.GlobalObjects.AppVersion} © Jacob Lucado";
 
     private ConnectionIndicatorState _twitchApiState = ConnectionIndicatorState.Unknown;
     private ConnectionIndicatorState _twitchBotState = ConnectionIndicatorState.Unknown;

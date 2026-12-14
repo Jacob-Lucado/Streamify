@@ -189,7 +189,7 @@
                                     </MenuItem>
                                     <MenuItem Click="MenuGitHub_OnClick" Header="{DynamicResource menu_github}">
                                         <MenuItem.Icon>
-                                            <ui:SymbolIcon FontSize="16" Symbol="CodeBlock28" />
+                                            <ui:SymbolIcon FontSize="16" Symbol="Bug24" />
                                         </MenuItem.Icon>
                                     </MenuItem>
                                     <MenuItem Click="MenuDiscord_OnClick" Header="{DynamicResource menu_discord}">

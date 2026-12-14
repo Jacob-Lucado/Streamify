@@ -1234,10 +1234,10 @@
     <value>Streamify</value>
   </data>
   <data name="menu_faq" xml:space="preserve">
-    <value>FAQ</value>
+    <value>Help and guides</value>
   </data>
   <data name="menu_github" xml:space="preserve">
-    <value>GitHub</value>
+    <value>Report a problem</value>
   </data>
   <data name="menu_discord" xml:space="preserve">
     <value>Discord</value>
@@ -2847,10 +2847,10 @@ Ce n’est pas Streamify Premium, ni le compte Spotify lié dans Streamify pour 
     <value>Découvrez les changements apportés à cette version.</value>
   </data>
   <data name="window_help_faq_desc" xml:space="preserve">
-    <value>Réponses sur steamvaluechecker.com/streamify.</value>
+    <value>Step-by-step guides on steamvaluechecker.com/streamify/help.</value>
   </data>
   <data name="window_help_github_desc" xml:space="preserve">
-    <value>Signalez les bugs et demandez des fonctionnalités.</value>
+    <value>Fixes for common problems, and where to ask if you are still stuck.</value>
   </data>
   <data name="window_help_discord_desc" xml:space="preserve">
     <value>Discutez avec les autres streamers et l'équipe.</value>

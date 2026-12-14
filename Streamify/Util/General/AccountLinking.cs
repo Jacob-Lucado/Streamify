@@ -20,13 +20,13 @@ internal enum SpotifyLinkResult
 internal static class AccountLinking
 {
     public const string SpotifySetupWiki =
-        "https://github.com/Jacob-Lucado/Streamify/wiki/Setting-up-song-requests#spotify-setup";
+        "https://steamvaluechecker.com/streamify/help/spotify-setup";
 
     /// <summary>Where users revoke an app's access on Spotify's side. There is no API for it.</summary>
     public const string SpotifyAppAccessUrl = "https://www.spotify.com/account/apps/";
 
     public const string StreamifyTokenFaqUrl =
-        "https://steamvaluechecker.com/streamify";
+        "https://steamvaluechecker.com/streamify/help/steam-value-checker-link";
 
     public const string StreamifyAccountUrl = "https://steamvaluechecker.com/streamify";
 

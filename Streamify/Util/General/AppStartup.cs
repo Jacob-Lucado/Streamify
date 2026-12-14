@@ -187,7 +187,7 @@ public static class AppStartup
             });
 
         if (result == AppDialogResult.Primary)
-            Process.Start(new ProcessStartInfo("https://github.com/Jacob-Lucado/Streamify/wiki/Setting-up-song-requests#spotify-setup") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(AccountLinking.SpotifySetupWiki) { UseShellExecute = true });
 
         Settings.UseOwnApp = true;
     }

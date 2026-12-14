@@ -1287,10 +1287,10 @@
     <value>Streamify</value>
   </data>
   <data name="menu_faq" xml:space="preserve">
-    <value>FAQ</value>
+    <value>Help and guides</value>
   </data>
   <data name="menu_github" xml:space="preserve">
-    <value>GitHub</value>
+    <value>Report a problem</value>
   </data>
   <data name="menu_discord" xml:space="preserve">
     <value>Discord</value>
@@ -2900,10 +2900,10 @@ Dit is niet Streamify Premium, en niet het Spotify-account dat in Streamify is g
     <value>Bekijk wat er in deze versie is veranderd.</value>
   </data>
   <data name="window_help_faq_desc" xml:space="preserve">
-    <value>Antwoorden op steamvaluechecker.com/streamify.</value>
+    <value>Step-by-step guides on steamvaluechecker.com/streamify/help.</value>
   </data>
   <data name="window_help_github_desc" xml:space="preserve">
-    <value>Meld bugs en dien functieverzoeken in.</value>
+    <value>Fixes for common problems, and where to ask if you are still stuck.</value>
   </data>
   <data name="window_help_discord_desc" xml:space="preserve">
     <value>Chat met andere streamers en het team.</value>

@@ -164,13 +164,13 @@ internal static class AppActions
     }
 
     public static void OpenFaq() =>
-        ShellHelper.OpenUrl($"{GlobalObjects.BaseUrl}/faq.html");
+        ShellHelper.OpenUrl("https://steamvaluechecker.com/streamify/help/troubleshooting");
 
     public static void OpenGitHubIssues() =>
-        ShellHelper.OpenUrl("https://github.com/Jacob-Lucado/Streamify/issues");
+        ShellHelper.OpenUrl("https://steamvaluechecker.com/streamify/help/troubleshooting#still-stuck");
 
     public static void OpenDiscord() =>
-        ShellHelper.OpenUrl("https://discordapp.com/invite/H8nd4T4");
+        ShellHelper.OpenUrl("https://discord.gg/uCqSXgwSCQ");
 
     public static void OpenLogFolder() =>
         ShellHelper.OpenPath(Logger.LogDirectoryPath);
@@ -185,7 +185,7 @@ internal static class AppActions
     }
 
     public static void OpenQueueInBrowser() =>
-        ShellHelper.OpenUrl($"{GlobalObjects.BaseUrl}/queue.php?id=" + Settings.Uuid);
+        ShellHelper.OpenUrl($"{GlobalObjects.BaseUrl}/streamify/queue?id=" + Settings.Uuid);
 
     public static void TwitchLoginMain() => AccountLinking.LoginTwitchMain();
 

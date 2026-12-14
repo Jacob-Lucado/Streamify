@@ -92,8 +92,8 @@
                                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                         Text="{DynamicResource window_settings_system_language}" />
                                     <TextBlock VerticalAlignment="Center" FontSize="12">
-                                        <Hyperlink NavigateUri="https://github.com/Jacob-Lucado/Streamify" RequestNavigate="Hyperlink_OnRequestNavigate">
-                                            Help us Translate!
+                                        <Hyperlink NavigateUri="https://discord.gg/uCqSXgwSCQ" RequestNavigate="Hyperlink_OnRequestNavigate">
+                                            Help us translate!
                                         </Hyperlink>
                                     </TextBlock>
                                 </StackPanel>

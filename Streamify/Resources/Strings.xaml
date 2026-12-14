@@ -284,8 +284,8 @@ Please send any questions about this EULA to info@steamvaluechecker.com/streamif
     <system:String x:Key="window_help_section_updates">App</system:String>
     <system:String x:Key="window_help_setup_desc">Link accounts, song requests, and widgets.</system:String>
     <system:String x:Key="window_help_patchnotes_desc">See what changed in this version.</system:String>
-    <system:String x:Key="window_help_faq_desc">Answers on steamvaluechecker.com/streamify.</system:String>
-    <system:String x:Key="window_help_github_desc">Report bugs and request features.</system:String>
+    <system:String x:Key="window_help_faq_desc">Step-by-step guides on steamvaluechecker.com/streamify/help.</system:String>
+    <system:String x:Key="window_help_github_desc">Fixes for common problems, and where to ask if you are still stuck.</system:String>
     <system:String x:Key="window_help_discord_desc">Chat with other streamers and the team.</system:String>
     <system:String x:Key="window_help_log_desc">Open the folder used when reporting issues.</system:String>
     <system:String x:Key="window_help_app_desc">Config, output files, and the app itself.</system:String>

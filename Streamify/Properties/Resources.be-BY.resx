@@ -1417,10 +1417,10 @@
     <value>Streamify</value>
   </data>
   <data name="menu_faq" xml:space="preserve">
-    <value>FAQ</value>
+    <value>Help and guides</value>
   </data>
   <data name="menu_github" xml:space="preserve">
-    <value>GitHub</value>
+    <value>Report a problem</value>
   </data>
   <data name="menu_discord" xml:space="preserve">
     <value>Discord</value>
@@ -2688,7 +2688,7 @@
     <value>Абярыце ўзнагароду, што дадае песню. Вяртанні працуюць толькі для ўзнагарод, што былі створаны праз Streamify (значок Streamify). Падраздзел пра Умовы вяртання знаходзіцца на гэтай старонцы.</value>
   </data>
   <data name="window_help_github_desc" xml:space="preserve">
-    <value>Справаздачы і прапановы.</value>
+    <value>Fixes for common problems, and where to ask if you are still stuck.</value>
   </data>
   <data name="window_import_group_app" xml:space="preserve">
     <value>Налады праграмы</value>
@@ -3022,7 +3022,7 @@
     <value>Пачатак працы</value>
   </data>
   <data name="window_help_faq_desc" xml:space="preserve">
-    <value>Адказы на steamvaluechecker.com/streamify.</value>
+    <value>Step-by-step guides on steamvaluechecker.com/streamify/help.</value>
   </data>
   <data name="window_help_discord_desc" xml:space="preserve">
     <value>Чат з іншымі стрымерамі і камандай.</value>

@@ -20,10 +20,10 @@ namespace Streamify.Views
     public partial class WindowPatchnotes
     {
         private const string BetaNotesRawUrl =
-            "https://raw.githubusercontent.com/streamify-rocks/Streamify/refs/heads/master/docs/releases/beta_update.md";
+            "https://raw.githubusercontent.com/Jacob-Lucado/Streamify/refs/heads/main/docs/releases/beta_update.md";
 
         private const string BetaNotesPageUrl =
-            "https://github.com/Jacob-Lucado/Streamify/blob/master/docs/releases/beta_update.md";
+            "https://github.com/Jacob-Lucado/Streamify/blob/main/docs/releases/beta_update.md";
 
         // One template for both GitHub HTML and beta markdown
         private readonly string htmlTemplate = """
@@ -236,7 +236,7 @@ namespace Streamify.Views
 
         private void Hyperlink_Click(object sender, RoutedEventArgs e)
         {
-            ShellHelper.OpenUrl("https://github.com/streamify-rocks/streamify/releases");
+            ShellHelper.OpenUrl("https://github.com/Jacob-Lucado/Streamify/releases");
         }
     }
 }

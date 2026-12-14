@@ -1608,11 +1608,11 @@
     <comment>Context: Main application window title.</comment>
   </data>
   <data name="menu_faq" xml:space="preserve">
-    <value>FAQ</value>
+    <value>Help and guides</value>
     <comment>Context: Main menu item that opens FAQ.</comment>
   </data>
   <data name="menu_github" xml:space="preserve">
-    <value>GitHub</value>
+    <value>Report a problem</value>
     <comment>Context: Main menu item that opens GitHub repository.</comment>
   </data>
   <data name="menu_discord" xml:space="preserve">
@@ -3343,10 +3343,10 @@ This is not Streamify Premium, and not the Spotify account linked in Streamify f
     <value>See what changed in this version.</value>
   </data>
   <data name="window_help_faq_desc" xml:space="preserve">
-    <value>Answers on steamvaluechecker.com/streamify.</value>
+    <value>Step-by-step guides on steamvaluechecker.com/streamify/help.</value>
   </data>
   <data name="window_help_github_desc" xml:space="preserve">
-    <value>Report bugs and request features.</value>
+    <value>Fixes for common problems, and where to ask if you are still stuck.</value>
   </data>
   <data name="window_help_discord_desc" xml:space="preserve">
     <value>Chat with other streamers and the team.</value>
