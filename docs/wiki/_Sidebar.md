@@ -1,4 +1,4 @@
-**[Home](Home)**
+﻿**[Home](Home)**
 
 **Setup**
 - [Getting started](Getting-Started)
@@ -22,7 +22,8 @@
 
 **Reference**
 - [Twitch commands](Twitch-commands)
-- [Streamify Premium](Streamify-Premium)
+- [Linking Steam Value Checker](Steam-Value-Checker-link)
+- [SoundCloud](SoundCloud)
 - [YouTube Data API key](YouTube-Data-API-Key)
 - [Troubleshooting](Troubleshooting)
 

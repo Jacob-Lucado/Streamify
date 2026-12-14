@@ -1,4 +1,4 @@
-# Settings reference
+﻿# Settings reference
 
 Settings are organized in tabs. Names may differ slightly when the UI is translated.
 
@@ -9,7 +9,7 @@ Settings are organized in tabs. Names may differ slightly when the UI is transla
 - **Language** — UI language. Help translate via [Weblate](https://github.com/Jacob-Lucado/Streamify).
 - **Behavior** — Autostart, minimize to tray, open queue on startup, **Chrome / Browser Companion fetch rate** (lower = more CPU use; only relevant for Browser Companion).
 - **Privacy** — Show or hide account names and avatars in Streamify.
-- **Streamify token** — Used for [Streamify Premium](Streamify-Premium) and cloud sync (if enabled).
+- **Streamify token** — Links Steam Value Checker for overlays, your Streamify page and cloud sync. See [Linking Steam Value Checker](Steam-Value-Checker-link).
 
 ---
 

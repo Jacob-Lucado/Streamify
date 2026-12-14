@@ -1,4 +1,4 @@
-# Getting started
+﻿# Getting started
 
 ## Install
 
@@ -29,7 +29,7 @@ The wizard asks, in order:
    - **Settings → Responses** — what the bot says in chat
 7. **Streamify API token** — Needed to upload now playing and the queue to web widgets.
 8. **Song output file** — `Streamify.txt` for an OBS Text source.
-9. **Stream widget** — Optional browser overlay. **Browse widgets** opens the full gallery (including Premium). **Widget generator** is a simpler customizer. The local web server port is for custom HTML overlays.
+9. **Stream widget** — Optional browser overlay. **Browse widgets** opens Overlay studio on Steam Value Checker, where you add *Now playing (Streamify)* and paste its link into OBS.
 
 Home keeps a **Getting started** checklist until the important items are done (or you dismiss it), plus a **Stream widget** card so overlays are easy to find.
 

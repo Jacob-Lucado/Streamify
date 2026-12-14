@@ -1,34 +1,16 @@
 # Widget and OBS
 
-Streamify can drive overlays via a **hosted widget**, **text/image files**, or **custom HTML** using the local JSON API.
+Streamify can drive overlays through **Overlay studio** on Steam Value Checker, **text and image files**, or **your own HTML** using the local JSON API.
 
 ---
 
-## Hosted widgets (recommended)
+## Overlay studio (recommended)
 
-The full gallery — including **Premium** styles — is at [steamvaluechecker.com/streamify/widgets](https://steamvaluechecker.com/overlays).
+1. Link Streamify to Steam Value Checker (see [Linking Steam Value Checker](Steam-Value-Checker-link)) and turn on **Upload song info** under **Settings → Output**.
+2. Open [Overlay studio](https://steamvaluechecker.com/overlays) (or **Tools → Widget** in Streamify) and add **Now playing (Streamify)** or **Song requests (Streamify)**.
+3. Style it (themes, colors, fonts, size), then copy its link into an OBS **Browser** source.
 
-1. In Streamify: **Tools → Widget → Widget gallery**, or use **Browse widgets** on Home.
-2. Enable **Upload song info** under **Settings → Output** if the site prompts for it (Tools → Widget turns this on for you).
-3. Copy a widget URL into an OBS **Browser** source.
-
-A Streamify API token (Settings → Config) is required so the hosted widgets can follow the current song.
-
----
-
-## Widget generator
-
-The generator at [widget.steamvaluechecker.com/streamify](https://steamvaluechecker.com/overlays) is a **simpler** customizer (corners, icon, scroll, transparency, album art). It has fewer layouts than the gallery and does **not** list Premium widgets.
-
-**Tools → Widget → Widget generator** opens it with your stream ID already in the URL.
-
----
-
-## OBS — Browser source
-
-1. Add a **Browser** source.
-2. Paste the **widget URL** from the gallery or generator.
-3. Set size to match the widget (commonly **312×64** pixels for the basic generator bar—adjust as needed).
+Both overlays can also go into a **Scene**, which rotates through several overlays on one link.
 
 ---
 
@@ -45,8 +27,6 @@ Output files are written to your **Output directory** (Settings → Output). Get
 
 The **local web server** (Settings → Web server) exposes JSON with current track data for your own HTML/CSS/JS. See [Web server and API](Web-server-and-API).
 
-This is separate from the hosted gallery: use it when you want a custom overlay on `localhost`, not to customize the Streamify-hosted widgets.
-
 Example shape (fields may vary by version):
 
 ```json
@@ -54,9 +34,7 @@ Example shape (fields may vary by version):
   "Artists": "",
   "Title": "",
   "albums": [
-    { "Url": "", "Width": 640, "Height": 640 },
-    { "Url": "", "Width": 300, "Height": 300 },
-    { "Url": "", "Width": 64, "Height": 64 }
+    { "Url": "", "Width": 640, "Height": 640 }
   ],
   "SongID": "",
   "DurationMS": 0,
@@ -67,9 +45,3 @@ Example shape (fields may vary by version):
   "Progress": 0
 }
 ```
-
----
-
-## Premium widgets
-
-Extra widget styles are listed on [steamvaluechecker.com/streamify/widgets](https://steamvaluechecker.com/overlays). Free widgets remain available for everyone. See [Streamify Premium](Streamify-Premium).

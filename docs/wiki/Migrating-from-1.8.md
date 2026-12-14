@@ -1,4 +1,4 @@
-# Migrating from 1.8
+﻿# Migrating from 1.8
 
 This guide is for people updating **Streamify 1.8.13** (or earlier 1.8.x) to **2.0**.
 
@@ -82,7 +82,7 @@ If you use a Browser source on steamvaluechecker.com/streamify / widget.steamval
 - Local history is now **`history.yaml`** next to Streamify.
 - On first start, **`history.shr` is converted and then deleted**.
 - **Uploading history to the website from the app is removed.**
-- Stream recap lives on [steamvaluechecker.com/streamify/recap](https://steamvaluechecker.com/streamify) (Premium).
+- Stream recap lives on [your Streamify page](https://steamvaluechecker.com/streamify).
 - The in-app **History** page is local only (calendar).
 
 > **Screenshot:** `history-calendar.png`  

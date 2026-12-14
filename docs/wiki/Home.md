@@ -4,7 +4,7 @@
 
 **Download:** [Latest release](https://github.com/Jacob-Lucado/Streamify/releases/latest) — use **`Streamify.zip`** for the ready-to-run app (other release assets may be source-only).
 
-**Community:** [Discord](https://discord.gg/uCqSXgwSCQ) · **Premium:** [steamvaluechecker.com/streamify/pricing](https://steamvaluechecker.com/streamify) · **Translations:** [Weblate](https://github.com/Jacob-Lucado/Streamify)
+**Community:** [Discord](https://discord.gg/uCqSXgwSCQ) · **Your Streamify page:** [steamvaluechecker.com/streamify](https://steamvaluechecker.com/streamify) · **Translations:** [Weblate](https://github.com/Jacob-Lucado/Streamify)
 
 The in-app version is shown in the main window. Release history: [GitHub Releases](https://github.com/Jacob-Lucado/Streamify/releases).
 
@@ -28,7 +28,7 @@ The in-app version is shown in the main window. Release history: [GitHub Release
 13. [Twitch commands](Twitch-commands)
 14. [WebSocket commands](WebSocket-commands)
 15. [WebSocket data stream](WebSocket-data)
-16. [Streamify Premium](Streamify-Premium)
+16. [Linking Steam Value Checker](Steam-Value-Checker-link)
 17. [YouTube Data API key](YouTube-Data-API-Key)
 18. [Troubleshooting](Troubleshooting)
 
