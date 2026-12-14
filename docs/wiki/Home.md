@@ -1,4 +1,4 @@
-# Streamify wiki
+﻿# Streamify wiki
 
 **Streamify** is a Windows app for streamers: **now playing** overlays, **Twitch** chat integration, and support for **Spotify** and other players—including **song requests** via channel points and chat commands.
 
@@ -21,6 +21,7 @@ The in-app version is shown in the main window. Release history: [GitHub Release
 7. [Song requests](Song-requests)
 8. [Music sources](Music-sources)
 9. [Pear (YouTube Music)](Pear-YouTube-Music)
+9. [SoundCloud](SoundCloud)
 10. [YTM Desktop](YTM-Desktop)
 11. [Widget and OBS](Widget-and-OBS)
 12. [Web server and API](Web-server-and-API)

@@ -1,0 +1,51 @@
+name: Release
+
+# Push a tag like v1.0.0 to build Streamify on Windows and publish it as a GitHub release.
+# The release gets Streamify.zip (the app), update.xml (read by the built-in updater through steamvaluechecker.com) and checksums.txt.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, like v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Work out the version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "${{ github.ref_name }}" }
+          $version = $tag.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') { throw "Tag '$tag' isn't a version like v1.2.3" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish
+        shell: pwsh
+        run: dotnet publish "Streamify/Streamify.csproj" -c Release -r win-x64 --self-contained false -p:Version=${{ steps.ver.outputs.version }} -o publish
+
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @("publish/Streamify.zip", "publish/update.xml", "publish/checksums.txt")
+          foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Missing $f after publish" } }
+          gh release create "${{ steps.ver.outputs.tag }}" $files --title "Streamify ${{ steps.ver.outputs.tag }}" --generate-notes

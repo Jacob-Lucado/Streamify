@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -21,7 +21,7 @@ internal sealed class PlayerOption
 internal static class PlayerComboBinder
 {
     public static bool SupportsSongRequests(PlayerType player)
-        => player is PlayerType.Spotify or PlayerType.Pear;
+        => player is PlayerType.Spotify or PlayerType.Pear or PlayerType.SoundCloud;
 
     public static void Bind(System.Windows.Controls.ComboBox combo, PlayerType selected)
     {

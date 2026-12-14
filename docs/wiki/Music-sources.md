@@ -1,4 +1,4 @@
-# Music sources
+﻿# Music sources
 
 Use the **player dropdown** on the main window to choose where Streamify reads “now playing” information.
 
@@ -10,6 +10,7 @@ Use the **player dropdown** on the main window to choose where Streamify reads �
 | **VLC** | VLC media player window/title integration. |
 | **Browser Companion** | Reads from supported browser tabs (can use more CPU at high refresh rates—adjust **Chrome fetch rate** under **Settings → System**). |
 | **Pear Desktop** | YouTube Music via [Pear Desktop](https://github.com/pear-devs/pear-desktop); supports Pear-backed requests. See [Pear (YouTube Music)](Pear-YouTube-Music). |
+| **SoundCloud** | Plays in Streamify's own SoundCloud player, with song requests by link. See [SoundCloud](SoundCloud). |
 
 ---
 
@@ -21,7 +22,7 @@ Use the **player dropdown** on the main window to choose where Streamify reads �
 
 ## Song requests
 
-**Spotify** and **Pear** modes integrate with Twitch song requests according to your settings. Other sources are for **now playing** / display unless your build adds more.
+**Spotify**, **Pear** and **SoundCloud** modes integrate with Twitch song requests according to your settings. Other sources are for **now playing** / display unless your build adds more.
 
 ---
 

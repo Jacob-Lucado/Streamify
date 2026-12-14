@@ -33,7 +33,10 @@ public static class Enums
         Pear,
 
         [Description("Qobuz")]
-        Qobuz
+        Qobuz,
+
+        [Description("SoundCloud")]
+        SoundCloud
     }
 
     public enum SongRequestSource
@@ -119,7 +122,8 @@ public static class Enums
     {
         Spotify,
         YouTube,
-        Other
+        Other,
+        SoundCloud
     }
 
     public enum TwitchAccount

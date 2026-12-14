@@ -16,6 +16,7 @@ using Streamify.Util.Core;
 using Streamify.Util.Core.APIs;
 using Streamify.Util.Core.Pear;
 using Streamify.Util.Core.TwitchOAuth;
+using Streamify.Util.SoundCloud;
 using Streamify.Util.Spotify;
 using Streamify.Util.Youtube.YTMYHCH.YtmDesktopApi;
 using SpotifyAPI.Web;
@@ -442,6 +443,34 @@ public static class TwitchHandler
 
                     return "Song queued successfully.";
                 }
+            case Enums.PlayerType.SoundCloud:
+                {
+                    string url = SoundCloudPlayer.FindUrl(trackId);
+                    if (url == null)
+                        return "Send a SoundCloud link (soundcloud.com/…).";
+                    SoundCloudLookup sc = await SoundCloudPlayer.LookupAsync(url);
+                    if (sc == null || !sc.IsTrack)
+                        return "SoundCloud didn't find a track at that link (playlists, private and removed tracks can't be requested).";
+                    if (GlobalObjects.ReqList.Any(r => r.Trackid == sc.TrackUrl))
+                        return "That song is already in the queue ";
+
+                    RequestObject req = new()
+                    {
+                        Uuid = Settings.Uuid,
+                        Trackid = sc.TrackUrl,
+                        PlayerType = nameof(Enums.RequestPlayerType.SoundCloud),
+                        Artist = sc.Artist,
+                        Title = sc.Title,
+                        Length = "",
+                        Requester = requester,
+                        Played = 0,
+                        Albumcover = sc.ArtworkUrl
+                    };
+                    await UploadToQueue(req);
+                    await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
+                    return $"{sc.Artist} - {sc.Title} has been added to the queue.";
+                }
+
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
@@ -1332,6 +1361,11 @@ public static class TwitchHandler
                 await AddYtSong(userInput, user, Enums.SongRequestSource.Reward, existingUser);
                 break;
 
+            case Enums.PlayerType.SoundCloud:
+                Logger.Info(LogSource.Songrequest, $"[Bits] Dispatching request to SoundCloud handler (user={userName})");
+                await AddSoundCloudSong(userInput, user, Enums.SongRequestSource.Reward, existingUser);
+                break;
+
             case Enums.PlayerType.WindowsPlayback:
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
@@ -1489,6 +1523,16 @@ public static class TwitchHandler
                 });
                 break;
 
+            case Enums.PlayerType.SoundCloud:
+                Logger.Info(LogSource.Songrequest, $"[Reward] Dispatching request to SoundCloud handler (user={userName})");
+                await AddSoundCloudSong(userInput, user, Enums.SongRequestSource.Reward, existingUser, new RewardInfo
+                {
+                    Channel = channel,
+                    RedemptionId = redemptionId,
+                    RewardId = rewardId
+                });
+                break;
+
             case Enums.PlayerType.WindowsPlayback:
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
@@ -1505,6 +1549,111 @@ public static class TwitchHandler
     }
 
     /// <returns>True when the song was added to the Pear queue.</returns>
+    /// <summary>
+    /// A SoundCloud request: the viewer sends a soundcloud.com link (or an on.soundcloud.com short link). SoundCloud's public
+    /// oEmbed gives the title, artist and cover; the song joins the queue and plays in Streamify's SoundCloud player after
+    /// the current song. Same checks as other requests: already queued, per-user limits, refunds.
+    /// </summary>
+    private static async Task<bool> AddSoundCloudSong(string userInput, TwitchRequestUser e, Enums.SongRequestSource source, TwitchUser user, RewardInfo reward = null)
+    {
+        bool queued = false;
+        try
+        {
+            if (!await EnsureRequestOwnershipOrRespondAsync(e, Enums.RequestPlayerType.SoundCloud, source))
+                return false;
+
+            string url = SoundCloudPlayer.FindUrl(userInput);
+            if (url == null)
+            {
+                await SendChatMessage($"@{e.DisplayName} send a SoundCloud link, like soundcloud.com/artist/song.");
+                await CheckAndRefund(source, reward, Enums.RefundCondition.NoSongFound, e);
+                return false;
+            }
+
+            SoundCloudLookup sc = await SoundCloudPlayer.LookupAsync(url);
+            if (sc == null || !sc.IsTrack || string.IsNullOrWhiteSpace(sc.Title))
+            {
+                Logger.Log(LogLevel.Warning, LogSource.Songrequest, $"SoundCloud request for '{url}' didn't resolve to a track.");
+                await SendChatMessage(CreateNoTrackFoundResponse(e));
+                await CheckAndRefund(source, reward, Enums.RefundCondition.NoSongFound, e);
+                return false;
+            }
+
+            // The shared checks and replies work on a search result; a SoundCloud track fits the same shape
+            PearSearch sr = new()
+            {
+                Title = sc.Title,
+                VideoId = sc.TrackUrl,
+                Artists = string.IsNullOrWhiteSpace(sc.Artist) ? [] : [sc.Artist],
+                Duration = "",
+                ThumbnailUrl = sc.ArtworkUrl ?? ""
+            };
+            if (sr.Artists.Count == 0) sr.Artists.Add("SoundCloud");
+
+            if (IsTrackAlreadyInQueue(sr, e, out string response))
+            {
+                await SendChatMessage(response);
+                await CheckAndRefund(source, reward, Enums.RefundCondition.SongAlreadyInQueue, e);
+                return false;
+            }
+
+            bool unlimitedSr = false;
+            if (user.UserLevels is { Count: > 0 } && user.UserLevels.All(i => i != 7))
+            {
+                if (source == Enums.SongRequestSource.Reward && Settings.UnlimitedSrUserlevelsReward is { Count: > 0 })
+                    unlimitedSr = Settings.UnlimitedSrUserlevelsReward.Intersect(user.UserLevels).Any();
+                else if (source == Enums.SongRequestSource.Command && Settings.UnlimitedSrUserlevelsCommand is { Count: > 0 })
+                    unlimitedSr = Settings.UnlimitedSrUserlevelsCommand.Intersect(user.UserLevels).Any();
+            }
+
+            if (!unlimitedSr && !e.IsBroadcaster && IsUserAtMaxRequests(e, user, out response))
+            {
+                await SendChatMessage(response);
+                await CheckAndRefund(source, reward, Enums.RefundCondition.QueueLimitReached, e);
+                return false;
+            }
+
+            GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
+            SimpleTwitchUser requestUser = x.Users.Length > 0 ? x.Users[0].ToSimpleUser() : null;
+
+            RequestObject req = new()
+            {
+                Trackid = sc.TrackUrl,
+                PlayerType = nameof(Enums.RequestPlayerType.SoundCloud),
+                Artist = sr.Artists[0],
+                Title = sc.Title,
+                Length = "",
+                Requester = e.DisplayName,
+                FullRequester = requestUser,
+                Played = 0,
+                Albumcover = sc.ArtworkUrl
+            };
+
+            TwitchCommand cmd = Settings.Commands.FirstOrDefault(c => c.Name == "Song Request");
+            if (cmd == null)
+            {
+                Logger.Log(LogLevel.Error, LogSource.Songrequest, "Command 'Song Request' not found.");
+                await CheckAndRefund(source, reward, Enums.RefundCondition.SongAddedButError, e);
+                return false;
+            }
+
+            queued = true;
+            await UploadToQueue(req);
+            await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
+
+            int userReqCount = CountUserRequestsInQueue(e.UserId, e.DisplayName);
+            response = CreateSuccessResponse(sr, e.DisplayName, cmd.Response, userReqCount, user.UserLevels).Replace("{ttp}", "");
+            SendOrAnnounceMessage(response, cmd);
+            await CheckAndRefund(source, reward, Enums.RefundCondition.OnSuccess, e);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogExc(ex);
+        }
+
+        return queued;
+    }
+
     private static async Task<bool> AddYtSong(string userInput, TwitchRequestUser e, Enums.SongRequestSource source, TwitchUser user, RewardInfo reward = null)
     {
         bool queued = false;
@@ -1789,6 +1938,10 @@ public static class TwitchHandler
                 skipSucceeded = await AppFetchService.SkipPearAsync();
                 break;
 
+            case Enums.PlayerType.SoundCloud:
+                skipSucceeded = await SoundCloudPlayer.SkipFromAnyThreadAsync();
+                break;
+
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
@@ -2005,6 +2158,10 @@ public static class TwitchHandler
                     await YtmDesktopApi.PauseAsync();
                     break;
 
+                case Enums.PlayerType.SoundCloud:
+                    await SoundCloudPlayer.PauseFromAnyThreadAsync();
+                    break;
+
                 case Enums.PlayerType.WindowsPlayback:
                 case Enums.PlayerType.FooBar2000:
                 case Enums.PlayerType.Vlc:
@@ -2037,6 +2194,10 @@ public static class TwitchHandler
 
                 case Enums.PlayerType.Pear:
                     await YtmDesktopApi.PlayAsync();
+                    break;
+
+                case Enums.PlayerType.SoundCloud:
+                    await SoundCloudPlayer.PlayFromAnyThreadAsync();
                     break;
 
                 case Enums.PlayerType.WindowsPlayback:
@@ -2268,6 +2429,7 @@ public static class TwitchHandler
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
+            case Enums.PlayerType.SoundCloud:
             case Enums.PlayerType.BrowserCompanion:
                 await SendChatMessage("This player type does not support queue removal via API song requests.");
                 return;
@@ -2397,6 +2559,15 @@ public static class TwitchHandler
                 if (!await AppFetchService.SkipPearAsync())
                 {
                     cmdParams.SkipReason = "Pear skip failed";
+                    return;
+                }
+
+                break;
+
+            case Enums.PlayerType.SoundCloud:
+                if (!await SoundCloudPlayer.SkipFromAnyThreadAsync())
+                {
+                    cmdParams.SkipReason = "SoundCloud skip failed";
                     return;
                 }
 
@@ -2744,6 +2915,11 @@ public static class TwitchHandler
                 queued = await HandleYtmRequest(message, requestInput, cmdParams, cmd);
                 break;
 
+            case Enums.PlayerType.SoundCloud:
+                Logger.Info(LogSource.Songrequest, $"[Command] Dispatching request to SoundCloud handler (user={message.ChatterUserName})");
+                queued = await AddSoundCloudSong(requestInput, TwitchRequestUser.FromChatmessage(message), Enums.SongRequestSource.Command, cmdParams.ExistingUser);
+                break;
+
             case Enums.PlayerType.WindowsPlayback:
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
@@ -2778,6 +2954,7 @@ public static class TwitchHandler
             {
                 Enums.PlayerType.Spotify => await SetSpotifyVolume(message.Message.Text),
                 Enums.PlayerType.Pear => await SetPearVolume(message.Message.Text),
+                Enums.PlayerType.SoundCloud => await SetSoundCloudVolume(message.Message.Text),
                 _ => 0
             };
 
@@ -2813,6 +2990,7 @@ public static class TwitchHandler
                 case Enums.PlayerType.FooBar2000:
                 case Enums.PlayerType.Vlc:
                 case Enums.PlayerType.Qobuz:
+                case Enums.PlayerType.SoundCloud:
                 case Enums.PlayerType.BrowserCompanion:
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -2873,6 +3051,12 @@ public static class TwitchHandler
 
             case Enums.PlayerType.Pear:
                 if (!await AppFetchService.SkipPearAsync())
+                    return;
+
+                break;
+
+            case Enums.PlayerType.SoundCloud:
+                if (!await SoundCloudPlayer.SkipFromAnyThreadAsync())
                     return;
 
                 break;
@@ -3032,6 +3216,7 @@ public static class TwitchHandler
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
+            case Enums.PlayerType.SoundCloud:
             case Enums.PlayerType.BrowserCompanion:
             default:
                 return false;
@@ -4273,6 +4458,7 @@ public static class TwitchHandler
         {
             Enums.PlayerType.Spotify => Enums.RequestPlayerType.Spotify,
             Enums.PlayerType.Pear => Enums.RequestPlayerType.YouTube,
+            Enums.PlayerType.SoundCloud => Enums.RequestPlayerType.SoundCloud,
             _ => null
         };
     }
@@ -5172,6 +5358,16 @@ public static class TwitchHandler
         return vol;
     }
 
+    private static async Task<int?> SetSoundCloudVolume(string msg)
+    {
+        string[] split = msg.Split(' ');
+        if (split.Length <= 1) return null;
+        if (!int.TryParse(split[1], out int volume)) return null;
+        int vol = MathUtils.Clamp(volume, 0, 100);
+        await SoundCloudPlayer.SetVolumeFromAnyThreadAsync(vol);
+        return vol;
+    }
+
     private static async Task<int?> SetPearVolume(string msg)
     {
         string[] split = msg.Split(' ');
@@ -5463,6 +5659,10 @@ public static class TwitchHandler
 
                 case Enums.PlayerType.Pear:
                     await PearApi.Next();
+                    break;
+
+                case Enums.PlayerType.SoundCloud:
+                    await SoundCloudPlayer.SkipFromAnyThreadAsync();
                     break;
 
                 case Enums.PlayerType.WindowsPlayback:

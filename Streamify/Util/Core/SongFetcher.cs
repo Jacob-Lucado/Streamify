@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Streamify.Models;
 using Streamify.Models.Pear;
 using Streamify.Models.Pear.WebSocket;
@@ -9,6 +9,7 @@ using Streamify.Util.General;
 using Streamify.Util.Core.APIs;
 using Streamify.Util.Core.Pear;
 using Streamify.Util.Core.Twitch;
+using Streamify.Util.SoundCloud;
 using Streamify.Util.Spotify;
 using Streamify.Util.Youtube.Pear;
 using SpotifyAPI.Web;
@@ -826,6 +827,45 @@ namespace Streamify.Util.Core
                 Playlist = playbackTrack?.Playlist,
                 FullArtists = queueTrack.Artists?.Where(a => a != null).ToList() ?? new List<SimpleArtist>()
             };
+        }
+
+        /// <summary>Now playing from Streamify's own SoundCloud player (see SoundCloudPlayer).</summary>
+        public async Task FetchSoundCloud()
+        {
+            SoundCloudSound s = SoundCloudPlayer.Current;
+            if (s == null || string.IsNullOrEmpty(s.Title))
+                return;
+
+            // While a request plays, its own track id is the song id, so the requester shows up everywhere ({req}, overlays, the queue)
+            string songId = SoundCloudPlayer.PlayingRequest?.Trackid
+                            ?? (s.Id > 0 ? $"https://api.soundcloud.com/tracks/{s.Id}" : GenerateId(s.Artist, s.Title));
+            int total = Math.Max(0, s.DurationMs);
+            int progress = Math.Max(0, Math.Min(SoundCloudPlayer.PositionMs, total > 0 ? total : int.MaxValue));
+            int percent = total > 0 ? (int)Math.Round(progress * 100.0 / total) : 0;
+            bool isTrackChange = GlobalObjects.CurrentSong == null || GlobalObjects.CurrentSong.SongId != songId;
+
+            TrackInfo tr = new()
+            {
+                Artists = s.Artist,
+                Title = s.Title,
+                Albums = string.IsNullOrEmpty(s.ArtworkUrl) ? [] : [new Image { Url = s.ArtworkUrl, Width = 500, Height = 500 }],
+                SongId = songId,
+                DurationMs = progress,
+                IsPlaying = SoundCloudPlayer.IsPlaying,
+                Url = s.Url,
+                DurationPercentage = Math.Max(0, Math.Min(100, percent)),
+                DurationTotal = total,
+                Progress = progress,
+                Playlist = null,
+                FullArtists = SplitArtists(s.Artist)
+            };
+
+            await UpdateWebServerResponse(tr);
+            if (isTrackChange)
+            {
+                GlobalObjects.CurrentSong = tr;
+                await WriteSongInfo(tr);
+            }
         }
 
         public async Task FetchWindowsApi()

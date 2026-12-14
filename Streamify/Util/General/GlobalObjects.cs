@@ -1,4 +1,4 @@
-using Streamify.Models;
+﻿using Streamify.Models;
 using Streamify.Util.Core;
 using Streamify.Views;
 using System;
@@ -425,6 +425,23 @@ namespace Streamify.Util.General
 
                     break;
 
+                case Enums.PlayerType.SoundCloud:
+                {
+                    // The request on air first (marked as playing), then the ones waiting, oldest first
+                    List<RequestObject> scQueue = [];
+                    RequestObject onAir = Streamify.Util.SoundCloud.SoundCloudPlayer.PlayingRequest;
+                    if (onAir != null) scQueue.Add(new RequestObject { Queueid = onAir.Queueid, Uuid = onAir.Uuid, Trackid = onAir.Trackid, Artist = onAir.Artist, Title = onAir.Title,
+                        Length = onAir.Length, Requester = onAir.Requester, Albumcover = onAir.Albumcover, PlayerType = onAir.PlayerType, FullRequester = onAir.FullRequester, Played = -1 });
+                    scQueue.AddRange(ReqList.Where(r => r != onAir && string.Equals(r.PlayerType, nameof(Enums.RequestPlayerType.SoundCloud), StringComparison.OrdinalIgnoreCase)));
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        QueueTracks.Clear();
+                        foreach (RequestObject item in scQueue)
+                            QueueTracks.Add(item);
+                    });
+                    return;
+                }
+
                 case Enums.PlayerType.Pear:
                     List<Song> pearQueue = await PearApi.GetQueueAsync();
                     PearResponse pearResponse = await PearApi.GetNowPlayingAsync();
@@ -547,6 +564,7 @@ namespace Streamify.Util.General
                 Enums.PlayerType.FooBar2000 => "Foobar2000",
                 Enums.PlayerType.Vlc => "VLC",
                 Enums.PlayerType.Qobuz => "Qobuz",
+                Enums.PlayerType.SoundCloud => "SoundCloud",
                 Enums.PlayerType.BrowserCompanion => "Browser Extension",
                 //Enums.PlayerType.YtmDesktop => "YTM Desktop",
                 _ => ""

@@ -133,6 +133,7 @@ namespace Streamify.Util.Core
             {
                 Enums.PlayerType.Spotify => nameof(Enums.RequestPlayerType.Spotify),
                 Enums.PlayerType.Pear => nameof(Enums.RequestPlayerType.YouTube),
+                Enums.PlayerType.SoundCloud => nameof(Enums.RequestPlayerType.SoundCloud),
                 _ => currentValue
             };
         }
@@ -152,6 +153,11 @@ namespace Streamify.Util.Core
             if (string.Equals(playerType, nameof(Enums.RequestPlayerType.Spotify), StringComparison.OrdinalIgnoreCase))
             {
                 return nameof(Enums.RequestPlayerType.Spotify);
+            }
+
+            if (string.Equals(playerType, nameof(Enums.RequestPlayerType.SoundCloud), StringComparison.OrdinalIgnoreCase))
+            {
+                return nameof(Enums.RequestPlayerType.SoundCloud);
             }
 
             return playerType;

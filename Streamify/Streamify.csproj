@@ -5,13 +5,13 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>Streamify</RootNamespace>
     <AssemblyName>Streamify</AssemblyName>
-    <Description>Spotify Song Fetcher</Description>
-    <Company>Streamify.Rocks</Company>
+    <Description>Streamify: now playing and Twitch song requests for streamers</Description>
+    <Company>Jacob Lucado</Company>
     <Product>Streamify</Product>
-    <Copyright>Copyright © 2026</Copyright>
+    <Copyright>Copyright © Songify contributors and Jacob Lucado. GPL-3.0.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- Single source of truth for AssemblyVersion, FileVersion, and InformationalVersion. -->
-    <Version>2.1.1.0</Version>
+    <Version>1.0.0.0</Version>
     <!-- AutoUpdater.NET still needs WinForms. App UI uses WPF + OpenFolderDialog. -->
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>

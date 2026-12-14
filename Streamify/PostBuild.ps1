@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$PublishDir = ""
 )
 
@@ -119,14 +119,17 @@ SHA256: $exeSHA256
 "@ | Set-Content -Path $checksumFilePath -Encoding utf8
 
 $exeVersion = (Get-Item $exeFilePath).VersionInfo.ProductVersion
-$updateXmlPath = Join-Path $PublishDir "update-beta.xml"
+# Streamify's updater reads this through steamvaluechecker.com/streamify/update.xml, which serves the copy attached to the
+# latest GitHub release. "latest/download" always points at that release's zip.
+$updateXmlPath = Join-Path $PublishDir "update.xml"
 @"
 <?xml version="1.0" encoding="UTF-8"?>
 <item>
     <version>$exeVersion</version>
-    <url>https://steamvaluechecker.com/Streamify.zip</url>
+    <url>https://github.com/Jacob-Lucado/Streamify/releases/latest/download/Streamify.zip</url>
+    <changelog>https://github.com/Jacob-Lucado/Streamify/releases/latest</changelog>
     <checksum algorithm="MD5">$zipMD5</checksum>
-    <mandatory>true</mandatory>
+    <mandatory>false</mandatory>
 </item>
 "@ | Set-Content -Path $updateXmlPath -Encoding utf8
 

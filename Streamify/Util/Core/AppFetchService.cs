@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Timers;
 using System.Windows;
 using Streamify.Util.Configuration;
 using Streamify.Util.General;
+using Streamify.Util.SoundCloud;
 using Streamify.Util.Spotify;
 using Streamify.Util.Youtube.Pear;
 using static Streamify.Util.General.Enums;
@@ -90,6 +91,13 @@ public static class AppFetchService
         else
             SpotifyApiHandler.ReleaseInactivePlayerSession();
 
+        // Picking SoundCloud opens its player in front, so it's obvious where to paste your music;
+        // leaving it closes the player (SoundCloud only plays while that window is open)
+        if (selected == PlayerType.SoundCloud && previous != PlayerType.SoundCloud)
+            SoundCloudPlayer.Show();
+        else if (previous == PlayerType.SoundCloud && selected != PlayerType.SoundCloud)
+            SoundCloudPlayer.Close();
+
         Stop();
         Start();
         SpotifyLiveGate.OnSettingsOrPlayerChanged();
@@ -146,6 +154,12 @@ public static class AppFetchService
             case PlayerType.Qobuz:
             case PlayerType.Pear:
                 intervalMs = 1000;
+                break;
+
+            case PlayerType.SoundCloud:
+                intervalMs = 1000;
+                // SoundCloud plays inside Streamify, so its player window has to be open
+                Application.Current?.Dispatcher.InvokeAsync(SoundCloudPlayer.EnsureStarted);
                 break;
 
             case PlayerType.Spotify:
@@ -263,6 +277,10 @@ public static class AppFetchService
 
                 case PlayerType.WindowsPlayback:
                     await Sf.FetchWindowsApi();
+                    break;
+
+                case PlayerType.SoundCloud:
+                    await Sf.FetchSoundCloud();
                     break;
 
                 default:
