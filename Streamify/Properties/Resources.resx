@@ -1711,11 +1711,11 @@
     <comment>Context: Label before license name for each library in About window.</comment>
   </data>
   <data name="window_about_gpl_notice" xml:space="preserve">
-    <value>This Project is a free time project and licensed under the GNU General Public License v3.0.</value>
+    <value>Streamify is free software under the GNU General Public License v3.0. It's a modified version of Songify (github.com/songify-rocks/Songify). Its source code is at github.com/Jacob-Lucado/Streamify.</value>
     <comment>Context: GPL notice in About window.</comment>
   </data>
   <data name="window_about_discord_invite" xml:space="preserve">
-    <value>If you want to support this project feel free to hang out with us on Discord!</value>
+    <value>Questions or ideas? Come hang out in the Steam Value Checker Discord.</value>
     <comment>Context: Text in About window inviting users to Discord.</comment>
   </data>
   <data name="window_about_thank_you" xml:space="preserve">
@@ -2355,11 +2355,12 @@
     <comment>Context: Tooltip for log retention count.</comment>
   </data>
   <data name="window_about_credits" xml:space="preserve">
-    <value>Lead Developer
-Jan aka Inzaniity
+    <value>Streamify
+Jacob Lucado
 
-Contributors
-gwyden - Hertz - karimawii
+Built on Songify
+Lead Developer: Jan aka Inzaniity
+Contributors: gwyden - Hertz - karimawii
 </value>
     <comment>Context: Credits section body on About page (names may stay as-is).</comment>
   </data>

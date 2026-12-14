@@ -1293,12 +1293,6 @@
   <data name="window_about_license_label" xml:space="preserve">
     <value>Licence : </value>
   </data>
-  <data name="window_about_gpl_notice" xml:space="preserve">
-    <value>Ce projet est un projet de loisir sous licence GNU General Public License v3.0.</value>
-  </data>
-  <data name="window_about_discord_invite" xml:space="preserve">
-    <value>Pour soutenir ce projet, rejoignez-nous sur Discord !</value>
-  </data>
   <data name="window_about_thank_you" xml:space="preserve">
     <value>Merci</value>
   </data>
@@ -1938,15 +1932,6 @@
   <data name="window_settings_keep_last_log_files_tooltip" xml:space="preserve">
     <value>Nombre de fichiers journaux quotidiens à conserver (normal et DEBUG séparément). Les plus anciens sont supprimés. 0 = tout garder.</value>
     <comment>Context: Tooltip for log retention count.</comment>
-  </data>
-  <data name="window_about_credits" xml:space="preserve">
-    <value>Lead Developer
-Jan aka Inzaniity
-
-Contributors
-gwyden - Hertz - karimawii
-</value>
-    <comment>Context: Credits section body on About page (names may stay as-is).</comment>
   </data>
   <data name="window_queue_requested_by" xml:space="preserve">
     <value>Demandé par {0}</value>

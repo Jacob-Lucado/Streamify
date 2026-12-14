@@ -112,12 +112,16 @@ internal static class ThemeHandler
         if (string.IsNullOrEmpty(Settings.Theme))
             Settings.Theme = "Dark";
         if (string.IsNullOrEmpty(Settings.WindowBackdrop))
-            Settings.WindowBackdrop = "Mica";
+            Settings.WindowBackdrop = "None"; // Streamify's own look (see SiteTheme); Mica/Acrylic are still in Settings
 
         bool dark = !Settings.Theme.Contains("Light", StringComparison.OrdinalIgnoreCase);
         ApplicationTheme theme = dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
         WindowBackdropType backdrop = ParseBackdrop(Settings.WindowBackdrop);
         string accent = Settings.AccentColor ?? "";
+        bool siteLook = backdrop == WindowBackdropType.None;
+        // Streamify's look comes with the site's blue unless the streamer picked their own accent
+        if (siteLook && string.IsNullOrWhiteSpace(accent))
+            accent = dark ? SiteTheme.DefaultAccentDark : SiteTheme.DefaultAccentLight;
 
         bool themeChanged = !string.Equals(_appliedTheme, Settings.Theme, StringComparison.OrdinalIgnoreCase);
         bool backdropChanged = !string.Equals(_appliedBackdrop, Settings.WindowBackdrop, StringComparison.OrdinalIgnoreCase);
@@ -141,6 +145,10 @@ internal static class ThemeHandler
 
             ApplyBackdropToWindows(backdrop);
             ApplyAccent(accent, theme, useSystemAccent);
+            if (siteLook)
+                SiteTheme.Apply(dark);
+            else
+                SiteTheme.Clear();
 
             ThemeBrushes.EnsureAppResources();
             _appliedTheme = Settings.Theme;

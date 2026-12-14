@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 using Streamify.Models.Blocklist;
@@ -1575,7 +1575,7 @@ namespace Streamify.Util.Configuration
         public string Theme { get; set; } = "Dark";
 
         /// <summary>WPF-UI window backdrop: None, Auto, Mica, Acrylic, Tabbed.</summary>
-        public string WindowBackdrop { get; set; } = "Mica";
+        public string WindowBackdrop { get; set; } = "None";
 
         /// <summary>
         /// Extra UI zoom on top of Windows DPI (1.0 = 100%, 2.0 = 200%).
