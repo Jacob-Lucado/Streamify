@@ -289,8 +289,8 @@ __pycache__/
 *.btm.cs
 *.odx.cs
 *.xsd.cs
-/Songify-Core
-/Songify.Premium
+/Streamify-Core
+/Streamify.Premium
 
 # Generated patch notes
 PATCHNOTES.md

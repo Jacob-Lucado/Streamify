@@ -1,10 +1,10 @@
 # Migrating from 1.8
 
-This guide is for people updating **Songify 1.8.13** (or earlier 1.8.x) to **2.0**.
+This guide is for people updating **Streamify 1.8.13** (or earlier 1.8.x) to **2.0**.
 
-What’s new in the release: [Songify 2.0 patch notes](https://github.com/songify-rocks/Songify/blob/master/docs/releases/beta_update.md).
+What’s new in the release: [Streamify 2.0 patch notes](https://github.com/Jacob-Lucado/Streamify/blob/master/docs/releases/beta_update.md).
 
-Settings and listening history migrate automatically. Overlays that read `Songify.txt` / `cover.png` keep working. A few 1.8 habits change — those are listed here.
+Settings and listening history migrate automatically. Overlays that read `Streamify.txt` / `cover.png` keep working. A few 1.8 habits change — those are listed here.
 
 > **Screenshot:** `hero-home.png`  
 > 2.0 Home after a successful upgrade: now playing, sidebar, status bar.  
@@ -14,10 +14,10 @@ Settings and listening history migrate automatically. Overlays that read `Songif
 
 ## Before you update
 
-1. **Close Songify 1.8.13.**
-2. **Copy the folder that contains `Songify.exe`.** That is where `AppConfig.yaml` and history live. Put the copy somewhere safe (Desktop / Documents). 2.0 rewrites config on first launch and converts history.
-3. Extract the new **`Songify.zip`** over your install (or into a new folder, then copy `AppConfig.yaml` across if you want a parallel install).
-4. Run **`Songify.exe`**. First launch may show a short **history migration** window if your old `history.shr` is large.
+1. **Close Streamify 1.8.13.**
+2. **Copy the folder that contains `Streamify.exe`.** That is where `AppConfig.yaml` and history live. Put the copy somewhere safe (Desktop / Documents). 2.0 rewrites config on first launch and converts history.
+3. Extract the new **`Streamify.zip`** over your install (or into a new folder, then copy `AppConfig.yaml` across if you want a parallel install).
+4. Run **`Streamify.exe`**. First launch may show a short **history migration** window if your old `history.shr` is large.
 
 ---
 
@@ -25,19 +25,19 @@ Settings and listening history migrate automatically. Overlays that read `Songif
 
 Work through this once. Most 1.8 setups only need steps 1–3.
 
-### 1. Add a Songify API token
+### 1. Add a Streamify API token
 
-Widget upload, the online queue, recap, YouTube metadata helper, and cloud sync now need a **Songify API token**. The old **AccessKey** is gone and is no longer sent.
+Widget upload, the online queue, recap, YouTube metadata helper, and cloud sync now need a **Streamify API token**. The old **AccessKey** is gone and is no longer sent.
 
-1. Open [songify.rocks/token-import](https://songify.rocks/token-import) and generate a token (shown **once**).
-2. Paste it in Songify: **Home checklist**, **Help**, or **Settings → System → Songify token**.
+1. Open [steamvaluechecker.com/streamify/token-import](https://steamvaluechecker.com/streamify) and generate a token (shown **once**).
+2. Paste it in Streamify: **Home checklist**, **Help**, or **Settings → System → Streamify token**.
 3. If you lose it, rotate it on the website and paste the new one.
 
-**Without a token:** local files (`Songify.txt`, `cover.png`) and the **local web server** still work. Hosted widgets, the online queue page, song upload, cloud settings, and recap will not.
+**Without a token:** local files (`Streamify.txt`, `cover.png`) and the **local web server** still work. Hosted widgets, the online queue page, song upload, cloud settings, and recap will not.
 
 > **Screenshot:** `migration-api-token.png`  
-> Settings → System with Songify token field, or Home checklist “Add Songify token” step.  
-> ![Songify API token](./screenshots/2.0/migration-api-token.png)
+> Settings → System with Streamify token field, or Home checklist “Add Streamify token” step.  
+> ![Streamify API token](./screenshots/2.0/migration-api-token.png)
 
 ### 2. Confirm Spotify and Twitch
 
@@ -57,7 +57,7 @@ Point OBS at the **same output folder** as before:
 
 | File | Use in OBS |
 |------|------------|
-| `Songify.txt` | Text (GDI+) → Read from file |
+| `Streamify.txt` | Text (GDI+) → Read from file |
 | `Artist.txt` / `Title.txt` | Optional split output |
 | `url.txt` | Track URL |
 | `cover.png` | Image source (always written when the player provides art) |
@@ -71,7 +71,7 @@ Point OBS at the **same output folder** as before:
 
 ### 4. Hosted widget
 
-If you use a Browser source on songify.rocks / widget.songify.rocks:
+If you use a Browser source on steamvaluechecker.com/streamify / widget.steamvaluechecker.com/streamify:
 
 1. Add the API token (step 1).
 2. Turn on **Upload song info** (**Settings → Output**). **Tools → Widget** can turn this on for you.
@@ -79,10 +79,10 @@ If you use a Browser source on songify.rocks / widget.songify.rocks:
 
 ### 5. History / recap
 
-- Local history is now **`history.yaml`** next to Songify.
+- Local history is now **`history.yaml`** next to Streamify.
 - On first start, **`history.shr` is converted and then deleted**.
 - **Uploading history to the website from the app is removed.**
-- Stream recap lives on [songify.rocks/recap](https://songify.rocks/recap) (Premium).
+- Stream recap lives on [steamvaluechecker.com/streamify/recap](https://steamvaluechecker.com/streamify) (Premium).
 - The in-app **History** page is local only (calendar).
 
 > **Screenshot:** `history-calendar.png`  
@@ -111,18 +111,18 @@ If you had “Get beta updates” **on** in 1.8, you are on **Beta** automatical
 
 ### Windows
 
-- Songify 2.0 runs on **.NET 10**.
+- Streamify 2.0 runs on **.NET 10**.
 - You need **Windows 10 version 1809** (October 2018) or later, or **Windows 11**.
 - **Windows 7 / 8 are not supported.**
 - The main window minimum size is **900×500**. Home **scrolls** on small screens. Allow smaller windows under **Settings → Appearance → Overrule minimum size**.
-- In-app patch notes use **WebView2**. If it is missing, Songify opens them in your browser instead.
+- In-app patch notes use **WebView2**. If it is missing, Streamify opens them in your browser instead.
 
-### Songify API token (replaces AccessKey)
+### Streamify API token (replaces AccessKey)
 
-Songify no longer stores or sends an **AccessKey**. Uploads to songify.rocks authenticate with:
+Streamify no longer stores or sends an **AccessKey**. Uploads to steamvaluechecker.com/streamify authenticate with:
 
 - your **UUID** (unchanged, still in config), and
-- a **Songify API token** from your website account (Bearer auth).
+- a **Streamify API token** from your website account (Bearer auth).
 
 Configs exported from 1.8 that only had an AccessKey will **not** upload until you add a token.
 
@@ -153,7 +153,7 @@ The old separate windows (main window, Settings, History, Queue, Blocklist, Cons
 
 ### Config import
 
-Cloud restore can be **blocked** if the snapshot’s schema is newer than this build — update Songify first.
+Cloud restore can be **blocked** if the snapshot’s schema is newer than this build — update Streamify first.
 
 ---
 
@@ -193,7 +193,7 @@ Bot responses are one catalog: edit, reset, and preview in one place.
 
 2.0 converts history and rewrites `AppConfig.yaml`. To go back:
 
-1. Close Songify 2.0.
+1. Close Streamify 2.0.
 2. Restore the **folder copy** you made before updating (exe + `AppConfig.yaml` + `history.shr`).
 3. Do **not** copy `history.yaml` back into 1.8 — 1.8 does not read it.
 4. If you already let 2.0 delete `history.shr` and you have no backup, in-app history from before the update is gone. Recap on the website is separate.
@@ -204,16 +204,16 @@ Bot responses are one catalog: edit, reset, and preview in one place.
 
 - First launch after 1.8.x migrates history and may rewrite `AppConfig.yaml`.
 - A few labels or empty states may still be rough. Missing translations fall back to English.
-- Hosted widgets / recap / cloud do nothing until a **Songify API token** is set.
+- Hosted widgets / recap / cloud do nothing until a **Streamify API token** is set.
 - Small laptops: enable **Overrule minimum size** or use **Interface scale** at 100% and scroll Home.
-- Pear with API authorization: you must **Allow** Songify in Pear after clicking Authorize (or selecting Pear). A WebSocket connect alone will not show the prompt.
+- Pear with API authorization: you must **Allow** Streamify in Pear after clicking Authorize (or selecting Pear). A WebSocket connect alone will not show the prompt.
 
 Report anything that worked in **1.8.13** and does not in 2.0:
 
-- [GitHub issues](https://github.com/songify-rocks/Songify/issues)
-- [Discord](https://discord.gg/H8nd4T4)
+- [GitHub issues](https://github.com/Jacob-Lucado/Streamify/issues)
+- [Discord](https://discord.gg/uCqSXgwSCQ)
 
-Attach logs from `%LocalAppData%\Songify.Rocks\Logs` (**Help → Log folder**).
+Attach logs from `%LocalAppData%\Streamify.Rocks\Logs` (**Help → Log folder**).
 
 ---
 
@@ -234,7 +234,7 @@ Attach logs from `%LocalAppData%\Songify.Rocks\Logs` (**Help → Log folder**).
 
 ## See also
 
-- [Songify 2.0 patch notes](https://github.com/songify-rocks/Songify/blob/master/docs/releases/beta_update.md)
+- [Streamify 2.0 patch notes](https://github.com/Jacob-Lucado/Streamify/blob/master/docs/releases/beta_update.md)
 - [Getting started](Getting-Started)
 - [Widget and OBS](Widget-and-OBS)
 - [Troubleshooting](Troubleshooting)

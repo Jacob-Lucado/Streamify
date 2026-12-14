@@ -1,10 +1,10 @@
 # Song requests
 
-Viewers can request songs via **Twitch channel points** and/or **chat commands** (depending on your settings). Playback and queue rules use **Spotify** when Songify is in Spotify mode.
+Viewers can request songs via **Twitch channel points** and/or **chat commands** (depending on your settings). Playback and queue rules use **Spotify** when Streamify is in Spotify mode.
 
 **Getting started** (first launch, Home, or Help) asks whether you want channel points, commands, or both, lets you **create or select** song-request rewards, and sets who can redeem plus a queue limit.
 
-Refunds for failed requests only work when the channel-point reward was **created in Songify**. Rewards created in the Twitch dashboard cannot be cancelled by Songify. Tune refund conditions later under **Settings → Rewards**.
+Refunds for failed requests only work when the channel-point reward was **created in Streamify**. Rewards created in the Twitch dashboard cannot be cancelled by Streamify. Tune refund conditions later under **Settings → Rewards**.
 
 User levels, per-badge queue limits, and cooldowns live under **Settings → Song requests**. Chat command triggers and who may use `!ssr` live under **Settings → Commands**.
 
@@ -23,16 +23,16 @@ User levels, per-badge queue limits, and cooldowns live under **Settings → Son
 
 1. In **Settings → Rewards**, use **Create new reward** (or select an existing compatible reward).
 2. Adjust the reward on the Twitch dashboard if needed.
-3. **Refresh rewards** in Songify and select the reward in the dropdown.
+3. **Refresh rewards** in Streamify and select the reward in the dropdown.
 4. Enable **song requests via channel points** under Song requests settings.
 
-Rewards created through Songify can work with **automatic refunds** under conditions you configure (refund section in settings).
+Rewards created through Streamify can work with **automatic refunds** under conditions you configure (refund section in settings).
 
 ---
 
 ## Chat command requests
 
-The default song request command is **`!ssr`** (configurable under **Bot commands**). Enable the command and set user levels, cooldowns, and per-user limits in Songify settings.
+The default song request command is **`!ssr`** (configurable under **Bot commands**). Enable the command and set user levels, cooldowns, and per-user limits in Streamify settings.
 
 Full command list: [Twitch commands](Twitch-commands).
 
@@ -40,7 +40,7 @@ Full command list: [Twitch commands](Twitch-commands).
 
 ## Queue window
 
-**Song requests → Queue** shows pending requests. Removing an entry in Songify does not always remove the same item from Spotify’s own queue—behavior depends on version and player; treat the in-app queue as Songify’s request list.
+**Song requests → Queue** shows pending requests. Removing an entry in Streamify does not always remove the same item from Spotify’s own queue—behavior depends on version and player; treat the in-app queue as Streamify’s request list.
 
 ---
 

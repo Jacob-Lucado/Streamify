@@ -1,6 +1,6 @@
 # Pear (YouTube Music)
 
-Songify supports **YouTube Music** through **[Pear Desktop](https://github.com/pear-devs/pear-desktop)** (formerly the th-ch YouTube Music client).
+Streamify supports **YouTube Music** through **[Pear Desktop](https://github.com/pear-devs/pear-desktop)** (formerly the th-ch YouTube Music client).
 
 ---
 
@@ -30,12 +30,12 @@ Restart Pear Desktop after changing settings.
 
 ---
 
-## 4. Songify
+## 4. Streamify
 
-1. In Songify, set the player to **Pear Desktop** (wording may vary slightly).
-2. Start playback in Pear; Songify should show the current track. If not, try skipping to the next track once.
+1. In Streamify, set the player to **Pear Desktop** (wording may vary slightly).
+2. Start playback in Pear; Streamify should show the current track. If not, try skipping to the next track once.
 
-Song requests through Songify in Pear mode use the Pear/YouTube pipeline as implemented in your Songify version.
+Song requests through Streamify in Pear mode use the Pear/YouTube pipeline as implemented in your Streamify version.
 
 ---
 

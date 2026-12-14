@@ -1,6 +1,6 @@
 # Spotify fetching, Test Mode, and live gating
 
-How Songify polls the Spotify Web API, what **Test Mode** is for, and when **live gating** applies.
+How Streamify polls the Spotify Web API, what **Test Mode** is for, and when **live gating** applies.
 
 ---
 
@@ -8,7 +8,7 @@ How Songify polls the Spotify Web API, what **Test Mode** is for, and when **liv
 
 **Enable live gate / test mode** in **Settings → Spotify** is **off** by default.
 
-Songify calls the Spotify Web API for now-playing whenever **Spotify** is your player — including while your Twitch channel is **offline**. You do not need to go live or use Test Mode.
+Streamify calls the Spotify Web API for now-playing whenever **Spotify** is your player — including while your Twitch channel is **offline**. You do not need to go live or use Test Mode.
 
 Turn gating **on** if you want to reduce background API traffic and rate-limit risk.
 
@@ -21,7 +21,7 @@ Turn gating **on** if you want to reduce background API traffic and rate-limit r
 - **Spotify** is selected, and
 - **Enable live gate / test mode** is **on**.
 
-With gating on, Songify does **not** poll Spotify while you are offline unless Test Mode is on. Use it to drive overlays, output files, and the live view **without** starting a stream.
+With gating on, Streamify does **not** poll Spotify while you are offline unless Test Mode is on. Use it to drive overlays, output files, and the live view **without** starting a stream.
 
 Test Mode **turns off automatically after 2 minutes**, or you can turn it off yourself.
 

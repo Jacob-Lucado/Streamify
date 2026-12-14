@@ -1,6 +1,6 @@
 # YTM Desktop
 
-Some users run **[YTM Desktop](https://github.com/ytmdesktop/ytmdesktop)** (YouTube Music Desktop) instead of Pear. Songify can integrate via the **Companion Server**.
+Some users run **[YTM Desktop](https://github.com/ytmdesktop/ytmdesktop)** (YouTube Music Desktop) instead of Pear. Streamify can integrate via the **Companion Server**.
 
 ---
 
@@ -20,9 +20,9 @@ Download from [YTM Desktop releases](https://github.com/ytmdesktop/ytmdesktop/re
 
 ---
 
-## 3. Link in Songify
+## 3. Link in Streamify
 
-1. In Songify: **File → Settings** and open the **YouTube** / **YTM Desktop** section (exact label depends on version).
+1. In Streamify: **File → Settings** and open the **YouTube** / **YTM Desktop** section (exact label depends on version).
 2. Click **Link** and confirm the **4-digit code** matches in YTM Desktop, then **Allow**.
 
 ---

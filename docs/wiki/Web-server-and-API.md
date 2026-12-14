@@ -6,14 +6,14 @@
 
 ## HTTP — JSON
 
-When the web server is running, **GET** requests to the root URL return **JSON** with the current track (same payload Songify uses for integrations).
+When the web server is running, **GET** requests to the root URL return **JSON** with the current track (same payload Streamify uses for integrations).
 
 Examples:
 
 - `http://127.0.0.1:<port>/`
-- If Songify runs as administrator, it may also bind to your LAN IP—see the in-app / log output for the exact base URL.
+- If Streamify runs as administrator, it may also bind to your LAN IP—see the in-app / log output for the exact base URL.
 
-When **Require WebSocket password** is on, HTTP JSON also needs `?password=` (or header `X-Songify-Password`). `/ws-docs` stays open without a password.
+When **Require WebSocket password** is on, HTTP JSON also needs `?password=` (or header `X-Streamify-Password`). `/ws-docs` stays open without a password.
 
 **CORS** headers are set for browser use on simple setups.
 
@@ -29,7 +29,7 @@ If password protection is enabled, the handshake is rejected unless you pass the
 
 `ws://127.0.0.1:<port>/?password=...`
 
-(or header `X-Songify-Password` / `Authorization: Bearer …`).
+(or header `X-Streamify-Password` / `Authorization: Bearer …`).
 
 Send **JSON** messages with an `"action"` field (and optional `"data"`). Supported actions include queue, volume, skip, play/pause, blocklist actions, and more.
 
@@ -48,4 +48,4 @@ Volume and queue actions apply to **Spotify** or **Pear** according to the activ
 ## Troubleshooting
 
 - **Port in use** — Choose another port in settings.
-- **Firewall** — Localhost needs no extra rule. LAN access (second PC) requires Songify running as administrator; Songify then adds an inbound TCP rule for the web server port (HTTP.sys). A program allow-rule for Songify.exe is not enough.
+- **Firewall** — Localhost needs no extra rule. LAN access (second PC) requires Streamify running as administrator; Streamify then adds an inbound TCP rule for the web server port (HTTP.sys). A program allow-rule for Streamify.exe is not enough.

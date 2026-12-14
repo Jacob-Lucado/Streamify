@@ -1,9 +1,9 @@
-# How to Get Your Own YouTube Data API Key (for Songify)
+# How to Get Your Own YouTube Data API Key (for Streamify)
 
-Songify can optionally use **your own YouTube API key** to fetch YouTube metadata directly.
+Streamify can optionally use **your own YouTube API key** to fetch YouTube metadata directly.
 This improves reliability and avoids shared rate limits.
 
-Your key stays **only on your PC** and is never sent to the Songify server.
+Your key stays **only on your PC** and is never sent to the Streamify server.
 
 ---
 
@@ -21,7 +21,7 @@ Your key stays **only on your PC** and is never sent to the Songify server.
 1. Click the project dropdown at the top (next to the Google Cloud logo).
 2. Click **New Project**.
 3. Enter a name like:  
-   `Songify YouTube API`
+   `Streamify YouTube API`
 4. Click **Create**.
 
 Wait a few seconds until the project is ready.
@@ -64,14 +64,14 @@ Restricting the key prevents misuse if it ever leaks.
    - Select: **YouTube Data API v3**
 3. Under **Application restrictions** (optional):
    - You can leave this as **None**  
-     (Songify is a desktop app, so IP restrictions are usually not practical)
+     (Streamify is a desktop app, so IP restrictions are usually not practical)
 4. Click **Save**.
 
 ---
 
-## Step 6: Enter the Key in Songify
+## Step 6: Enter the Key in Streamify
 
-1. Open Songify.
+1. Open Streamify.
 2. Go to **Settings → YouTube**.
 3. Paste your API key into the field:  
    `YouTube API Key`
@@ -91,7 +91,7 @@ Restricting the key prevents misuse if it ever leaks.
 
 ### “Quota exceeded”
 - Each key has a free quota of **10,000 units per day**.
-- Songify only uses cheap metadata calls.
+- Streamify only uses cheap metadata calls.
 - Quota resets daily.
 
 ---
@@ -105,7 +105,7 @@ Restricting the key prevents misuse if it ever leaks.
 
 - Your API key is:
   - stored locally on your PC
-  - never sent to Songify servers
+  - never sent to Streamify servers
 - Do not share your key publicly.
 - If your key ever leaks:
   - Go to Google Cloud Console → Credentials
@@ -114,7 +114,7 @@ Restricting the key prevents misuse if it ever leaks.
 
 ---
 
-## Why Songify Uses Your Own Key (Optional)
+## Why Streamify Uses Your Own Key (Optional)
 
 - Avoids shared rate limits
 - Improves reliability
@@ -123,4 +123,4 @@ Restricting the key prevents misuse if it ever leaks.
 
 ---
 
-If you get stuck, join the Songify Discord or check the documentation.
+If you get stuck, join the Streamify Discord or check the documentation.

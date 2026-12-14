@@ -102,8 +102,8 @@ Each command uses a **`!trigger`** in Twitch chat. Commands support **responses*
 
 ### `!cmds` — List commands
 
-- **Response:** `Active Songify commands: {commands}`
+- **Response:** `Active Streamify commands: {commands}`
 
 ---
 
-Triggers and responses can be customized in Songify. This page reflects common defaults.
+Triggers and responses can be customized in Streamify. This page reflects common defaults.

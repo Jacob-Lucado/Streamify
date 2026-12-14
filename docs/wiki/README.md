@@ -1,4 +1,4 @@
-This folder holds the **GitHub Wiki** source for [Songify](https://github.com/songify-rocks/Songify).
+This folder holds the **GitHub Wiki** source for [Streamify](https://github.com/Jacob-Lucado/Streamify).
 
 - **Browse here:** Markdown in this directory is the canonical wiki content.
 - **Publish to GitHub:** The wiki is a **separate** Git repo. Follow [Syncing the wiki](Syncing-the-wiki.md) (or use `..\scripts\Sync-Wiki.ps1`).

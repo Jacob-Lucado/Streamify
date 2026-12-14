@@ -6,10 +6,10 @@ Settings are organized in tabs. Names may differ slightly when the UI is transla
 
 ## System
 
-- **Language** — UI language. Help translate via [Weblate](https://translate.songify.rocks/projects/songify/songify/).
+- **Language** — UI language. Help translate via [Weblate](https://github.com/Jacob-Lucado/Streamify).
 - **Behavior** — Autostart, minimize to tray, open queue on startup, **Chrome / Browser Companion fetch rate** (lower = more CPU use; only relevant for Browser Companion).
-- **Privacy** — Show or hide account names and avatars in Songify.
-- **Songify token** — Used for [Songify Premium](Songify-Premium) and cloud sync (if enabled).
+- **Privacy** — Show or hide account names and avatars in Streamify.
+- **Streamify token** — Used for [Streamify Premium](Streamify-Premium) and cloud sync (if enabled).
 
 ---
 
@@ -26,7 +26,7 @@ Settings are organized in tabs. Names may differ slightly when the UI is transla
 
 ## Output
 
-- **Output directory** — Where `Songify.txt`, `Artist.txt`, `Title.txt`, cover image, etc. are written.
+- **Output directory** — Where `Streamify.txt`, `Artist.txt`, `Title.txt`, cover image, etc. are written.
 - **Output format (text file & widget)** — Placeholders such as `{artist}`, `{title}`, `{extra}`, `{url}`, `{{requested by {req}}}` (block only shown for requests).
 - **Output format (Twitch chat)** — Format when posting current song to chat via command.
 - **Append spaces** — Pads text files for smoother scrolling in some setups.
@@ -41,7 +41,7 @@ Settings are organized in tabs. Names may differ slightly when the UI is transla
 
 - **Login with Twitch** — OAuth for API features (rewards, stream state, etc.).
 - **Account name, OAuth token, channel** — Bot identity and channel to join.
-- **Autoconnect** — Connect bot when Songify starts.
+- **Autoconnect** — Connect bot when Streamify starts.
 - **Announce song to chat** — Post track info when the song changes.
 - **Limit to live stream** — Bot/features only when you are live (requires Twitch API).
 
@@ -49,7 +49,7 @@ Settings are organized in tabs. Names may differ slightly when the UI is transla
 
 ## Rewards
 
-- Select **channel point rewards**, refresh list, create rewards via Songify (needed for refund integration).
+- Select **channel point rewards**, refresh list, create rewards via Streamify (needed for refund integration).
 - **Refund conditions** — When to refund channel points automatically.
 
 ---
@@ -78,9 +78,9 @@ Configure Twitch polls integration (when available in your build).
 ## Spotify
 
 - **Link** — Connect your Spotify account.
-- **Use Songify App ID / own App ID** — **Own App ID** is recommended; create an app on the [Spotify Dashboard](https://developer.spotify.com/dashboard/applications). See [Spotify setup](Spotify-setup).
+- **Use Streamify App ID / own App ID** — **Own App ID** is recommended; create an app on the [Spotify Dashboard](https://developer.spotify.com/dashboard/applications). See [Spotify setup](Spotify-setup).
 - **Client ID / Client Secret** — From your Spotify application settings.
-- **Spotify fetch rate** — How often Songify polls now-playing (seconds).
+- **Spotify fetch rate** — How often Streamify polls now-playing (seconds).
 - **Enable live gate / test mode** — Off by default (fetch even while offline). When **on**, Spotify is polled only while you are live on Twitch or **Test Mode** is on. Test Mode appears on **Home** and in the status bar and turns itself off after 2 minutes. See [Spotify fetching, Test Mode, and live gating](Spotify-fetching-Test-Mode-and-live-gating).
 
 ---

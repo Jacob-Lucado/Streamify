@@ -1,6 +1,6 @@
 # Spotify setup
 
-Songify uses the [Spotify Web API](https://developer.spotify.com/documentation/web-api). You should **create your own Spotify application** for stable authentication.
+Streamify uses the [Spotify Web API](https://developer.spotify.com/documentation/web-api). You should **create your own Spotify application** for stable authentication.
 
 ---
 
@@ -27,16 +27,16 @@ If linking still fails, also add:
 http://localhost:4002/auth
 ```
 
-Spotify treats `localhost` and `127.0.0.1` as different redirect URIs. Songify listens on port **4002** for the OAuth callback.
+Spotify treats `localhost` and `127.0.0.1` as different redirect URIs. Streamify listens on port **4002** for the OAuth callback.
 
 ---
 
-## 3. Enter credentials in Songify
+## 3. Enter credentials in Streamify
 
 1. Open **Settings → Spotify**.
 2. Paste **Client ID** and **Client Secret**.
 3. Enable **Use own App ID** (recommended).
-4. Restart Songify if prompted.
+4. Restart Streamify if prompted.
 5. Click **Link** and complete the browser login.
 
 You should see your linked Spotify account in settings when successful.
@@ -45,9 +45,9 @@ You should see your linked Spotify account in settings when successful.
 
 ## Fetch rate and live gating
 
-**Spotify fetch rate** (Settings → Spotify) is how often Songify polls now-playing.
+**Spotify fetch rate** (Settings → Spotify) is how often Streamify polls now-playing.
 
-**Enable live gate / test mode** is **off** by default: Songify fetches while you are offline. Turn it **on** to poll only when you are live on Twitch, or use **Test Mode** on Home or in the status bar for two minutes. Details: [Spotify fetching, Test Mode, and live gating](Spotify-fetching-Test-Mode-and-live-gating).
+**Enable live gate / test mode** is **off** by default: Streamify fetches while you are offline. Turn it **on** to poll only when you are live on Twitch, or use **Test Mode** on Home or in the status bar for two minutes. Details: [Spotify fetching, Test Mode, and live gating](Spotify-fetching-Test-Mode-and-live-gating).
 
 ---
 

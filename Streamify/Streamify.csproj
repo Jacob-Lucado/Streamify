@@ -1,0 +1,208 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Streamify</RootNamespace>
+    <AssemblyName>Streamify</AssemblyName>
+    <Description>Spotify Song Fetcher</Description>
+    <Company>Streamify.Rocks</Company>
+    <Product>Streamify</Product>
+    <Copyright>Copyright © 2026</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Single source of truth for AssemblyVersion, FileVersion, and InformationalVersion. -->
+    <Version>2.1.1.0</Version>
+    <!-- AutoUpdater.NET still needs WinForms. App UI uses WPF + OpenFolderDialog. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <!-- Default publish RID. Override with -r if needed. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <LangVersion>latest</LangVersion>
+    <!-- Keep PDB line numbers in crash logs without embedding local machine paths. -->
+    <PathMap>$(MSBuildProjectDirectory)=/Streamify/</PathMap>
+    <!-- AutoUpdater.NET still needs WinForms. Trimming hard-fails (NETSDK1175). -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- Disable leftover ClickOnce publish/manifest generation (no longer used). -->
+    <GenerateManifests>false</GenerateManifests>
+    <BootstrapperEnabled>false</BootstrapperEnabled>
+  </PropertyGroup>
+  <!-- Drop IntelliSense XML from the publish folder (WebView2 etc.). -->
+  <Target Name="Streamify_RemoveXmlFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.xml'" />
+    </ItemGroup>
+  </Target>
+  <!-- WebView2Loader.dll is a Content item from the NuGet targets (CopyToOutputDirectory only).
+       Folder/RID publish and the zip historically missed it; ship all Windows loaders under runtimes\. -->
+  <Target Name="Streamify_IncludeWebView2Loaders" AfterTargets="Streamify_RemoveXmlFromPublish">
+    <ItemGroup>
+      <_WebView2Loader Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x86\native\WebView2Loader.dll" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x86\native\WebView2Loader.dll')">
+        <RelativePath>runtimes\win-x86\native\WebView2Loader.dll</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </_WebView2Loader>
+      <_WebView2Loader Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll')">
+        <RelativePath>runtimes\win-x64\native\WebView2Loader.dll</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </_WebView2Loader>
+      <_WebView2Loader Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-arm64\native\WebView2Loader.dll" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-arm64\native\WebView2Loader.dll')">
+        <RelativePath>runtimes\win-arm64\native\WebView2Loader.dll</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </_WebView2Loader>
+      <ResolvedFileToPublish Include="@(_WebView2Loader)" />
+    </ItemGroup>
+  </Target>
+  <!-- Zip publish output (excluding existing zips) and write checksums / updater XML. -->
+  <Target Name="Streamify_PackagePublish" AfterTargets="Publish" Condition="'$(PublishDir)' != '' And '$(IsInnerPublish)' != 'true'">
+    <PropertyGroup>
+      <_StreamifyPublishDir Condition="$([System.IO.Path]::IsPathRooted('$(PublishDir)'))">$(PublishDir)</_StreamifyPublishDir>
+      <_StreamifyPublishDir Condition="'$(_StreamifyPublishDir)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(PublishDir)'))</_StreamifyPublishDir>
+      <_StreamifyPublishDir>$(_StreamifyPublishDir.TrimEnd('\'))</_StreamifyPublishDir>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\PostBuild.ps1&quot; -PublishDir &quot;$(_StreamifyPublishDir)&quot;" />
+  </Target>
+  <PropertyGroup>
+    <ApplicationIcon>Resources\streamify.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject>Streamify.App</StartupObject>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Build.Framework" />
+    <Reference Include="Microsoft.Build.Utilities.v4.0" />
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.IdentityModel" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data.DataSetExtensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\thirdparty.json" />
+    <EmbeddedResource Include="Resources\WebSocketDocs.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="streamify.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\icon.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\img\default-1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Autoupdater.NET.Official">
+      <Version>1.9.3</Version>
+    </PackageReference>
+    <PackageReference Include="Common.Logging">
+      <Version>3.4.1</Version>
+    </PackageReference>
+    <PackageReference Include="EmbedIO">
+      <Version>3.5.2</Version>
+    </PackageReference>
+    <PackageReference Include="FuzzySharp">
+      <Version>2.0.2</Version>
+    </PackageReference>
+    <PackageReference Include="HtmlAgilityPack">
+      <Version>1.13.1</Version>
+    </PackageReference>
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF">
+      <Version>2.2.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting">
+      <Version>11.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions">
+      <Version>11.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Logging">
+      <Version>11.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Options">
+      <Version>11.0.0</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications">
+      <Version>7.1.3</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Web.WebView2">
+      <Version>1.0.4370.26</Version>
+      <GeneratePathProperty>true</GeneratePathProperty>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf">
+      <Version>1.1.161</Version>
+    </PackageReference>
+    <PackageReference Include="Resource.Embedder">
+      <Version>2.2.0</Version>
+    </PackageReference>
+    <PackageReference Include="SpotifyAPI.Web">
+      <Version>7.4.2</Version>
+    </PackageReference>
+    <PackageReference Include="SpotifyAPI.Web.Auth">
+      <Version>7.4.2</Version>
+    </PackageReference>
+    <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="TwitchLib.Api">
+      <Version>3.11.0</Version>
+    </PackageReference>
+    <PackageReference Include="TwitchLib.Client">
+      <Version>4.0.2</Version>
+    </PackageReference>
+    <PackageReference Include="TwitchLib.EventSub.Websockets">
+      <Version>0.9.0</Version>
+    </PackageReference>
+    <PackageReference Include="WPF-UI">
+      <Version>4.3.0</Version>
+    </PackageReference>
+    <PackageReference Include="WPF-UI.Tray" Version="4.3.0" />
+    <PackageReference Include="YamlDotNet">
+      <Version>18.1.0</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\streamify.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\streamifyBeta.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\img\1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\img\100.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\img\1000.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\img\10000.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\img\5000.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="default_site\favicon.ico" />
+    <EmbeddedResource Include="default_site\index.html" />
+    <EmbeddedResource Include="default_site\streamify.png" />
+    <EmbeddedResource Include="default_site\spotify.png" />
+  </ItemGroup>
+</Project>
+

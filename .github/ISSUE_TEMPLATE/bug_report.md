@@ -7,8 +7,8 @@ assignees: ''
 
 ---
 
-**Songify Version**
-Please specify the version of Songify you are using.
+**Streamify Version**
+Please specify the version of Streamify you are using.
 
 **Describe the bug**
 A clear and concise description of what the bug is.

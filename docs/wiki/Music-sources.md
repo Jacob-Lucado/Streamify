@@ -1,6 +1,6 @@
 # Music sources
 
-Use the **player dropdown** on the main window to choose where Songify reads “now playing” information.
+Use the **player dropdown** on the main window to choose where Streamify reads “now playing” information.
 
 | Source | Description |
 |--------|-------------|

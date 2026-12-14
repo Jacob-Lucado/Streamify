@@ -1,12 +1,12 @@
-# Songify wiki
+# Streamify wiki
 
-**Songify** is a Windows app for streamers: **now playing** overlays, **Twitch** chat integration, and support for **Spotify** and other players—including **song requests** via channel points and chat commands.
+**Streamify** is a Windows app for streamers: **now playing** overlays, **Twitch** chat integration, and support for **Spotify** and other players—including **song requests** via channel points and chat commands.
 
-**Download:** [Latest release](https://github.com/songify-rocks/Songify/releases/latest) — use **`Songify.zip`** for the ready-to-run app (other release assets may be source-only).
+**Download:** [Latest release](https://github.com/Jacob-Lucado/Streamify/releases/latest) — use **`Streamify.zip`** for the ready-to-run app (other release assets may be source-only).
 
-**Community:** [Discord](https://discord.gg/H8nd4T4) · **Premium:** [songify.rocks/pricing](https://songify.rocks/pricing) · **Translations:** [Weblate](https://translate.songify.rocks/projects/songify/songify/)
+**Community:** [Discord](https://discord.gg/uCqSXgwSCQ) · **Premium:** [steamvaluechecker.com/streamify/pricing](https://steamvaluechecker.com/streamify) · **Translations:** [Weblate](https://github.com/Jacob-Lucado/Streamify)
 
-The in-app version is shown in the main window. Release history: [GitHub Releases](https://github.com/songify-rocks/Songify/releases).
+The in-app version is shown in the main window. Release history: [GitHub Releases](https://github.com/Jacob-Lucado/Streamify/releases).
 
 ---
 
@@ -27,7 +27,7 @@ The in-app version is shown in the main window. Release history: [GitHub Release
 13. [Twitch commands](Twitch-commands)
 14. [WebSocket commands](WebSocket-commands)
 15. [WebSocket data stream](WebSocket-data)
-16. [Songify Premium](Songify-Premium)
+16. [Streamify Premium](Streamify-Premium)
 17. [YouTube Data API key](YouTube-Data-API-Key)
 18. [Troubleshooting](Troubleshooting)
 
@@ -35,4 +35,4 @@ The in-app version is shown in the main window. Release history: [GitHub Release
 
 ## Source of truth
 
-These wiki pages are maintained in the main repository under [`docs/wiki/`](https://github.com/songify-rocks/Songify/tree/master/docs/wiki). See [Syncing the wiki](Syncing-the-wiki) for how to publish updates to GitHub.
+These wiki pages are maintained in the main repository under [`docs/wiki/`](https://github.com/Jacob-Lucado/Streamify/tree/master/docs/wiki). See [Syncing the wiki](Syncing-the-wiki) for how to publish updates to GitHub.

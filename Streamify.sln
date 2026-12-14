@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32616.157
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Streamify", "Streamify\Streamify.csproj", "{79210295-B0CC-46F4-B77A-26C7D27F4754}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Debug|x64.ActiveCfg = Debug|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Debug|x64.Build.0 = Debug|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Release|x64.ActiveCfg = Release|AnyCPU
+		{79210295-B0CC-46F4-B77A-26C7D27F4754}.Release|x64.Build.0 = Release|AnyCPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {12169756-2254-4CD3-86A9-6FCF593762EC}
+	EndGlobalSection
+EndGlobal

@@ -24,7 +24,7 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore
-        run: dotnet restore "Songify Slim.sln"
+        run: dotnet restore "Streamify.sln"
 
       - name: Build
-        run: dotnet build "Songify Slim.sln" -c Release --no-restore
+        run: dotnet build "Streamify.sln" -c Release --no-restore

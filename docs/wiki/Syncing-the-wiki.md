@@ -1,23 +1,23 @@
 # Syncing the wiki
 
-The [GitHub wiki](https://github.com/songify-rocks/Songify/wiki) is **not** the same Git repository as the application source. It has its own remote:
+The [GitHub wiki](https://github.com/Jacob-Lucado/Streamify/wiki) is **not** the same Git repository as the application source. It has its own remote:
 
-`https://github.com/songify-rocks/Songify.wiki.git`
+`https://github.com/Jacob-Lucado/Streamify.wiki.git`
 
 Markdown in this repo lives under `docs/wiki/`. To **publish** those files to the live wiki:
 
 1. Clone the wiki (once):
 
    ```bash
-   git clone https://github.com/songify-rocks/Songify.wiki.git songify-wiki
+   git clone https://github.com/Jacob-Lucado/Streamify.wiki.git streamify-wiki
    ```
 
-2. Copy the tracked wiki files from the main repo into the clone (from the **Songify** repo root):
+2. Copy the tracked wiki files from the main repo into the clone (from the **Streamify** repo root):
 
    **PowerShell**
 
    ```powershell
-   Copy-Item -Path "docs\wiki\*" -Destination "..\songify-wiki\" -Recurse -Force
+   Copy-Item -Path "docs\wiki\*" -Destination "..\streamify-wiki\" -Recurse -Force
    ```
 
    Adjust paths if your wiki clone lives elsewhere. Do **not** overwrite `.git` in the wiki folder.
@@ -25,7 +25,7 @@ Markdown in this repo lives under `docs/wiki/`. To **publish** those files to th
 3. Commit and push **in the wiki clone**:
 
    ```bash
-   cd songify-wiki
+   cd streamify-wiki
    git add -A
    git status
    git commit -m "docs: sync wiki from docs/wiki"
@@ -40,19 +40,19 @@ Markdown in this repo lives under `docs/wiki/`. To **publish** those files to th
 
 ## Script (same repo)
 
-From the **Songify** repository root, if you have cloned the wiki next to it (or anywhere):
+From the **Streamify** repository root, if you have cloned the wiki next to it (or anywhere):
 
 ```powershell
-.\scripts\Sync-Wiki.ps1 -WikiClonePath C:\path\to\Songify.wiki
+.\scripts\Sync-Wiki.ps1 -WikiClonePath C:\path\to\Streamify.wiki
 ```
 
-Then commit and push **inside** `Songify.wiki`.
+Then commit and push **inside** `Streamify.wiki`.
 
 ---
 
 ## Optional: automation
 
-You can add a CI job that pushes to `Songify.wiki` using a stored secret (PAT with `repo` scope). That is not set up in this repository by default; maintainers can add it if they want fully automated wiki deploys on each release.
+You can add a CI job that pushes to `Streamify.wiki` using a stored secret (PAT with `repo` scope). That is not set up in this repository by default; maintainers can add it if they want fully automated wiki deploys on each release.
 
 ---
 

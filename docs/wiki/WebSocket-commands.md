@@ -113,7 +113,7 @@ Sends current song info to Twitch chat.
 
 ## `stop_sr_reward`
 
-Pauses Twitch channel point song request rewards (only reliable for rewards created through Songify).
+Pauses Twitch channel point song request rewards (only reliable for rewards created through Streamify).
 
 ```json
 { "action": "stop_sr_reward" }

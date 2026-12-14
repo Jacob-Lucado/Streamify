@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-    Copies docs/wiki into a local clone of github.com/songify-rocks/Songify.wiki.git
+    Copies docs/wiki into a local clone of github.com/streamify-rocks/Streamify.wiki.git
 
 .DESCRIPTION
     The GitHub wiki is not part of the main repository. After copying, cd into the wiki
     clone and: git add -A; git commit -m "docs: sync wiki"; git push
 
 .PARAMETER WikiClonePath
-    Path to an existing clone of https://github.com/songify-rocks/Songify.wiki.git
+    Path to an existing clone of https://github.com/Jacob-Lucado/Streamify.wiki.git
 
 .EXAMPLE
-    .\scripts\Sync-Wiki.ps1 -WikiClonePath C:\src\Songify.wiki
+    .\scripts\Sync-Wiki.ps1 -WikiClonePath C:\src\Streamify.wiki
 #>
 [CmdletBinding()]
 param(

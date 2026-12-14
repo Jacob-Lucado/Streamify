@@ -1,6 +1,6 @@
 # 📡 WebSocket: Subscribe to real-time data
 
-Songify provides a WebSocket endpoint that streams live data such as the current track, requester, queue, and user information.
+Streamify provides a WebSocket endpoint that streams live data such as the current track, requester, queue, and user information.
 
 ## Endpoint
 
@@ -60,7 +60,7 @@ Each message contains the full current state:
          "Removed":"boolean"
       }
    },
-   "SongifyInfo":{
+   "StreamifyInfo":{
       "Version":"string",
       "Beta":"boolean"
    },
@@ -160,7 +160,7 @@ Each message contains the full current state:
 
 ## Notes
 
-- Replace `PORT` with your configured Songify WebServer port  
+- Replace `PORT` with your configured Streamify WebServer port  
 - Use `ws://` for local connections
 - When **Require WebSocket password** is on, connect with `?password=` (or the password header). Unauthenticated connections are rejected, including `/ws/data`.  
 
@@ -168,7 +168,7 @@ Each message contains the full current state:
 
 # WebSocket Command Reference
 
-This document provides examples of all supported WebSocket commands used to control Songify via a WebSocket connection.
+This document provides examples of all supported WebSocket commands used to control Streamify via a WebSocket connection.
 
 Each message must be sent as **raw JSON** with an `"action"` key and an optional `"data"` object depending on the action.
 
@@ -296,7 +296,7 @@ Blocks the last user who requested a song.
 
 ### 🛑 Stop Song Request Reward
 
-Pauses all Twitch channel point song request rewards. (Only works if the Reward was created using Songify)
+Pauses all Twitch channel point song request rewards. (Only works if the Reward was created using Streamify)
 ```JSON
 {
   "action": "stop_sr_reward"

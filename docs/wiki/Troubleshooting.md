@@ -2,16 +2,16 @@
 
 ### Updating from 1.8.x to 2.0
 
-Hosted widgets, recap, and cloud sync need a **Songify API token**. History converts from `history.shr` to `history.yaml`. Full steps: [Migrating from 1.8](Migrating-from-1.8).
+Hosted widgets, recap, and cloud sync need a **Streamify API token**. History converts from `history.shr` to `history.yaml`. Full steps: [Migrating from 1.8](Migrating-from-1.8).
 
 ---
 
-### Songify won’t start or behaves oddly after an update
+### Streamify won’t start or behaves oddly after an update
 
-- Install the [latest release](https://github.com/songify-rocks/Songify/releases/latest).
+- Install the [latest release](https://github.com/Jacob-Lucado/Streamify/releases/latest).
 - Coming from 1.8: [Migrating from 1.8](Migrating-from-1.8).
 - As a last resort, reset local data (this removes settings): delete the folder  
-  `%LocalAppData%\Songify.Rocks`  
+  `%LocalAppData%\Streamify.Rocks`  
   **Warning:** Backup/export config first if you use **Settings → Config → Export**.
 
 ---
@@ -43,7 +43,7 @@ Hosted widgets, recap, and cloud sync need a **Songify API token**. History conv
 
 ### High CPU with Browser Companion / Chrome
 
-Songify reads browser tab information on an interval. **Lower the polling rate** (increase seconds between fetches) under **Settings → System → Chrome fetch rate** (or similarly named option).
+Streamify reads browser tab information on an interval. **Lower the polling rate** (increase seconds between fetches) under **Settings → System → Chrome fetch rate** (or similarly named option).
 
 ---
 
@@ -70,10 +70,10 @@ See [Spotify setup](Spotify-setup).
 ### Web server won’t start
 
 - Pick a different **port** (another app may be using it).
-- For another device on the LAN: run Songify as administrator (it binds the LAN IP and adds a TCP firewall rule for the port). Localhost does not need a firewall rule.
+- For another device on the LAN: run Streamify as administrator (it binds the LAN IP and adds a TCP firewall rule for the port). Localhost does not need a firewall rule.
 
 ---
 
 ### Logs
 
-Logs: `%LocalAppData%\Songify.Rocks\Logs` — attach relevant logs when reporting issues on GitHub or Discord.
+Logs: `%LocalAppData%\Streamify.Rocks\Logs` — attach relevant logs when reporting issues on GitHub or Discord.

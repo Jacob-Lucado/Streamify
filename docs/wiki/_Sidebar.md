@@ -22,7 +22,7 @@
 
 **Reference**
 - [Twitch commands](Twitch-commands)
-- [Songify Premium](Songify-Premium)
+- [Streamify Premium](Streamify-Premium)
 - [YouTube Data API key](YouTube-Data-API-Key)
 - [Troubleshooting](Troubleshooting)
 
