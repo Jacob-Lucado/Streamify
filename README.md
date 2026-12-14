@@ -53,6 +53,4 @@ Releases are built by the **Release** workflow: push a tag like `v2.2.0` and it 
 
 ## Credits and license
 
-Streamify is built on [Songify](https://github.com/songify-rocks/Songify) by Jan "Inzaniity" Blömacher and contributors, and keeps their credits in the app's About page. See [NOTICE.md](NOTICE.md) for what changed.
-
 Streamify is free software under the [GNU General Public License v3.0](LICENSE), the same license as Songify.
