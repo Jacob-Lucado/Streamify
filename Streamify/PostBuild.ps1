@@ -68,12 +68,15 @@ foreach ($rid in $rids) {
     Write-Host "Copied $rid $loaderName"
 }
 
-$itemsToZip = Get-ChildItem -Path $PublishDir -Force | Where-Object {
+# A single-file build has everything inside Streamify.exe, so the zip (what the updater downloads) is just the exe.
+# A normal multi-file build zips the whole folder like before.
+$singleFile = -not (Test-Path (Join-Path $PublishDir "Streamify.dll"))
+$itemsToZip = if ($singleFile) { Get-Item $exeFilePath } else { Get-ChildItem -Path $PublishDir -Force | Where-Object {
     $_.Name -ne "Streamify.zip" -and
     $_.Extension -ne ".zip" -and
     $_.Name -ne "checksums.txt" -and
     $_.Name -notlike "update*.xml"
-}
+} }
 
 if (-not $itemsToZip) {
     Write-Error "Nothing to zip in $PublishDir"

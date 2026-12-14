@@ -1,7 +1,9 @@
 name: Release
 
 # Push a tag like v1.0.0 to build Streamify on Windows and publish it as a GitHub release.
-# The release gets Streamify.zip (the app), update.xml (read by the built-in updater through steamvaluechecker.com) and checksums.txt.
+# The release gets Streamify.exe (one self-contained file: no .NET install needed, everything packed inside), Streamify.zip
+# (the same exe zipped, which the built-in updater downloads), update.xml (read by the updater through steamvaluechecker.com)
+# and checksums.txt.
 on:
   push:
     tags: ["v*"]
@@ -40,13 +42,13 @@ jobs:
       # Plain cmd on purpose: the packaging step runs Windows PowerShell, which breaks if it inherits PowerShell 7's module path
       - name: Publish
         shell: cmd
-        run: dotnet publish "Streamify/Streamify.csproj" -c Release -r win-x64 --self-contained false -p:Version=${{ steps.ver.outputs.version }} -o publish
+        run: dotnet publish "Streamify/Streamify.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -o publish
 
       - name: Create the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = @("publish/Streamify.zip", "publish/update.xml", "publish/checksums.txt")
+          $files = @("publish/Streamify.exe", "publish/Streamify.zip", "publish/update.xml", "publish/checksums.txt")
           foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Missing $f after publish" } }
           gh release create "${{ steps.ver.outputs.tag }}" $files --title "Streamify ${{ steps.ver.outputs.tag }}" --generate-notes
