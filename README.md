@@ -53,4 +53,4 @@ Releases are built by the **Release** workflow: push a tag like `v2.2.0` and it 
 
 ## Credits and license
 
-Streamify is free software under the [GNU General Public License v3.0](LICENSE), the same license as Songify.
+Streamify is free software under the [GNU General Public License v3.0](LICENSE)
