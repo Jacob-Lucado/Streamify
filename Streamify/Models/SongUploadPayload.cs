@@ -1,4 +1,4 @@
-namespace Streamify.Models
+﻿namespace Streamify.Models
 {
     /// <summary>
     /// JSON body for Streamify API song upload. Property names match Swan.Json output from the previous anonymous payload (mixed casing).
@@ -14,6 +14,10 @@ namespace Streamify.Models
         public string Title { get; set; }
         public string Requester { get; set; }
         public SongUploadNextPayload next { get; set; }
+        /// <summary>Length and position at upload time, so overlays can draw a progress bar. 0 when the source doesn't say.</summary>
+        public int duration_ms { get; set; }
+        public int progress_ms { get; set; }
+        public bool playing { get; set; } = true;
     }
 
     public sealed class SongUploadNextPayload

@@ -1,4 +1,5 @@
-using Streamify.Models;
+﻿using Streamify.Models;
+using Streamify.Models.Spotify;
 using Streamify.Util.General;
 using Streamify.Util.Core.APIs;
 using Swan.Formatters;
@@ -21,6 +22,15 @@ namespace Streamify.Util.Core
         {
             if (!Settings.Upload)
                 return;
+
+            // Overlays draw a progress bar from these; only when they belong to the song being uploaded
+            TrackInfo now = GlobalObjects.CurrentSong;
+            if (now != null && payload != null && string.Equals(now.Title, payload.Title, StringComparison.Ordinal))
+            {
+                payload.duration_ms = Math.Max(0, now.DurationTotal);
+                payload.progress_ms = Math.Max(0, now.Progress);
+                payload.playing = now.IsPlaying;
+            }
 
             await SongGate.WaitAsync();
             try
