@@ -1,9 +1,11 @@
-using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.Web.WebView2.Core;
 using Newtonsoft.Json;
 using Streamify.Util.General;
 using Streamify.Util.SoundCloud;
+using Streamify.Models;
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using Wpf.Ui.Controls;
@@ -21,10 +23,20 @@ namespace Streamify.Views
         private bool _ready;
         private bool _settingVolume;
 
+        /// <summary>One row of the Up next list.</summary>
+        private sealed record QueueRow(int Position, string Title, string Subtitle, RequestObject Request);
+
         public Window_SoundCloudPlayer()
         {
             InitializeComponent();
             WindowBackdropType = ThemeHandler.ParseBackdrop(Util.Configuration.Settings.WindowBackdrop);
+            SoundCloudPlayer.QueueChanged += RefreshQueue;
+            GlobalObjects.ReqList.CollectionChanged += ReqListChanged;
+            Closed += (_, _) =>
+            {
+                SoundCloudPlayer.QueueChanged -= RefreshQueue;
+                GlobalObjects.ReqList.CollectionChanged -= ReqListChanged;
+            };
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -33,6 +45,7 @@ namespace Streamify.Views
             _settingVolume = true;
             SlVolume.Value = SoundCloudPlayer.Volume;
             _settingVolume = false;
+            RefreshQueue();
 
             try
             {
@@ -40,7 +53,10 @@ namespace Streamify.Views
                 Directory.CreateDirectory(root);
                 File.WriteAllText(Path.Combine(root, "index.html"), SoundCloudPage.Html);
 
-                CoreWebView2EnvironmentOptions options = new("--autoplay-policy=no-user-gesture-required");
+                // This window usually sits minimized. Without these flags Edge slows down background pages, which can hold up the
+                // "song finished" signal and stall the queue.
+                CoreWebView2EnvironmentOptions options = new("--autoplay-policy=no-user-gesture-required --disable-background-timer-throttling " +
+                                                             "--disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
                 CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(
                     null, Path.Combine(AppPaths.GetDataDirectory(), "Streamify.SoundCloud.WebView2"), options);
                 await Web.EnsureCoreWebView2Async(env);
@@ -53,8 +69,7 @@ namespace Streamify.Views
                 Web.CoreWebView2.NavigationCompleted += (_, _) =>
                 {
                     _ready = true;
-                    if (!string.IsNullOrEmpty(SoundCloudPlayer.BaseUrl))
-                        Load(SoundCloudPlayer.BaseUrl, autoPlay: false, skipTo: 0);
+                    SoundCloudPlayer.OnPageReady();
                 };
                 Web.CoreWebView2.Navigate($"https://{Host}/index.html");
             }
@@ -77,11 +92,60 @@ namespace Streamify.Views
         }
 
         /// <summary>Loads a SoundCloud address into the player. skipTo picks a song within a playlist.</summary>
-        public void Load(string url, bool autoPlay, int skipTo)
+        public void Load(string url, bool autoPlay, int skipTo, int seq)
         {
             if (!_ready) return;
-            Run($"window.scLoad({JsonConvert.ToString(url)}, {(autoPlay ? "true" : "false")}, {Math.Max(0, skipTo)})");
+            Run($"window.scLoad({JsonConvert.ToString(url)}, {(autoPlay ? "true" : "false")}, {Math.Max(0, skipTo)}, {seq})");
         }
+
+        private void ReqListChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+            => Dispatcher.BeginInvoke(RefreshQueue);
+
+        /// <summary>Redraws Up next and the play/pause button.</summary>
+        private void RefreshQueue()
+        {
+            if (!Dispatcher.CheckAccess()) { Dispatcher.BeginInvoke(RefreshQueue); return; }
+            var waiting = SoundCloudPlayer.Waiting();
+            IcQueue.ItemsSource = waiting.Select((r, i) => new QueueRow(i + 1, string.IsNullOrWhiteSpace(r.Title) ? r.Trackid : r.Title,
+                string.Join(" · ", new[] { r.Artist, string.IsNullOrWhiteSpace(r.Requester) ? null : "requested by " + r.Requester }.Where(x => !string.IsNullOrWhiteSpace(x))), r)).ToList();
+            TbQueueEmpty.Visibility = waiting.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            TbQueueCount.Text = waiting.Count == 0 ? "" : waiting.Count == 1 ? "1 song" : $"{waiting.Count} songs";
+
+            RequestObject onAir = SoundCloudPlayer.PlayingRequest;
+            TbNowRequest.Visibility = onAir == null ? Visibility.Collapsed : Visibility.Visible;
+            TbNowRequest.Text = onAir == null ? "" : $"Playing now: {onAir.Title}" + (string.IsNullOrWhiteSpace(onAir.Requester) ? "" : $", requested by {onAir.Requester}");
+            IcPlayPause.Symbol = SoundCloudPlayer.IsPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
+        }
+
+        private async void BtnAdd_Click(object sender, RoutedEventArgs e)
+        {
+            BtnAdd.IsEnabled = false;
+            try
+            {
+                string problem = await SoundCloudPlayer.AddToQueueAsync(TbUrl.Text);
+                if (problem != null) { TbHint.Text = problem; return; }
+                TbHint.Text = "Added to the queue.";
+                TbUrl.Text = "";
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(LogSource.Songrequest, "Couldn't add a SoundCloud track to the queue.", ex);
+                TbHint.Text = "That couldn't be added. Check the log for details.";
+            }
+            finally { BtnAdd.IsEnabled = true; }
+        }
+
+        private async void BtnRemove_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.Tag is RequestObject r) await SoundCloudPlayer.RemoveAsync(r);
+        }
+
+        private void BtnPlayPause_Click(object sender, RoutedEventArgs e)
+        {
+            if (SoundCloudPlayer.IsPlaying) SoundCloudPlayer.Pause(); else SoundCloudPlayer.Play();
+        }
+
+        private async void BtnSkip_Click(object sender, RoutedEventArgs e) => await SoundCloudPlayer.SkipAsync();
 
         public async void Run(string script)
         {

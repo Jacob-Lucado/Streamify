@@ -1,11 +1,14 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Streamify.Models;
+using Streamify.Util.Configuration;
+using Streamify.Util.Core;
 using Streamify.Util.Core.APIs;
 using Streamify.Util.General;
 using Streamify.Views;
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -56,6 +59,15 @@ namespace Streamify.Util.SoundCloud
         private static RequestObject _playingRequest; // the request on air, or null for the streamer's own music
         private static int _resumeIndex = -1;          // where to pick the streamer's playlist back up after requests
         private static int _baseIndex;
+        private static int _baseCount;                 // songs in the streamer's link (1 for a single track)
+        private static int _seq;                       // bumps on every load, so messages about an older song are ignored
+        private static string _lastFinish = "";        // the finish we already acted on (load + sound), so it's never handled twice
+        private static bool _advancing;
+        private static bool _autoPlayPending;          // a load asked to autoplay and hasn't started yet
+
+        /// <summary>Raised whenever the song on air or the waiting requests change, for the player window's Up next list.</summary>
+        public static event Action QueueChanged;
+        private static void Notify() { try { QueueChanged?.Invoke(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"SoundCloud queue view: {ex.Message}"); } }
 
         public static SoundCloudSound Current { get; private set; }
         public static int PositionMs { get; private set; }
@@ -91,7 +103,7 @@ namespace Streamify.Util.SoundCloud
             if (_window == null)
             {
                 _window = new Window_SoundCloudPlayer();
-                _window.Closed += (_, _) => { _window = null; IsReady = false; IsPlaying = false; };
+                _window.Closed += (_, _) => OnWindowClosed();
             }
             if (!_window.IsVisible) _window.Show();
             if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
@@ -103,22 +115,43 @@ namespace Streamify.Util.SoundCloud
         {
             if (_window != null) return;
             _window = new Window_SoundCloudPlayer { WindowState = WindowState.Minimized, ShowActivated = false };
-            _window.Closed += (_, _) => { _window = null; IsReady = false; IsPlaying = false; };
+            _window.Closed += (_, _) => OnWindowClosed();
             _window.Show();
+        }
+
+        private static void OnWindowClosed()
+        {
+            _window = null; IsReady = false; IsPlaying = false; Current = null; _autoPlayPending = false;
+            Notify();
         }
 
         public static void Close() => _window?.Close();
 
+        /// <summary>Loads something into the player. Every load gets a new number so late messages about the last song are ignored.</summary>
+        private static void LoadInto(string url, bool autoPlay, int skipTo)
+        {
+            _seq++;
+            _autoPlayPending = autoPlay;
+            _window?.Load(url, autoPlay, skipTo, _seq);
+        }
+
+        /// <summary>The player page finished loading: put the streamer's music back in, paused.</summary>
+        public static void OnPageReady()
+        {
+            if (!string.IsNullOrEmpty(Saved.BaseUrl)) LoadInto(Saved.BaseUrl, autoPlay: false, skipTo: 0);
+        }
+
         // ----- what the streamer plays -----
 
-        /// <summary>The streamer pastes a playlist, likes page or track. It becomes their music between requests.</summary>
+        /// <summary>The streamer pastes a playlist, likes page or track and presses Play. It becomes their music between requests.</summary>
         public static void PlayBase(string url)
         {
             url = (url ?? "").Trim();
             if (!IsSoundCloudUrl(url)) return;
             Saved.BaseUrl = url; Save();
             _playingRequest = null; _resumeIndex = -1;
-            _window?.Load(url, autoPlay: true, skipTo: 0);
+            LoadInto(url, autoPlay: true, skipTo: 0);
+            Notify();
         }
 
         public static void SetVolume(int volume)
@@ -127,7 +160,13 @@ namespace Streamify.Util.SoundCloud
             _window?.Run($"window.scVolume({Saved.Volume})");
         }
 
-        public static void Play() => _window?.Run("window.scPlay()");
+        public static void Play()
+        {
+            // Nothing loaded yet but requests are waiting: start them
+            if (_playingRequest == null && Current == null && NextRequest() != null) { _ = AdvanceAsync(); return; }
+            _window?.Run("window.scPlay()");
+        }
+
         public static void Pause() => _window?.Run("window.scPause()");
 
         /// <summary>Skips the current song: a request moves on to the next request (or back to the streamer's music).</summary>
@@ -186,7 +225,7 @@ namespace Streamify.Util.SoundCloud
                 // The embed's src carries the canonical api.soundcloud.com address, which also resolves short links
                 string src = System.Text.RegularExpressions.Regex.Match(html, "url=([^&\"]+)").Groups[1].Value;
                 string canonical = Uri.UnescapeDataString(src);
-                bool isTrack = canonical.Contains("/tracks/", StringComparison.OrdinalIgnoreCase);
+                bool isTrack = canonical.Contains("/tracks/", StringComparison.OrdinalIgnoreCase) || canonical.Contains(":tracks:", StringComparison.OrdinalIgnoreCase);
                 string artist = (string)o["author_name"] ?? "";
                 string title = (string)o["title"] ?? "";
                 string suffix = " by " + artist;
@@ -200,38 +239,101 @@ namespace Streamify.Util.SoundCloud
             }
         }
 
+        private static bool IsSoundCloudRequest(RequestObject r)
+            => r != null && string.Equals(r.PlayerType, nameof(Enums.RequestPlayerType.SoundCloud), StringComparison.OrdinalIgnoreCase);
+
         private static RequestObject NextRequest()
-            => GlobalObjects.ReqList.FirstOrDefault(r => string.Equals(r.PlayerType, nameof(Enums.RequestPlayerType.SoundCloud), StringComparison.OrdinalIgnoreCase)
-                                                         && r != _playingRequest && r.Played == 0);
+            => GlobalObjects.ReqList.FirstOrDefault(r => IsSoundCloudRequest(r) && r != _playingRequest && r.Played == 0);
+
+        /// <summary>The requests waiting their turn, oldest first (not the one on air).</summary>
+        public static List<RequestObject> Waiting()
+            => GlobalObjects.ReqList.Where(r => IsSoundCloudRequest(r) && r != _playingRequest && r.Played == 0).ToList();
 
         /// <summary>Call after a SoundCloud request joins the queue: if nothing is playing, it starts right away.</summary>
         public static void OnRequestAdded()
         {
             EnsureStarted();
-            if (IsReady && !IsPlaying && _playingRequest == null) _ = AdvanceAsync();
+            if (IsReady && !IsPlaying && !_autoPlayPending && _playingRequest == null) _ = AdvanceAsync();
+            Notify();
+        }
+
+        /// <summary>
+        /// The streamer adds a track to the queue from the player window. It goes in the same queue as viewer requests
+        /// (so it shows on the web queue and overlays too). Returns a message for the streamer when it can't be added.
+        /// </summary>
+        public static async Task<string> AddToQueueAsync(string url)
+        {
+            url = (url ?? "").Trim();
+            if (!IsSoundCloudUrl(url)) return "That isn't a SoundCloud link. Copy the address of a track from SoundCloud.";
+            SoundCloudLookup sc = await LookupAsync(url);
+            if (sc == null) return "SoundCloud couldn't find that link. It may be private or removed.";
+            if (!sc.IsTrack) return "Only single tracks go in the queue. To play a playlist or your likes, use Play.";
+
+            RequestObject req = new()
+            {
+                Trackid = sc.TrackUrl,
+                PlayerType = nameof(Enums.RequestPlayerType.SoundCloud),
+                Artist = sc.Artist,
+                Title = sc.Title,
+                Length = "",
+                Requester = Settings.TwitchUser?.DisplayName ?? "You",
+                Played = 0,
+                Albumcover = sc.ArtworkUrl,
+                StreamId = Settings.StreamId
+            };
+            await QueueService.AddRequestAsync(JsonConvert.SerializeObject(new { uuid = Settings.Uuid, streamId = Settings.StreamId, queueItem = req }));
+            OnRequestAdded();
+            return null;
+        }
+
+        /// <summary>Takes a request out of the queue. Removing the one on air skips it.</summary>
+        public static async Task RemoveAsync(RequestObject req)
+        {
+            if (req == null) return;
+            if (req == _playingRequest) { await AdvanceAsync(); return; }
+            await FinishRequestAsync(req);
+            Notify();
         }
 
         /// <summary>Moves on: finishes the request on air (if any), then plays the next request or goes back to the streamer's music.</summary>
         private static async Task AdvanceAsync()
         {
-            RequestObject done = _playingRequest;
-            _playingRequest = null;
-            if (done != null) await FinishRequestAsync(done);
-
-            RequestObject next = NextRequest();
-            if (next != null)
+            if (_advancing) return;
+            _advancing = true;
+            try
             {
-                if (done == null && _resumeIndex < 0) _resumeIndex = _baseIndex + 1; // leaving the streamer's playlist: remember the spot
-                _playingRequest = next;
-                _window?.Load(next.Trackid, autoPlay: true, skipTo: 0);
-                return;
+                RequestObject done = _playingRequest;
+                _playingRequest = null;
+                if (done != null) await FinishRequestAsync(done);
+
+                RequestObject next = NextRequest();
+                if (next != null)
+                {
+                    if (done == null && _resumeIndex < 0) _resumeIndex = _baseIndex + 1; // leaving the streamer's playlist: remember the spot
+                    _playingRequest = next;
+                    Logger.Info(LogSource.Songrequest, $"SoundCloud: playing request {next.Artist} - {next.Title} from {next.Requester}.");
+                    LoadInto(next.Trackid, autoPlay: true, skipTo: 0);
+                    return;
+                }
+
+                if (!string.IsNullOrEmpty(Saved.BaseUrl))
+                {
+                    int count = _baseCount, at = Math.Max(0, _resumeIndex);
+                    _resumeIndex = -1;
+                    if (count > 1)
+                        LoadInto(Saved.BaseUrl, autoPlay: true, skipTo: at % count); // back to the playlist, wrapping around at the end
+                    else
+                        LoadInto(Saved.BaseUrl, autoPlay: false, skipTo: 0); // a single track already played: wait instead of repeating it
+                }
+                else
+                {
+                    Current = null; IsPlaying = false;
+                }
             }
-
-            if (!string.IsNullOrEmpty(Saved.BaseUrl))
+            finally
             {
-                int at = Math.Max(0, _resumeIndex);
-                _resumeIndex = -1;
-                _window?.Load(Saved.BaseUrl, autoPlay: true, skipTo: at);
+                _advancing = false;
+                Notify();
             }
         }
 
@@ -239,6 +341,7 @@ namespace Streamify.Util.SoundCloud
         {
             try
             {
+                req.Played = 1;
                 GlobalObjects.ReqList.Remove(req);
                 if (req.Queueid > 0) await StreamifyApi.PatchQueueItemAsync(req.Queueid);
                 await GlobalObjects.QueueUpdateQueueWindow();
@@ -252,19 +355,32 @@ namespace Streamify.Util.SoundCloud
         {
             JObject m;
             try { m = JObject.Parse(json); } catch { return; }
-            switch ((string)m["type"])
+            string type = (string)m["type"];
+            int seq = (int?)m["seq"] ?? -1;
+            if (type is "state" or "finish" or "error" or "ready" && seq != _seq) return; // about something we've already moved past
+
+            switch (type)
             {
                 case "ready":
                     IsReady = true;
                     _window?.Run($"window.scVolume({Saved.Volume})");
-                    if (NextRequest() != null && _playingRequest == null && !IsPlaying) _ = AdvanceAsync();
+                    // Idle with requests waiting (the app just started, or the streamer's music was paused): start them
+                    if (!_autoPlayPending && !IsPlaying && _playingRequest == null && NextRequest() != null) _ = AdvanceAsync();
                     break;
 
                 case "state":
+                {
+                    bool wasPlaying = IsPlaying;
                     IsPlaying = (bool?)m["playing"] ?? false;
+                    if (IsPlaying) _autoPlayPending = false;
                     PositionMs = (int?)m["position"] ?? 0;
-                    if (_playingRequest == null) _baseIndex = (int?)m["index"] ?? _baseIndex;
+                    if (_playingRequest == null)
+                    {
+                        _baseIndex = (int?)m["index"] ?? _baseIndex;
+                        _baseCount = (int?)m["count"] ?? _baseCount;
+                    }
                     JToken s = m["sound"];
+                    long oldId = Current?.Id ?? 0;
                     Current = s is JObject so ? new SoundCloudSound
                     {
                         Id = (long?)so["id"] ?? 0,
@@ -274,15 +390,27 @@ namespace Streamify.Util.SoundCloud
                         Url = (string)so["url"],
                         DurationMs = (int?)so["duration"] ?? 0
                     } : null;
+                    if (wasPlaying != IsPlaying || oldId != (Current?.Id ?? 0)) Notify();
                     break;
+                }
 
                 case "finish":
+                {
+                    // The page sends this when SoundCloud says the song ended, and again from its own end-of-song check. Act once.
+                    string key = $"{seq}:{(string)m["id"]}";
+                    if (key == _lastFinish) break;
+                    _lastFinish = key;
+                    IsPlaying = false;
+                    _autoPlayPending = false;
                     // Between songs is when requests get their turn (or a finished request hands back to the streamer's music)
                     if (_playingRequest != null || NextRequest() != null) _ = AdvanceAsync();
+                    else Notify();
                     break;
+                }
 
                 case "error":
                     Logger.Warning(LogSource.Core, $"SoundCloud player: {(string)m["message"]}");
+                    _autoPlayPending = false;
                     if (_playingRequest != null) _ = AdvanceAsync(); // a request that won't play (removed, private) shouldn't block the queue
                     break;
             }

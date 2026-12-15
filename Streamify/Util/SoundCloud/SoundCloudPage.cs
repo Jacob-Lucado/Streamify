@@ -1,4 +1,4 @@
-namespace Streamify.Util.SoundCloud
+﻿namespace Streamify.Util.SoundCloud
 {
     /// <summary>
     /// The page inside the SoundCloud player window. It embeds SoundCloud's official player and reports what it's playing
@@ -22,24 +22,38 @@ namespace Streamify.Util.SoundCloud
 <script src="https://w.soundcloud.com/player/api.js"></script>
 </head>
 <body>
-<div id="empty"><div><b>Nothing loaded yet</b>Paste a SoundCloud playlist, your likes or a track above and press Play.</div></div>
+<div id="empty"><div><b>Nothing loaded yet</b>Paste a SoundCloud playlist, your likes or a track above and press Play, or add tracks to the queue.</div></div>
 <div id="wrap"></div>
 <script>
 (function () {
   "use strict";
   var post = function (m) { try { window.chrome.webview.postMessage(m); } catch (e) { } };
-  var w = null, frame = null;
+  var w = null, frame = null, seq = 0, ended = "";
   var EV = function () { return SC.Widget.Events; };
+
+  // Tells Streamify a song ended. Sent from SoundCloud's own finish event and from the check below; Streamify acts on it once.
+  function finished(id) {
+    var key = seq + ":" + id;
+    if (key === ended) return;
+    ended = key;
+    post({ type: "finish", seq: seq, id: String(id || "") });
+  }
 
   function report() {
     if (!w) return;
+    var at = seq;
     w.getCurrentSound(function (s) {
       w.getPosition(function (p) {
         w.isPaused(function (paused) {
           w.getCurrentSoundIndex(function (i) {
-            post({ type: "state", playing: !paused, position: Math.round(p || 0), index: i || 0,
-              sound: s ? { id: s.id, title: s.title || "", user: (s.user && s.user.username) || "", artwork: s.artwork_url || (s.user && s.user.avatar_url) || null,
-                           url: s.permalink_url || null, duration: s.duration || 0 } : null });
+            w.getSounds(function (list) {
+              if (at !== seq) return;
+              post({ type: "state", seq: seq, playing: !paused, position: Math.round(p || 0), index: i || 0, count: (list && list.length) || 0,
+                sound: s ? { id: s.id, title: s.title || "", user: (s.user && s.user.username) || "", artwork: s.artwork_url || (s.user && s.user.avatar_url) || null,
+                             url: s.permalink_url || null, duration: s.duration || 0 } : null });
+              // Backup for when the finish event doesn't come through: stopped at the very end of the song counts as finished
+              if (s && s.duration > 0 && paused && p >= s.duration - 1500) finished(s.id);
+            });
           });
         });
       });
@@ -49,11 +63,11 @@ namespace Streamify.Util.SoundCloud
   function bind() {
     var ev = EV();
     [ev.READY, ev.PLAY, ev.PAUSE, ev.FINISH, ev.ERROR].forEach(function (e) { try { w.unbind(e); } catch (x) { } });
-    w.bind(ev.READY, function () { post({ type: "ready" }); report(); });
+    w.bind(ev.READY, function () { post({ type: "ready", seq: seq }); report(); });
     w.bind(ev.PLAY, report);
     w.bind(ev.PAUSE, report);
-    w.bind(ev.FINISH, function () { report(); post({ type: "finish" }); });
-    w.bind(ev.ERROR, function () { post({ type: "error", message: "SoundCloud couldn't play that (it may be private, removed or blocked in your country)." }); });
+    w.bind(ev.FINISH, function () { var at = seq; w.getCurrentSound(function (s) { if (at === seq) finished(s ? s.id : ""); }); });
+    w.bind(ev.ERROR, function () { post({ type: "error", seq: seq, message: "SoundCloud couldn't play that (it may be private, removed or blocked in your country)." }); });
   }
 
   function src(url, autoPlay) {
@@ -61,7 +75,8 @@ namespace Streamify.Util.SoundCloud
       "&visual=true&color=%234da3ff&show_comments=false&show_reposts=false&show_teaser=false&hide_related=true&buying=false&sharing=false&download=false";
   }
 
-  window.scLoad = function (url, autoPlay, skipTo) {
+  window.scLoad = function (url, autoPlay, skipTo, n) {
+    seq = n || 0; ended = "";
     document.getElementById("empty").style.display = "none";
     if (!w) {
       frame = document.createElement("iframe");
@@ -74,7 +89,7 @@ namespace Streamify.Util.SoundCloud
       return;
     }
     w.load(url, { auto_play: !!autoPlay, visual: true, color: "#4da3ff", show_comments: false, show_teaser: false, hide_related: true,
-      callback: function () { bind(); if (skipTo > 0) w.skip(skipTo); if (autoPlay) w.play(); post({ type: "ready" }); report(); } });
+      callback: function () { if (n !== seq) return; bind(); if (skipTo > 0) w.skip(skipTo); if (autoPlay) w.play(); post({ type: "ready", seq: seq }); report(); } });
   };
   window.scPlay = function () { if (w) w.play(); };
   window.scPause = function () { if (w) w.pause(); };
