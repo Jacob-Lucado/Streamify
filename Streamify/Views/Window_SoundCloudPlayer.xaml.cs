@@ -22,6 +22,9 @@ namespace Streamify.Views
         private const string Host = "soundcloud-player.streamify";
         private bool _ready;
         private bool _settingVolume;
+        private bool _seeking;
+        private readonly System.Windows.Threading.DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(500) };
+        private static readonly int[] FadeChoices = [0, 2, 4, 6, 8, 12];
 
         /// <summary>One row of the Up next list.</summary>
         private sealed record QueueRow(int Position, string Title, string Subtitle, RequestObject Request);
@@ -32,8 +35,10 @@ namespace Streamify.Views
             WindowBackdropType = ThemeHandler.ParseBackdrop(Util.Configuration.Settings.WindowBackdrop);
             SoundCloudPlayer.QueueChanged += RefreshQueue;
             GlobalObjects.ReqList.CollectionChanged += ReqListChanged;
+            _tick.Tick += (_, _) => RefreshProgress();
             Closed += (_, _) =>
             {
+                _tick.Stop();
                 SoundCloudPlayer.QueueChanged -= RefreshQueue;
                 GlobalObjects.ReqList.CollectionChanged -= ReqListChanged;
             };
@@ -44,8 +49,11 @@ namespace Streamify.Views
             TbUrl.Text = SoundCloudPlayer.BaseUrl;
             _settingVolume = true;
             SlVolume.Value = SoundCloudPlayer.Volume;
+            CbFade.ItemsSource = FadeChoices.Select(n => n == 0 ? "Off" : $"{n} seconds").ToList();
+            CbFade.SelectedIndex = Math.Max(0, Array.IndexOf(FadeChoices, SoundCloudPlayer.CrossfadeSeconds));
             _settingVolume = false;
             RefreshQueue();
+            _tick.Start();
 
             try
             {
@@ -91,11 +99,37 @@ namespace Streamify.Views
             Web.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>Loads a SoundCloud address into the player. skipTo picks a song within a playlist.</summary>
-        public void Load(string url, bool autoPlay, int skipTo, int seq)
+        private static string Mmss(int ms) { int s = Math.Max(0, ms / 1000); return $"{s / 60}:{s % 60:00}"; }
+
+        /// <summary>Keeps the seek bar and times in step with the song.</summary>
+        private void RefreshProgress()
         {
-            if (!_ready) return;
-            Run($"window.scLoad({JsonConvert.ToString(url)}, {(autoPlay ? "true" : "false")}, {Math.Max(0, skipTo)}, {seq})");
+            SoundCloudSound s = SoundCloudPlayer.Current;
+            int dur = s?.DurationMs ?? 0, pos = Math.Min(SoundCloudPlayer.PositionMs, dur > 0 ? dur : int.MaxValue);
+            TbDur.Text = Mmss(dur);
+            if (_seeking) return;
+            TbPos.Text = Mmss(pos);
+            SlSeek.Maximum = Math.Max(1, dur);
+            SlSeek.Value = Math.Max(0, pos);
+            SlSeek.IsEnabled = dur > 0;
+        }
+
+        private void SlSeek_PreviewMouseDown(object sender, MouseButtonEventArgs e) => _seeking = true;
+
+        private void SlSeek_PreviewMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            _seeking = false;
+            SoundCloudPlayer.Seek((int)SlSeek.Value);
+        }
+
+        private void BtnPrev_Click(object sender, RoutedEventArgs e) => SoundCloudPlayer.Previous();
+
+        private void BtnShuffle_Click(object sender, RoutedEventArgs e) => SoundCloudPlayer.SetShuffle(!SoundCloudPlayer.Shuffle);
+
+        private void CbFade_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (_settingVolume || CbFade.SelectedIndex < 0) return;
+            SoundCloudPlayer.SetCrossfade(FadeChoices[CbFade.SelectedIndex]);
         }
 
         private void ReqListChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -115,6 +149,8 @@ namespace Streamify.Views
             TbNowRequest.Visibility = onAir == null ? Visibility.Collapsed : Visibility.Visible;
             TbNowRequest.Text = onAir == null ? "" : $"Playing now: {onAir.Title}" + (string.IsNullOrWhiteSpace(onAir.Requester) ? "" : $", requested by {onAir.Requester}");
             IcPlayPause.Symbol = SoundCloudPlayer.IsPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
+            IcShuffle.Symbol = SoundCloudPlayer.Shuffle ? SymbolRegular.ArrowShuffle24 : SymbolRegular.ArrowShuffleOff24;
+            BtnShuffle.Appearance = SoundCloudPlayer.Shuffle ? ControlAppearance.Primary : ControlAppearance.Secondary;
         }
 
         private async void BtnAdd_Click(object sender, RoutedEventArgs e)

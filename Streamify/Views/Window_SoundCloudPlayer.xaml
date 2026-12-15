@@ -60,39 +60,103 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <ui:Button
+                        Padding="10,6"
+                        Click="BtnPrev_Click"
+                        ToolTip="Back a song (or to the start of this one)">
+                        <ui:SymbolIcon Symbol="Previous24" />
+                    </ui:Button>
+                    <ui:Button
                         x:Name="BtnPlayPause"
+                        Grid.Column="1"
+                        Margin="6,0,0,0"
                         Padding="10,6"
                         Click="BtnPlayPause_Click"
                         ToolTip="Play or pause">
                         <ui:SymbolIcon x:Name="IcPlayPause" Symbol="Play24" />
                     </ui:Button>
                     <ui:Button
-                        Grid.Column="1"
-                        Margin="6,0,12,0"
+                        Grid.Column="2"
+                        Margin="6,0,0,0"
                         Padding="10,6"
                         Click="BtnSkip_Click"
                         ToolTip="Skip to the next song">
                         <ui:SymbolIcon Symbol="Next24" />
                     </ui:Button>
-                    <ui:SymbolIcon Grid.Column="2" VerticalAlignment="Center" Symbol="Speaker224" />
+                    <ui:Button
+                        x:Name="BtnShuffle"
+                        Grid.Column="3"
+                        Margin="6,0,12,0"
+                        Padding="10,6"
+                        Click="BtnShuffle_Click"
+                        ToolTip="Shuffle your playlist (requests still play in order)">
+                        <ui:SymbolIcon x:Name="IcShuffle" Symbol="ArrowShuffleOff24" />
+                    </ui:Button>
+                    <ui:SymbolIcon Grid.Column="4" VerticalAlignment="Center" Symbol="Speaker224" />
                     <Slider
                         x:Name="SlVolume"
-                        Grid.Column="3"
+                        Grid.Column="5"
                         Margin="8,0,0,0"
                         VerticalAlignment="Center"
                         Maximum="100"
                         Minimum="0"
                         ValueChanged="SlVolume_ValueChanged" />
                 </Grid>
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Name="TbPos"
+                        MinWidth="40"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="0:00" />
+                    <Slider
+                        x:Name="SlSeek"
+                        Grid.Column="1"
+                        Margin="6,0"
+                        VerticalAlignment="Center"
+                        IsMoveToPointEnabled="True"
+                        Maximum="1"
+                        Minimum="0"
+                        PreviewMouseDown="SlSeek_PreviewMouseDown"
+                        PreviewMouseUp="SlSeek_PreviewMouseUp" />
+                    <TextBlock
+                        x:Name="TbDur"
+                        Grid.Column="2"
+                        MinWidth="40"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="0:00"
+                        TextAlignment="Right" />
+                </Grid>
+                <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="Crossfade between songs" />
+                    <ComboBox
+                        x:Name="CbFade"
+                        Width="120"
+                        Margin="8,0,0,0"
+                        SelectionChanged="CbFade_SelectionChanged" />
+                </StackPanel>
                 <TextBlock
                     x:Name="TbHint"
                     Margin="0,8,0,0"
                     FontSize="12"
                     Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                    Text="Viewers request SoundCloud tracks with !sr. Requests play after the current song, then your music picks up where it left off. Closing this window stops the music."
+                    Text="Viewers request SoundCloud tracks with !sr. The next request is ready before your song ends, so it starts right away, then your music picks up on the next song. Closing this window stops the music. To capture the sound in OBS, use Application Audio Capture on this window, or Desktop Audio."
                     TextWrapping="Wrap" />
             </StackPanel>
         </Border>

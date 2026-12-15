@@ -5269,6 +5269,9 @@ public static class TwitchHandler
         }
     }
 
+    /// <summary>Sends a line to the streamer's Twitch chat (used by the SoundCloud player to explain a skipped request).</summary>
+    public static Task SayInChatAsync(string message) => SendChatMessage(message);
+
     private static async Task SendChatMessage(string message)
     {
         await _chatSendLock.WaitAsync();
