@@ -47,6 +47,12 @@ namespace Streamify.Util.Core.APIs
 
         public static Task PostSongAsync(string body) => ApiClient.Post("song", body);
 
+        /// <summary>Song requests viewers sent from the web request page since the last check (they're handed out once).</summary>
+        public static Task<string> TakeWebRequestsAsync() => ApiClient.Post("webrequests/take", "{}");
+
+        /// <summary>Tells the request page whether a web request made it into the queue.</summary>
+        public static Task ReportWebRequestAsync(string body) => ApiClient.Post("webrequests/result", body);
+
         public static Task<string> GetMotdAsync()
         {
             Dictionary<string, string> query = [];

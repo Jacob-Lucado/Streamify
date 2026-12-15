@@ -314,6 +314,10 @@ namespace Streamify.Util.General
         private static readonly IPlayerOps Spotify = new SpotifyOps();
         private static readonly IPlayerOps Ytm = new PearOps();
 
+        /// <summary>A song request sent from the Steam Value Checker request page. Same path as any other queue add, so the same rules apply.</summary>
+        public static Task<string> AddFromWebRequestAsync(string track, string requester) =>
+            GetPlayerOps().QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
+
         private static IPlayerOps GetPlayerOps()
         {
             switch (Settings.Player)
