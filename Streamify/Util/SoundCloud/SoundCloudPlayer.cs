@@ -39,6 +39,17 @@ namespace Streamify.Util.SoundCloud
         public bool IsTrack { get; init; }
     }
 
+    /// <summary>A playlist the streamer saved: a SoundCloud playlist, someone's likes, or a profile's tracks.</summary>
+    internal sealed class SavedPlaylist
+    {
+        public string Name { get; set; } = "";
+        /// <summary>What the player loads (for likes, SoundCloud's favorites address for that account).</summary>
+        public string Url { get; set; } = "";
+        /// <summary>The link the streamer gave us, shown in the address box.</summary>
+        public string Link { get; set; } = "";
+        public override string ToString() => Name;
+    }
+
     /// <summary>
     /// SoundCloud doesn't let apps ask what you're listening to, so Streamify plays SoundCloud itself, in its player window,
     /// with SoundCloud's official embedded player. The page runs three players:
@@ -58,6 +69,8 @@ namespace Streamify.Util.SoundCloud
             public int BaseIndex { get; set; }
             public int CrossfadeSeconds { get; set; }
             public bool Shuffle { get; set; }
+            public string BaseLink { get; set; } = "";
+            public List<SavedPlaylist> Playlists { get; set; } = [];
         }
 
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
@@ -110,6 +123,8 @@ namespace Streamify.Util.SoundCloud
         }
 
         public static string BaseUrl => Saved.BaseUrl;
+        public static string BaseLink => string.IsNullOrEmpty(Saved.BaseLink) ? Saved.BaseUrl : Saved.BaseLink;
+        public static IReadOnlyList<SavedPlaylist> Playlists => Saved.Playlists ??= [];
         public static int Volume => Saved.Volume;
         public static int CrossfadeSeconds => Saved.CrossfadeSeconds;
         public static bool Shuffle => Saved.Shuffle;
@@ -162,12 +177,81 @@ namespace Streamify.Util.SoundCloud
 
         // ----- what the streamer plays -----
 
+        /// <summary>
+        /// Works out what to play for what the streamer typed: a profile (soundcloud.com/name, or just the name) or a likes page
+        /// becomes that account's likes; a playlist, album or track is used as it is. Returns null with a message when it can't.
+        /// </summary>
+        public static async Task<(SavedPlaylist List, string Error)> ResolveAsync(string input)
+        {
+            string text = (input ?? "").Trim();
+            if (System.Text.RegularExpressions.Regex.IsMatch(text, "^@?[A-Za-z0-9_-]{2,40}$")) text = "https://soundcloud.com/" + text.TrimStart('@');
+            if (!text.StartsWith("http", StringComparison.OrdinalIgnoreCase) && text.Contains("soundcloud.com", StringComparison.OrdinalIgnoreCase)) text = "https://" + text;
+            if (!IsSoundCloudUrl(text)) return (null, "That isn't a SoundCloud link or profile. Paste a playlist, a profile (soundcloud.com/name) or a track.");
+            Uri u = new(text);
+            string[] parts = u.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            bool shortLink = u.Host.StartsWith("on.", StringComparison.OrdinalIgnoreCase);
+            bool likes = !shortLink && parts.Length >= 1 && (parts.Length == 1 || parts[1].Equals("likes", StringComparison.OrdinalIgnoreCase));
+            if (likes)
+            {
+                string user = parts[0];
+                string profile = "https://soundcloud.com/" + user;
+                try
+                {
+                    string json = await Http.GetStringAsync("https://soundcloud.com/oembed?format=json&url=" + Uri.EscapeDataString(profile));
+                    JObject o = JObject.Parse(json);
+                    string src = Uri.UnescapeDataString(System.Text.RegularExpressions.Regex.Match((string)o["html"] ?? "", "url=([^&\"]+)").Groups[1].Value);
+                    string id = System.Text.RegularExpressions.Regex.Match(src, "users(?:/|%2F|:)(\\d+)").Groups[1].Value;
+                    string name = (string)o["author_name"] ?? (string)o["title"] ?? user;
+                    return (new SavedPlaylist { Name = $"{name}'s likes", Url = id.Length > 0 ? $"https://api.soundcloud.com/users/{id}/favorites" : profile + "/likes", Link = profile + "/likes" }, null);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warning(LogSource.Core, $"SoundCloud couldn't find the profile {user}: {ex.Message}");
+                    return (null, "SoundCloud couldn't find that profile. Check the name, or paste the address from SoundCloud.");
+                }
+            }
+            SoundCloudLookup sc = await LookupAsync(text);
+            if (sc == null) return (null, "SoundCloud couldn't find that link. It may be private or removed.");
+            string title = string.IsNullOrWhiteSpace(sc.Title) ? "SoundCloud" : sc.Title;
+            return (new SavedPlaylist { Name = sc.IsTrack ? $"{title} (track)" : (string.IsNullOrWhiteSpace(sc.Artist) ? title : $"{title} · {sc.Artist}"), Url = text, Link = text }, null);
+        }
+
+        /// <summary>Saves a playlist (or someone's likes) to the streamer's list. Returns a message when it can't, or null.</summary>
+        public static async Task<(SavedPlaylist List, string Error)> SavePlaylistAsync(string input)
+        {
+            (SavedPlaylist list, string error) = await ResolveAsync(input);
+            if (list == null) return (null, error);
+            Saved.Playlists ??= [];
+            SavedPlaylist same = Saved.Playlists.FirstOrDefault(p => string.Equals(p.Url, list.Url, StringComparison.OrdinalIgnoreCase));
+            if (same != null) return (same, null);
+            if (Saved.Playlists.Count >= 50) return (null, "That's 50 saved playlists. Remove one first.");
+            Saved.Playlists.Add(list); Save();
+            Notify();
+            return (list, null);
+        }
+
+        public static void RemovePlaylist(SavedPlaylist list)
+        {
+            if (list == null || Saved.Playlists == null) return;
+            Saved.Playlists.RemoveAll(p => string.Equals(p.Url, list.Url, StringComparison.OrdinalIgnoreCase));
+            Save(); Notify();
+        }
+
+        /// <summary>Plays what the streamer typed (a profile plays its likes) as their music between requests.</summary>
+        public static async Task<string> PlayLinkAsync(string input)
+        {
+            (SavedPlaylist list, string error) = await ResolveAsync(input);
+            if (list == null) return error;
+            PlayBase(list.Url, list.Link);
+            return null;
+        }
+
         /// <summary>The streamer pastes a playlist, likes page or track and presses Play. It becomes their music between requests.</summary>
-        public static void PlayBase(string url)
+        public static void PlayBase(string url, string link = null)
         {
             url = (url ?? "").Trim();
             if (!IsSoundCloudUrl(url)) return;
-            Saved.BaseUrl = url; Saved.BaseIndex = 0; Save();
+            Saved.BaseUrl = url; Saved.BaseLink = link ?? url; Saved.BaseIndex = 0; Save();
             _playingRequest = null; _baseDone = false; _active = "base"; _startupLoad = false;
             Run($"window.scBase({Js(url)}, true, 0)");
             EnsurePreload();

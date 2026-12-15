@@ -46,7 +46,8 @@ namespace Streamify.Views
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            TbUrl.Text = SoundCloudPlayer.BaseUrl;
+            TbUrl.Text = SoundCloudPlayer.BaseLink;
+            RefreshPlaylists();
             _settingVolume = true;
             SlVolume.Value = SoundCloudPlayer.Volume;
             CbFade.ItemsSource = FadeChoices.Select(n => n == 0 ? "Off" : $"{n} seconds").ToList();
@@ -197,15 +198,48 @@ namespace Streamify.Views
             if (e.Key == Key.Enter) PlayTypedUrl();
         }
 
-        private void PlayTypedUrl()
+        /// <summary>Plays what's in the box. A profile (or just a name) plays that account's likes.</summary>
+        private async void PlayTypedUrl()
         {
-            string url = TbUrl.Text?.Trim() ?? "";
-            if (!SoundCloudPlayer.IsSoundCloudUrl(url))
+            string problem = await SoundCloudPlayer.PlayLinkAsync(TbUrl.Text);
+            TbHint.Text = problem ?? "Playing. This is your music between requests now.";
+        }
+
+        /// <summary>Saves what's in the box (a playlist, or a profile's likes) to My playlists.</summary>
+        private async void BtnSave_Click(object sender, RoutedEventArgs e)
+        {
+            BtnSave.IsEnabled = false;
+            try
             {
-                TbHint.Text = "That isn't a SoundCloud link. Copy the address of a playlist, your likes (soundcloud.com/you/likes) or a track.";
-                return;
+                (SavedPlaylist list, string problem) = await SoundCloudPlayer.SavePlaylistAsync(TbUrl.Text);
+                if (list == null) { TbHint.Text = problem; return; }
+                RefreshPlaylists(list);
+                TbHint.Text = $"Saved \"{list.Name}\" to My playlists.";
             }
-            SoundCloudPlayer.PlayBase(url);
+            finally { BtnSave.IsEnabled = true; }
+        }
+
+        private void RefreshPlaylists(SavedPlaylist select = null)
+        {
+            var lists = SoundCloudPlayer.Playlists.ToList();
+            CbPlaylists.ItemsSource = lists;
+            CbPlaylists.SelectedItem = select != null ? lists.FirstOrDefault(p => p.Url == select.Url)
+                : lists.FirstOrDefault(p => p.Url == SoundCloudPlayer.BaseUrl) ?? lists.FirstOrDefault();
+        }
+
+        private void BtnPlaySaved_Click(object sender, RoutedEventArgs e)
+        {
+            if (CbPlaylists.SelectedItem is not SavedPlaylist list) { TbHint.Text = "Save a playlist first: paste one (or a profile for its likes) and press Save."; return; }
+            SoundCloudPlayer.PlayBase(list.Url, list.Link);
+            TbUrl.Text = list.Link;
+            TbHint.Text = $"Playing \"{list.Name}\".";
+        }
+
+        private void BtnRemoveSaved_Click(object sender, RoutedEventArgs e)
+        {
+            if (CbPlaylists.SelectedItem is not SavedPlaylist list) return;
+            SoundCloudPlayer.RemovePlaylist(list);
+            RefreshPlaylists();
         }
 
         private void SlVolume_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
