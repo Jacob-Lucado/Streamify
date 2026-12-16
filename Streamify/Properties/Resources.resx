@@ -2356,12 +2356,7 @@
   </data>
   <data name="window_about_credits" xml:space="preserve">
     <value>Streamify
-Jacob Lucado
-
-Built on Songify
-Lead Developer: Jan aka Inzaniity
-Contributors: gwyden - Hertz - karimawii
-</value>
+Made by Jacob Lucado</value>
     <comment>Context: Credits section body on About page (names may stay as-is).</comment>
   </data>
   <data name="window_queue_requested_by" xml:space="preserve">

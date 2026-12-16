@@ -88,6 +88,10 @@ public partial class AboutPage : Page
     private void BtnWebsite_Click(object sender, RoutedEventArgs e)
         => OpenUrl("https://steamvaluechecker.com");
 
+    // Opens X straight to the follow prompt.
+    private void BtnFollowX_Click(object sender, RoutedEventArgs e)
+        => OpenUrl("https://x.com/intent/follow?screen_name=twit_user69");
+
     // A tip toward the project (paid through Square on the tip page), not Premium.
     private void BtnSupport_Click(object sender, RoutedEventArgs e)
         => OpenUrl("https://steamvaluechecker.com/streamify/support");
