@@ -130,7 +130,8 @@ SHA1:   $exeSHA1
 SHA256: $exeSHA256
 "@ | Set-Content -Path $checksumFilePath -Encoding utf8
 
-$exeVersion = (Get-Item $exeFilePath).VersionInfo.ProductVersion
+# FileVersion, not ProductVersion: the product version carries "+<commit>", which the updater can't read as a version.
+$exeVersion = (Get-Item $exeFilePath).VersionInfo.FileVersion
 # Streamify's updater reads this through steamvaluechecker.com/streamify/update.xml, which serves the copy attached to the
 # latest GitHub release. "latest/download" always points at that release's zip.
 $updateXmlPath = Join-Path $PublishDir "update.xml"
