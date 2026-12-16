@@ -52,3 +52,14 @@ jobs:
           $files = @("publish/Streamify.exe", "publish/Streamify.zip", "publish/update.xml", "publish/checksums.txt")
           foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Missing $f after publish" } }
           gh release create "${{ steps.ver.outputs.tag }}" $files --title "Streamify ${{ steps.ver.outputs.tag }}" --generate-notes
+
+      # Tell steamvaluechecker.com there's a new release, so the app's update check sees it right away.
+      # Never fails the release: if the site is down, it picks the release up on its own within a few minutes.
+      - name: Let the update feed know
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          for ($i = 0; $i -lt 3; $i++) {
+            try { $r = Invoke-RestMethod -Method Post -Uri "https://steamvaluechecker.com/streamify/release-published" -TimeoutSec 20; Write-Host "Update feed now on $($r.tag)"; if ($r.tag -eq "${{ steps.ver.outputs.tag }}") { break } } catch { Write-Host "Ping failed: $_" }
+            Start-Sleep -Seconds 25
+          }
