@@ -55,6 +55,16 @@
     w.bind(ev.PLAY, function () { if (active !== S.name && !fading) { try { w.pause(); } catch (x) { } } });  // only the active player may make sound
     w.bind(ev.FINISH, function () {
       var at = S.loadSeq;
+      if (S.list) {
+        w.getCurrentSound(function (s) {
+          if (at !== S.loadSeq) return;
+          var last = S.listIdx >= S.list.length - 1;
+          post({ type: "finish", slot: S.name, ref: S.ref, id: String(s ? s.id : ""), index: S.listIdx, count: S.list.length, active: active === S.name });
+          // Streamify starts a request here if one is waiting; otherwise carry on with the next liked song.
+          if (!last) setTimeout(function () { if (at === S.loadSeq) nextInList(active === "base"); }, 700);
+        });
+        return;
+      }
       w.getCurrentSound(function (s) { w.getCurrentSoundIndex(function (i) { w.getSounds(function (list) {
         if (at !== S.loadSeq) return;
         post({ type: "finish", slot: S.name, ref: S.ref, id: String(s ? s.id : ""), index: i || 0, count: (list && list.length) || 0, active: active === S.name });
@@ -63,12 +73,38 @@
     w.bind(ev.ERROR, function () { post({ type: "error", slot: S.name, ref: S.ref, message: "SoundCloud couldn't play that (it may be private, removed or blocked in your country)." }); });
   }
 
+  // Likes lists: SoundCloud's player can't move from one liked song to the next on its own (it breaks with "not a valid
+  // SoundCloud URL"), so for likes the page keeps the list of songs itself and plays them one at a time, in order.
+  var isLikes = function (url) { return /\/(favorites|likes)(\?|$)/i.test(String(url || "")); };
+  function loadTrack(idx, play) {
+    var B = slots.base; if (!B || !B.list || !B.list.length) return;
+    B.listIdx = ((idx % B.list.length) + B.list.length) % B.list.length;
+    load("base", "https://api.soundcloud.com/tracks/" + B.list[B.listIdx], "", play, 0, true);
+  }
+  function nextInList(play) {
+    var B = slots.base, n = B.list.length;
+    var to = shuffle && n > 1 ? Math.floor(Math.random() * (n - 1)) : B.listIdx + 1;
+    if (shuffle && n > 1 && to >= B.listIdx) to++;
+    loadTrack(to, play);
+  }
+
   // Load a link into a player. When it's ready, report what it holds (so a request that's only a 30-second preview, or blocked,
   // is caught before its turn). Autoplay only for the streamer's music when asked.
-  function load(name, url, ref, autoPlay, skipTo) {
+  function load(name, url, ref, autoPlay, skipTo, keepList) {
     var S = slot(name), n = ++S.loadSeq; S.ref = ref || ""; S.ready = false; ending[name] = "";
+    if (name === "base" && !keepList) { S.list = null; S.listIdx = 0; }
     var done = function () {
       if (n !== S.loadSeq) return;
+      if (name === "base" && !keepList && isLikes(url)) {
+        // Read the whole likes list once, then play the right song from it on its own.
+        S.w.getSounds(function (list) {
+          if (n !== S.loadSeq) return;
+          var ids = (list || []).map(function (x) { return x && x.id; }).filter(Boolean);
+          if (ids.length < 2) { S.list = null; bind(S); if (autoPlay) S.w.play(); S.w.getCurrentSound(function (s) { S.ready = true; post({ type: "loaded", slot: name, ref: S.ref, ok: !!s, reason: s ? "" : "missing", sound: soundInfo(s) }); }); return; }
+          S.list = ids; loadTrack(Math.max(0, skipTo || 0), autoPlay);
+        });
+        return;
+      }
       bind(S);
       var finish = function () {
         S.w.setVolume(name === active || autoPlay ? volume : 0);
@@ -123,6 +159,7 @@
   // The next song in the streamer's music: the next one in order (wrapping round at the end), or a random one with shuffle.
   function nextInBase(play) {
     var B = slots.base; if (!B || !B.w) return;
+    if (B.list) { nextInList(play); return; }
     B.w.getCurrentSoundIndex(function (i) { B.w.getSounds(function (list) {
       var n = (list && list.length) || 0; ending.base = "";
       if (n <= 1) { B.w.seekTo(0); if (play) B.w.play(); return; }
@@ -142,7 +179,8 @@
         var lead = Math.max(fadeMs, 700), key = at + ":" + (s ? s.id : "");
         if (s && s.duration > 0 && !paused && p >= s.duration - lead && ending[name] !== key) { ending[name] = key; post({ type: "ending", slot: name, ref: S.ref, id: String(s.id), index: i, count: n }); }
       };
-      if (name === "base") w.getCurrentSoundIndex(function (i) { w.getSounds(function (list) { send(i || 0, (list && list.length) || 0); }); });
+      if (name === "base" && S.list) send(S.listIdx, S.list.length);
+      else if (name === "base") w.getCurrentSoundIndex(function (i) { w.getSounds(function (list) { send(i || 0, (list && list.length) || 0); }); });
       else send(0, 1);
     }); }); });
   }
@@ -152,8 +190,8 @@
   window.scLoadAndPlay = function (name, url, ref) { var from = active && active !== name ? slots[active] : null; if (from) { if (from.name === "base") baseNeedsAdvance = true; from.w.pause(); } load(name, url, ref, true, 0); };
   window.scSwitch = function (name, advanceBase) { switchTo(name, !!advanceBase); };
   window.scBaseNext = function () { if (active !== "base") { switchTo("base", false); } nextInBase(true); };
-  window.scBasePrev = function () { var B = slots.base; if (!B || !B.w) return; if (active !== "base") switchTo("base", false); B.w.getPosition(function (p) { if (p > 4000) B.w.seekTo(0); else B.w.prev(); }); };
-  window.scBaseLoop = function () { var B = slots.base; if (B && B.w) { B.w.skip(0); } };
+  window.scBasePrev = function () { var B = slots.base; if (!B || !B.w) return; if (active !== "base") switchTo("base", false); B.w.getPosition(function (p) { if (p > 4000) B.w.seekTo(0); else if (B.list) loadTrack(B.listIdx - 1, true); else B.w.prev(); }); };
+  window.scBaseLoop = function () { var B = slots.base; if (B && B.list) { loadTrack(0, active === "base"); return; } if (B && B.w) { B.w.skip(0); } };
   window.scPlay = function () { var S = active ? slots[active] : slots.base; if (S && S.w) { if (!active) { active = S.name; show(S.name); } S.w.setVolume(volume); S.w.play(); } };
   window.scPause = function () { for (var k in slots) if (slots[k].w) slots[k].w.pause(); };
   window.scSeek = function (ms) { var S = active && slots[active]; if (S && S.w) S.w.seekTo(Math.max(0, ms)); };
