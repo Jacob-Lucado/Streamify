@@ -54,7 +54,7 @@
                         VerticalAlignment="Center"
                         Appearance="Transparent"
                         Click="Hyperlink_Click"
-                        Content="See all changes on GitHub"
+                        Content="See all changes"
                         FontSize="12" />
                 </StackPanel>
 

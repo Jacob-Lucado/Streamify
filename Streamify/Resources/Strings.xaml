@@ -43,10 +43,9 @@ You must agree to all of the terms of this EULA to use this Software.
 
 If so, you may use the Software for free and for any lawful purpose.
 
-This Software automatically communicates with Streamify and GitHub
-servers for two reasons: (1) to receive and install updates (through GitHub);
-and (2) to send anonymized usage information. You can view sample data to see what
-information is sent, and you may opt out of sending the anonymized usage data.
+This Software automatically communicates with Streamify's servers
+(steamvaluechecker.com) to check for, download and install updates.
+It does not send usage data.
 
 This Software is provided "as-is" with no
 warranties, and you agree that Streamify.rocks is not liable for anything you do
@@ -86,16 +85,13 @@ on the Software.
 
 Privacy Notices
 
-The Software automatically communicates with Streamify and GitHub
-servers for two purposes: (1) updating the Software; and (2) sending anonymized
-usage data so we may improve the Software. If you would like to learn more
-about the specific information we send, please visit https://steamvaluechecker.com/privacy.
-You may opt out of sending the anonymized usage data, but if you
-do not want the Software to update automatically, you must uninstall the
-Software.
+The Software automatically communicates with Streamify's servers to keep
+itself up to date. It does not send usage data. If you would like to learn more,
+please visit https://steamvaluechecker.com/privacy. If you do not want the
+Software to update automatically, you must uninstall the Software.
 
 Automatic Software Updates. The Software communicates with
-GitHub (and sends information described at the URL above) to determine whether
+Streamify's servers (and sends information described at the URL above) to determine whether
 there are any patches, bug fixes, updates, upgrades or other modifications to
 improve the Software. You agree that the Software may automatically install any
 such improvements to the Software on your computer without providing any

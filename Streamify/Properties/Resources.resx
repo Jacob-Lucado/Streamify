@@ -1711,7 +1711,7 @@
     <comment>Context: Label before license name for each library in About window.</comment>
   </data>
   <data name="window_about_gpl_notice" xml:space="preserve">
-    <value>Streamify is free software under the GNU General Public License v3.0. It's a modified version of Songify (github.com/songify-rocks/Songify). Its source code is at github.com/Jacob-Lucado/Streamify.</value>
+    <value>Streamify is free software under the GNU General Public License v3.0. It's a modified version of Songify.</value>
     <comment>Context: GPL notice in About window.</comment>
   </data>
   <data name="window_about_discord_invite" xml:space="preserve">

@@ -140,7 +140,7 @@ $updateXmlPath = Join-Path $PublishDir "update.xml"
 <item>
     <version>$exeVersion</version>
     <url>https://github.com/Jacob-Lucado/Streamify/releases/latest/download/Streamify.zip</url>
-    <changelog>https://github.com/Jacob-Lucado/Streamify/releases/latest</changelog>
+    <changelog>https://steamvaluechecker.com/streamify</changelog>
     <checksum algorithm="MD5">$zipMD5</checksum>
     <mandatory>false</mandatory>
 </item>

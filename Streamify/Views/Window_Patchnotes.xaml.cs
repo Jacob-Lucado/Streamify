@@ -158,10 +158,8 @@ namespace Streamify.Views
                         "Missing WebView2",
                         "WebView2 Runtime is not installed. Opening patch notes in your browser instead.");
 
-                    // Fallback: prefer the actual GitHub release page if we have it
-                    string url = string.IsNullOrWhiteSpace(ro.Url)
-                        ? "https://github.com/Jacob-Lucado/Streamify/releases"
-                        : ro.Url;
+                    // Fallback: the Streamify page on the site
+                    string url = "https://steamvaluechecker.com/streamify";
 
                     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
                     Close();
@@ -236,7 +234,7 @@ namespace Streamify.Views
 
         private void Hyperlink_Click(object sender, RoutedEventArgs e)
         {
-            ShellHelper.OpenUrl("https://github.com/Jacob-Lucado/Streamify/releases");
+            ShellHelper.OpenUrl("https://steamvaluechecker.com/streamify");
         }
     }
 }
