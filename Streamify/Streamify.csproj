@@ -103,6 +103,7 @@
     </Resource>
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Resources\img\creator-logo.png" />
     <Resource Include="Resources\img\default-1.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>

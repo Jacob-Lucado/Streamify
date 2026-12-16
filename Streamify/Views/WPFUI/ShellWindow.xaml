@@ -524,6 +524,20 @@
             </ui:NavigationView.FooterMenuItems>
         </ui:NavigationView>
 
+        <!--  Jacob's logo, faded in the middle like on the website. Never takes clicks.  -->
+        <Image
+            Grid.Row="2"
+            MaxWidth="620"
+            MaxHeight="620"
+            Margin="150,24,0,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsHitTestVisible="False"
+            Opacity="0.06"
+            RenderOptions.BitmapScalingMode="HighQuality"
+            Source="pack://application:,,,/Resources/img/creator-logo.png"
+            Stretch="Uniform" />
+
         <!--  PSA / notifications panel (overlays content, below title bar)  -->
         <Border
             x:Name="FlyPsa"
