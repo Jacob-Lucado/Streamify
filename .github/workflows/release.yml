@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -51,7 +53,18 @@ jobs:
         run: |
           $files = @("publish/Streamify.exe", "publish/Streamify.zip", "publish/update.xml", "publish/checksums.txt")
           foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Missing $f after publish" } }
-          gh release create "${{ steps.ver.outputs.tag }}" $files --title "Streamify ${{ steps.ver.outputs.tag }}" --generate-notes
+          # Notes: release-notes/<tag>.md if it's written, otherwise the app's changes since the last release, one per line.
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $notes = "release-notes/$tag.md"
+          if (-not (Test-Path $notes)) {
+            $prev = git describe --tags --abbrev=0 HEAD~1 2>$null
+            $range = if ($prev) { "$prev..HEAD" } else { "HEAD" }
+            $lines = git log $range --no-merges --pretty="- %s" -- Streamify/
+            if (-not $lines) { $lines = "- Small fixes and improvements." }
+            $notes = "release-notes.md"
+            ("## What's new`n`n" + ($lines -join "`n")) | Set-Content -Path $notes -Encoding utf8
+          }
+          gh release create $tag $files --title "Streamify $tag" --notes-file $notes
 
       # Tell steamvaluechecker.com there's a new release, so the app's update check sees it right away.
       # Never fails the release: if the site is down, it picks the release up on its own within a few minutes.
