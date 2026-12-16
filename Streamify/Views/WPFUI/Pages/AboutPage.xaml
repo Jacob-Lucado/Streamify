@@ -174,10 +174,10 @@
                         x:Name="BtnSupport"
                         Appearance="Secondary"
                         Click="BtnSupport_Click"
-                        Content="{DynamicResource cta_premium}"
+                        Content="Support the project"
                         Icon="{ui:SymbolIcon Heart24,
                                              Filled=True}"
-                        ToolTip="{DynamicResource cta_premium_tooltip}" />
+                        ToolTip="Chip in to help keep Streamify going. Every bit goes toward hosting and new features." />
                 </StackPanel>
             </StackPanel>
 

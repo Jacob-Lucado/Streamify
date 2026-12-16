@@ -88,8 +88,9 @@ public partial class AboutPage : Page
     private void BtnWebsite_Click(object sender, RoutedEventArgs e)
         => OpenUrl("https://steamvaluechecker.com");
 
+    // A tip toward the project (paid through Square on the tip page), not Premium.
     private void BtnSupport_Click(object sender, RoutedEventArgs e)
-        => AccountLinking.OpenPremium();
+        => OpenUrl("https://steamvaluechecker.com/streamify/support");
 
     private void OnPremiumStatusChanged()
     {
@@ -111,8 +112,6 @@ public partial class AboutPage : Page
                 ? TryFindResource("window_main_title_premium") as string ?? "Streamify Premium"
                 : "Streamify";
 
-        if (BtnSupport != null)
-            BtnSupport.Visibility = isPremium ? Visibility.Collapsed : Visibility.Visible;
 
         if (TxtPremiumStatus == null)
             return;
