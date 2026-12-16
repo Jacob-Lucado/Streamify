@@ -18,6 +18,8 @@
     <!-- Default publish RID. Override with -r if needed. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <LangVersion>latest</LangVersion>
+    <!-- The code marks some types with ? (nullable). "annotations" lets it do that without turning on null-flow warnings everywhere. -->
+    <Nullable>annotations</Nullable>
     <!-- Keep PDB line numbers in crash logs without embedding local machine paths. -->
     <PathMap>$(MSBuildProjectDirectory)=/Streamify/</PathMap>
     <!-- AutoUpdater.NET still needs WinForms. Trimming hard-fails (NETSDK1175). -->
