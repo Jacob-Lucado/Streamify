@@ -81,6 +81,41 @@
     B.listIdx = ((idx % B.list.length) + B.list.length) % B.list.length;
     load("base", "https://api.soundcloud.com/tracks/" + B.list[B.listIdx], "", play, 0, true);
   }
+  // SoundCloud's player only hands over the first batch of likes. A hidden, muted player walks to the end of the list a
+  // batch at a time (each jump to the last song makes it load the next batch) and adds every song it finds, while the
+  // real player keeps playing. It stops when the list stops growing.
+  var likesGen = 0;
+  function scanLikes(url, gen) {
+    var B = slots.base, C = slots.scan;
+    if (!C) { C = slots.scan = { name: "scan", div: document.createElement("div") }; C.div.className = "slot"; document.body.appendChild(C.div); }
+    C.div.innerHTML = "";
+    var f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media";
+    f.src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent(url) + "&auto_play=false" + OPTS;
+    C.div.appendChild(f);
+    var w = SC.Widget(f), prev = 0, rounds = 0, stale = 0;
+    var stop = function () { try { w.pause(); } catch (x) { } C.div.innerHTML = ""; };
+    w.bind(EV().READY, function () {
+      try { w.setVolume(0); } catch (x) { }
+      var step = function () {
+        if (B.listGen !== gen || !B.list) return stop();
+        w.getSounds(function (list) {
+          var ids = (list || []).map(function (x) { return x && x.id; }).filter(Boolean);
+          if (ids.length > B.list.length) {
+            var cur = B.list[B.listIdx], seen = {}, merged = [];
+            ids.concat(B.list).forEach(function (id) { if (!seen[id]) { seen[id] = 1; merged.push(id); } });
+            B.list = merged; var at = merged.indexOf(cur); if (at >= 0) B.listIdx = at;
+          }
+          stale = ids.length > prev ? 0 : stale + 1;
+          prev = Math.max(prev, ids.length);
+          if (stale < 3 && rounds++ < 120 && ids.length < 5000) {
+            w.skip(Math.max(0, ids.length - 1));
+            setTimeout(function () { try { w.setVolume(0); w.pause(); } catch (x) { } step(); }, 1600);
+          } else stop();
+        });
+      };
+      step();
+    });
+  }
   function nextInList(play) {
     var B = slots.base, n = B.list.length;
     var to = shuffle && n > 1 ? Math.floor(Math.random() * (n - 1)) : B.listIdx + 1;
@@ -92,7 +127,7 @@
   // is caught before its turn). Autoplay only for the streamer's music when asked.
   function load(name, url, ref, autoPlay, skipTo, keepList) {
     var S = slot(name), n = ++S.loadSeq; S.ref = ref || ""; S.ready = false; ending[name] = "";
-    if (name === "base" && !keepList) { S.list = null; S.listIdx = 0; }
+    if (name === "base" && !keepList) { S.list = null; S.listIdx = 0; S.listGen = 0; }
     var done = function () {
       if (n !== S.loadSeq) return;
       if (name === "base" && !keepList && isLikes(url)) {
@@ -100,8 +135,9 @@
         S.w.getSounds(function (list) {
           if (n !== S.loadSeq) return;
           var ids = (list || []).map(function (x) { return x && x.id; }).filter(Boolean);
-          if (ids.length < 2) { S.list = null; bind(S); if (autoPlay) S.w.play(); S.w.getCurrentSound(function (s) { S.ready = true; post({ type: "loaded", slot: name, ref: S.ref, ok: !!s, reason: s ? "" : "missing", sound: soundInfo(s) }); }); return; }
-          S.list = ids; loadTrack(Math.max(0, skipTo || 0), autoPlay);
+          if (ids.length < 1) { S.list = null; bind(S); if (autoPlay) S.w.play(); S.w.getCurrentSound(function (s) { S.ready = true; post({ type: "loaded", slot: name, ref: S.ref, ok: !!s, reason: s ? "" : "missing", sound: soundInfo(s) }); }); return; }
+          S.list = ids; S.listGen = ++likesGen; loadTrack(Math.max(0, skipTo || 0), autoPlay);
+          scanLikes(url, S.listGen);
         });
         return;
       }
