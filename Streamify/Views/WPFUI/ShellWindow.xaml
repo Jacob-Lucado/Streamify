@@ -13,6 +13,7 @@
     Height="500"
     MinWidth="900"
     MinHeight="500"
+    WindowState="Maximized"
     Closing="ShellWindow_Closing"
     DataContext="{Binding RelativeSource={RelativeSource Self}}"
     ExtendsContentIntoTitleBar="True"

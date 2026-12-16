@@ -551,7 +551,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
     private void RestoreFromTray()
     {
         Show();
-        WindowState = WindowState.Normal;
+        WindowState = WindowState.Maximized; // opens full size, same as at startup
         Activate();
     }
 
