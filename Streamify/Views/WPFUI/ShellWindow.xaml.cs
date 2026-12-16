@@ -411,7 +411,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
     private async void ShellWindow_Loaded(object sender, RoutedEventArgs e)
     {
         ApplyMinSizeOverride();
-        Dispatcher.BeginInvoke(ApplyNavigationChrome, DispatcherPriority.Render);
+        _ = Dispatcher.BeginInvoke(ApplyNavigationChrome, DispatcherPriority.Render);
         AppShellBridge.Register(this);
         Title = "Streamify";
 

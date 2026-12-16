@@ -6,7 +6,6 @@ using MetroDialogSettings = Streamify.Util.General.AppDialogSettings;
 using Streamify.Models.Spotify;
 using Streamify.Util.Configuration;
 using Streamify.Util.Core;
-using Streamify.Util.General;
 using SpotifyAPI.Web;
 using SpotifyAPI.Web.Auth;
 using System;

@@ -5,7 +5,6 @@ using MetroDialogSettings = Streamify.Util.General.AppDialogSettings;
 using Microsoft.Win32;
 using Streamify.Models;
 
-using Streamify.Util.General;
 
 using Streamify.Util.Core;
 using Streamify.Util.Core.Twitch;
@@ -571,7 +570,7 @@ namespace Streamify
             {
                 main.Show();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 throw;
             }

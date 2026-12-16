@@ -140,7 +140,7 @@ namespace Streamify.Util.General
                                 }
                                 File.Delete(canvasPath);
                             }
-                            catch (Exception ex)
+                            catch (Exception)
                             {
                             }
 
@@ -148,7 +148,7 @@ namespace Streamify.Util.General
                         {
                             File.Move(canvasTmp, canvasPath);
                         }
-                        catch (Exception ex)
+                        catch (Exception)
                         {
                         }
                         _isWriting = false;

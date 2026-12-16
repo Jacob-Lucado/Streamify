@@ -56,7 +56,7 @@ public static class AppFetchService
         if (_running) return;
         _running = true;
         SyncPearAutoConnect();
-        RunGetCurrentSongAsync();
+        _ = RunGetCurrentSongAsync();
         SetTimer();
         RaiseIdleBackoffChanged();
     }

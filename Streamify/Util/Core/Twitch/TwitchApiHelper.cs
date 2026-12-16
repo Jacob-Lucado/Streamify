@@ -177,7 +177,7 @@ namespace Streamify.Util.Core.Twitch
                         Logger.Log(LogLevel.Info, LogSource.Twitch, $"Reward {result.Data[0].Title} has been {(!isEnabled ? "paused" : "enabled")}.");
                     }
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     Logger.Log(LogLevel.Error, LogSource.Twitch, "Error updating reward");
                 }

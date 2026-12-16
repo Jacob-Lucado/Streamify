@@ -22,7 +22,7 @@ namespace Streamify.Util.General
                 return sb.ToString();
 
             }
-            catch (Exception e)
+            catch (Exception)
             {
                             }
             return sb.ToString();

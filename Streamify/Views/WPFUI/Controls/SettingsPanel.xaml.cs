@@ -3610,7 +3610,7 @@ namespace Streamify.Views.WPFUI.Controls
         private void BtnTestYoutubeApi_OnClick(object sender, RoutedEventArgs e)
         {
             //TODO: Youtube API test
-            TestYoutubeApi();
+            _ = TestYoutubeApi();
         }
 
         private async Task TestYoutubeApi()
