@@ -18,7 +18,7 @@ internal static class GuidedSetup
 {
     public const int CurrentWizardVersion = 3;
     public const string WidgetGalleryUrl = "https://steamvaluechecker.com/overlays";
-    public const string WidgetGeneratorBaseUrl = "https://steamvaluechecker.com/overlays";
+    public const string WidgetGeneratorBaseUrl = "https://steamvaluechecker.com/overlays/";
 
     public static bool ShouldShowWizard()
     {
