@@ -45,7 +45,13 @@ public partial class AboutPage : Page
             string iconPath = App.IsBeta
                 ? "pack://application:,,,/Resources/streamifyBeta.ico"
                 : "pack://application:,,,/Resources/streamify.ico";
-            ImgLogo.Source = new BitmapImage(new Uri(iconPath));
+            // An .ico holds several sizes and BitmapImage takes the first (tiny) one, which looked blurry when scaled up.
+            // Pick the biggest frame instead.
+            var decoder = BitmapDecoder.Create(new Uri(iconPath), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            BitmapFrame best = decoder.Frames[0];
+            foreach (BitmapFrame f in decoder.Frames)
+                if (f.PixelWidth > best.PixelWidth) best = f;
+            ImgLogo.Source = best;
         }
         catch
         {
