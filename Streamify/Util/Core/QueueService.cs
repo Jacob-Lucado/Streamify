@@ -37,7 +37,9 @@ namespace Streamify.Util.Core
 
             try
             {
-                RequestObject response = Json.Deserialize<RequestObject>(result);
+                // Newtonsoft reads the [JsonProperty] names (Swan's reader ignored them and left the request blank).
+                RequestObject response = Newtonsoft.Json.JsonConvert.DeserializeObject<RequestObject>(result) ?? new RequestObject();
+                FillFromPayload(response, payload);
                 response.FullRequester ??= ExtractFullRequester(payload);
                 response.PlayerType = ResolvePlayerType(response.PlayerType, payload);
 
@@ -49,6 +51,30 @@ namespace Streamify.Util.Core
             {
                 Logger.Error(LogSource.Api, "Error while uploading queue", e);
             }
+        }
+
+        /// <summary>
+        /// Anything the server's copy is missing (an older server, or one that only sent back the id) comes from what we sent,
+        /// so a request never shows up as a blank row.
+        /// </summary>
+        private static void FillFromPayload(RequestObject r, string payload)
+        {
+            try
+            {
+                JToken q = JObject.Parse(payload)["queueItem"];
+                if (q == null) return;
+                string Pick(params string[] names) { foreach (string n in names) { string v = (string)q[n]; if (!string.IsNullOrWhiteSpace(v)) return v; } return null; }
+                if (string.IsNullOrWhiteSpace(r.Trackid)) r.Trackid = Pick("trackid", "Trackid");
+                if (string.IsNullOrWhiteSpace(r.Title)) r.Title = Pick("title", "Title");
+                if (string.IsNullOrWhiteSpace(r.Artist)) r.Artist = Pick("artist", "Artist");
+                if (string.IsNullOrWhiteSpace(r.Length)) r.Length = Pick("length", "Length");
+                if (string.IsNullOrWhiteSpace(r.Requester)) r.Requester = Pick("requester", "Requester");
+                if (string.IsNullOrWhiteSpace(r.Albumcover)) r.Albumcover = Pick("albumcover", "Albumcover");
+                if (string.IsNullOrWhiteSpace(r.StreamId)) r.StreamId = Pick("streamId", "StreamId");
+                if (string.IsNullOrWhiteSpace(r.Uuid)) r.Uuid = Settings.Uuid;
+                if (r.Queueid <= 0) r.Queueid = GlobalObjects.ReqList.Count + 1;
+            }
+            catch (Exception) { /* a payload we can't read: keep what the server sent */ }
         }
 
         private static void AddRequestLocally(string payload)
