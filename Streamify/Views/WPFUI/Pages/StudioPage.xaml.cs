@@ -1,4 +1,7 @@
 using Microsoft.Web.WebView2.Core;
+using Newtonsoft.Json.Linq;
+using Streamify.Util.Core.Actions;
+using System.Collections.Generic;
 using Streamify.Util.General;
 using System;
 using System.IO;
@@ -56,6 +59,7 @@ public partial class StudioPage : Page
             var core = Web.CoreWebView2;
             core.Settings.UserAgent += $" StreamifyApp/{GlobalObjects.AppVersion}"; // the site switches to its in-app look when it sees this
             core.Settings.IsStatusBarEnabled = false;
+            core.WebMessageReceived += OnWebMessage; // "Add to OBS" buttons on the overlay pages
             core.Settings.AreDefaultContextMenusEnabled = true;
             core.NavigationStarting += (_, e) =>
             {
@@ -68,7 +72,7 @@ public partial class StudioPage : Page
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
-                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet"))
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet") && !u.AbsolutePath.StartsWith("/lyrics"))
                     core.Navigate(e.Uri);
                 else ShellHelper.OpenUrl(e.Uri);
             };
@@ -87,6 +91,52 @@ public partial class StudioPage : Page
             LoadingText.Text = "The built-in browser couldn't start. Use “Open in browser” below.";
             Logger.Error(LogSource.Core, "Studio page: WebView2 failed to start", ex);
         }
+    }
+
+    /// <summary>
+    /// The site's "Add to OBS" button: drops the overlay into the scene that's live in OBS as a browser source the size
+    /// of the canvas (each overlay places itself), with a name that doesn't clash with anything already there.
+    /// Only for overlay links on steamvaluechecker.com, asked for by a page on steamvaluechecker.com.
+    /// </summary>
+    private async void OnWebMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        JObject m;
+        try { m = JObject.Parse(e.WebMessageAsJson); } catch { return; }
+        if (!Uri.TryCreate(e.Source, UriKind.Absolute, out var from) || !from.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase)) return;
+        if ((string)m["type"] != "obs-add") return;
+        string id = (string)m["id"] ?? "";
+        void Reply(bool ok, string message)
+        {
+            try { Web.CoreWebView2?.PostWebMessageAsJson(new JObject { ["id"] = id, ["ok"] = ok, ["message"] = message }.ToString(Newtonsoft.Json.Formatting.None)); } catch { /* page went away */ }
+        }
+        try
+        {
+            if (!Uri.TryCreate((string)m["url"], UriKind.Absolute, out var link) || link.Scheme != "https" || !link.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase))
+            { Reply(false, "That isn't an overlay link."); return; }
+            string name = new string(((string)m["name"] ?? "").Where(c => !char.IsControl(c)).Take(60).ToArray()).Trim();
+            if (name.Length == 0) name = "Streamify overlay";
+            if (!Obs.Connected)
+            {
+                var d = ActionEngine.Data;
+                string err = await Obs.ConnectAsync(d.ObsHost, d.ObsPort, d.ObsPassword);
+                if (err != null) { Reply(false, err + " Set up the OBS connection on the Actions page."); return; }
+            }
+            var video = await Obs.Request("GetVideoSettings");
+            int w = video["baseWidth"]?.Value<int>() ?? 1920, h = video["baseHeight"]?.Value<int>() ?? 1080;
+            var cur = await Obs.Request("GetCurrentProgramScene");
+            string scene = (string)cur["currentProgramSceneName"] ?? (string)cur["sceneName"];
+            if (string.IsNullOrEmpty(scene)) { Reply(false, "OBS didn't say which scene is live."); return; }
+            var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if ((await Obs.Request("GetInputList"))["inputs"] is JArray inputs) foreach (var i in inputs) taken.Add((string)i["inputName"] ?? "");
+            string final = name; for (int n = 2; taken.Contains(final); n++) final = $"{name} {n}";
+            await Obs.Request("CreateInput", new JObject
+            {
+                ["sceneName"] = scene, ["inputName"] = final, ["inputKind"] = "browser_source", ["sceneItemEnabled"] = true,
+                ["inputSettings"] = new JObject { ["url"] = link.ToString(), ["width"] = w, ["height"] = h, ["reroute_audio"] = false, ["shutdown"] = false, ["restart_when_active"] = false }
+            });
+            Reply(true, $"Added “{final}” to {scene} in OBS.");
+        }
+        catch (Exception ex) { Reply(false, ex.Message); }
     }
 
     /// <summary>The tab for the page that's showing gets the accent color.</summary>
