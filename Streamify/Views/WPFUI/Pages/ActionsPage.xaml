@@ -4,16 +4,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="Actions"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ScrollViewer.CanContentScroll="False"
     ScrollViewer.VerticalScrollBarVisibility="Disabled">
-    <DockPanel Margin="18,12,18,12">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-            <StackPanel x:Name="Tabs" DockPanel.Dock="Right" Orientation="Horizontal" />
-            <StackPanel>
-                <TextBlock FontSize="24" FontWeight="SemiBold" Text="Actions" />
-                <TextBlock Opacity="0.7" Text="When something happens on stream, do something. Chat commands, follows, raids, song changes, timers and hotkeys can send chat messages, play sounds, switch OBS scenes, control your music and more." TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" />
-            </StackPanel>
-        </DockPanel>
+    <DockPanel Margin="24,16,24,16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock FontSize="28" FontWeight="SemiBold" Text="Actions" />
+            <TextBlock Margin="0,4,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="When something happens on stream, do something: chat commands, follows, raids, song changes, timers and hotkeys can send messages, play sounds, switch OBS scenes and control your music." TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left" />
+            <StackPanel x:Name="Tabs" Orientation="Horizontal" />
+        </StackPanel>
         <Grid x:Name="Body" />
     </DockPanel>
 </Page>

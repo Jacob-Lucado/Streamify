@@ -385,7 +385,17 @@ namespace Streamify.Util.Core.Actions
             "counter" => new StreamAction { Name = "Death counter", Triggers = { new() { Kind = "command", Value = "!death", Who = "mods" } }, Steps = { new() { Kind = "setglobal", A = "deaths", B = "+1" }, new() { Kind = "chat", A = "☠ Deaths so far: %global:deaths%" } } },
             _ => new StreamAction()
         };
-        public static readonly (string id, string name)[] Templates = { ("song", "!song command"), ("raid", "Thank raiders + shoutout"), ("follow", "Welcome followers"), ("sub", "Thank subs and gifts"), ("hydrate", "Hydrate reminder"), ("dice", "!roll dice"), ("counter", "Death counter (!death)"), ("brb", "BRB hotkey (OBS scene + pause music)") };
+        public static readonly (string id, string name, string blurb, string icon)[] Templates =
+        {
+            ("song", "!song command", "Viewers type !song and get the current song and artist.", "MusicNote224"),
+            ("raid", "Thank raiders", "Thanks the raider in chat, then gives them a shoutout.", "Rocket24"),
+            ("follow", "Welcome followers", "A thank-you in chat for every new follower.", "PersonAdd24"),
+            ("sub", "Thank subs and gifts", "Thanks subs, resubs and gifted subs.", "Star24"),
+            ("hydrate", "Hydrate reminder", "A friendly reminder in chat every 45 minutes while you're live.", "Drop24"),
+            ("dice", "!roll dice", "Rolls a die for whoever asks.", "Games24"),
+            ("counter", "Death counter", "Mods type !death and the count goes up and shows in chat.", "NumberSymbol24"),
+            ("brb", "BRB hotkey", "Ctrl+Shift+B switches OBS to your BRB scene and pauses the music.", "Keyboard24"),
+        };
     }
 
     /// <summary>Global keyboard shortcuts for the "Keyboard shortcut" trigger. They work while a game has focus.</summary>

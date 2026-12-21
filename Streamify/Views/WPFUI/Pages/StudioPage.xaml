@@ -5,41 +5,27 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
     Title="Studio"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ScrollViewer.CanContentScroll="False"
     ScrollViewer.VerticalScrollBarVisibility="Disabled">
-    <Grid Margin="0,0,0,0">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="200" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Padding="8,12" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="12,8" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Margin="8,0,0,10" FontSize="18" FontWeight="SemiBold" Text="Studio" />
-                <TextBlock DockPanel.Dock="Top" Margin="8,0,8,12" FontSize="12" Opacity="0.7" TextWrapping="Wrap" Text="Your overlays, song requests and account from Steam Value Checker. Sign in once and you stay signed in." />
-                <StackPanel DockPanel.Dock="Bottom">
-                    <ui:Button x:Name="BtnOpenBrowser" Margin="0,4,0,0" HorizontalAlignment="Stretch" Appearance="Transparent" Content="Open in browser" Icon="{ui:SymbolIcon Open24}" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,14,0">
+                    <ui:Button x:Name="BtnBack" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowLeft24}" ToolTip="Back" />
+                    <ui:Button x:Name="BtnForward" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowRight24}" ToolTip="Forward" />
+                    <ui:Button x:Name="BtnReload" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Reload" />
                 </StackPanel>
-                <ListBox x:Name="Sections" Background="Transparent" BorderThickness="0" />
+                <ui:Button x:Name="BtnOpenBrowser" DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Open24}" Content="Open in browser" />
+                <StackPanel x:Name="Sections" Orientation="Horizontal" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
-        <DockPanel Grid.Column="1">
-            <Border DockPanel.Dock="Top" Padding="10,6" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                        <ui:Button x:Name="BtnBack" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowLeft24}" ToolTip="Back" />
-                        <ui:Button x:Name="BtnForward" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowRight24}" ToolTip="Forward" />
-                        <ui:Button x:Name="BtnReload" Margin="0,0,10,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Reload" />
-                    </StackPanel>
-                    <TextBlock x:Name="TxtTitle" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                </DockPanel>
-            </Border>
-            <Grid>
-                <wv2:WebView2 x:Name="Web" DefaultBackgroundColor="Transparent" />
-                <StackPanel x:Name="Loading" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <ui:ProgressRing IsIndeterminate="True" />
-                    <TextBlock x:Name="LoadingText" Margin="0,12,0,0" HorizontalAlignment="Center" Opacity="0.7" Text="Loading…" />
-                </StackPanel>
-            </Grid>
-        </DockPanel>
-    </Grid>
+        <Grid>
+            <wv2:WebView2 x:Name="Web" DefaultBackgroundColor="Transparent" />
+            <StackPanel x:Name="Loading" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ui:ProgressRing IsIndeterminate="True" />
+                <TextBlock x:Name="LoadingText" Margin="0,12,0,0" HorizontalAlignment="Center" Opacity="0.7" Text="Loading…" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
 </Page>

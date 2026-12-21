@@ -20,11 +20,11 @@ public partial class StudioPage : Page
     // music and account only: everything here is about Streamify and your sign-in
     private static readonly (string label, string path)[] Pages =
     {
-        ("🎵  Streamify", "/streamify"),
-        ("🧩  Overlays", "/overlays"),
-        ("🎙  Song requests", "/requests"),
-        ("🔗  Connections", "/connect"),
-        ("⚙  Account", "/profile"),
+        ("Streamify", "/streamify"),
+        ("Overlays", "/overlays"),
+        ("Song requests", "/requests"),
+        ("Connections", "/connect"),
+        ("Account", "/profile"),
     };
     private static string _lastPath = "/streamify";
     private bool _ready;
@@ -32,8 +32,12 @@ public partial class StudioPage : Page
     public StudioPage()
     {
         InitializeComponent();
-        foreach (var (label, path) in Pages) Sections.Items.Add(new ListBoxItem { Content = label, Tag = path, Padding = new Thickness(10, 8, 10, 8) });
-        Sections.SelectionChanged += (_, _) => { if (Sections.SelectedItem is ListBoxItem i && i.Tag is string p) Go(p); };
+        foreach (var (label, path) in Pages)
+        {
+            var b = new Wpf.Ui.Controls.Button { Content = label, Tag = path, Margin = new Thickness(0, 0, 6, 0), Appearance = Wpf.Ui.Controls.ControlAppearance.Transparent };
+            b.Click += (_, _) => Go(path);
+            Sections.Children.Add(b);
+        }
         BtnBack.Click += (_, _) => { if (_ready && Web.CanGoBack) Web.GoBack(); };
         BtnForward.Click += (_, _) => { if (_ready && Web.CanGoForward) Web.GoForward(); };
         BtnReload.Click += (_, _) => { if (_ready) Web.Reload(); };
@@ -53,7 +57,6 @@ public partial class StudioPage : Page
             core.Settings.UserAgent += $" StreamifyApp/{GlobalObjects.AppVersion}"; // the site switches to its in-app look when it sees this
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = true;
-            core.DocumentTitleChanged += (_, _) => TxtTitle.Text = (core.DocumentTitle ?? "").Replace(" | Steam Value Checker", "").Replace(" - Steam Value Checker", "");
             core.NavigationStarting += (_, e) =>
             {
                 // the site and the sign-in pages it uses (Discord, Twitch, Steam) stay in here; anything else opens in your browser
@@ -74,11 +77,10 @@ public partial class StudioPage : Page
                 Loading.Visibility = Visibility.Collapsed;
                 if (!e.IsSuccess) { Loading.Visibility = Visibility.Visible; LoadingText.Text = "Couldn't reach steamvaluechecker.com. Check your connection and press reload."; }
                 if (Web.Source != null && Web.Source.Host.EndsWith("steamvaluechecker.com")) _lastPath = Web.Source.PathAndQuery;
+                Highlight();
             };
             _ready = true;
-            int idx = Array.FindIndex(Pages, p => _lastPath.StartsWith(p.path));
-            Sections.SelectedIndex = idx >= 0 ? idx : 0;
-            if (idx < 0) Go(_lastPath);
+            Go(Array.Exists(Pages, p => _lastPath.StartsWith(p.path)) ? _lastPath : Pages[0].path);
         }
         catch (Exception ex)
         {
@@ -87,9 +89,17 @@ public partial class StudioPage : Page
         }
     }
 
+    /// <summary>The tab for the page that's showing gets the accent color.</summary>
+    private void Highlight()
+    {
+        foreach (Wpf.Ui.Controls.Button b in Sections.Children)
+            b.Appearance = _lastPath.StartsWith((string)b.Tag) ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
+    }
+
     private void Go(string path)
     {
-        if (!_ready) { _lastPath = path; return; }
+        _lastPath = path; Highlight();
+        if (!_ready) return;
         Loading.Visibility = Visibility.Visible; LoadingText.Text = "Loading…";
         Web.CoreWebView2.Navigate(Site + path);
     }

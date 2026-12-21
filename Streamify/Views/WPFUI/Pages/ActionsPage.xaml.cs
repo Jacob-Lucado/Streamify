@@ -36,7 +36,7 @@ public partial class ActionsPage : Page
         _saveSoon.Tick += (_, _) => { _saveSoon.Stop(); ActionEngine.Save(); Hotkeys.Register(); };
         foreach (var (id, label) in new[] { ("actions", "Actions"), ("feed", "Event feed"), ("vars", "Variables"), ("obs", "OBS"), ("api", "Stream Deck & API") })
         {
-            var b = new Button { Content = label, Margin = new Thickness(4, 0, 0, 0), Tag = id };
+            var b = new Button { Content = label, Margin = new Thickness(0, 0, 6, 0), Tag = id, Padding = new Thickness(14, 6, 14, 6) };
             b.Click += (_, _) => { _tab = id; Draw(); };
             Tabs.Children.Add(b);
         }
@@ -48,7 +48,7 @@ public partial class ActionsPage : Page
 
     private void Draw()
     {
-        foreach (Button b in Tabs.Children) b.Appearance = (string)b.Tag == _tab ? ControlAppearance.Primary : ControlAppearance.Secondary;
+        foreach (Button b in Tabs.Children) b.Appearance = (string)b.Tag == _tab ? ControlAppearance.Primary : ControlAppearance.Transparent;
         Body.Children.Clear(); Body.ColumnDefinitions.Clear();
         switch (_tab)
         {
@@ -63,7 +63,7 @@ public partial class ActionsPage : Page
     // ---------- helpers ----------
     private static ScrollViewer Scroll(UIElement e) => new() { Content = e, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private static TextBlock H(string t, double size = 16) => new() { Text = t, FontSize = size, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) };
-    private static TextBlock Note(string t) => new() { Text = t, Opacity = 0.7, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+    private static TextBlock Note(string t) { var x = new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) }; x.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush"); return x; }
     private static Card Card(UIElement c) => new() { Content = c, Margin = new Thickness(0, 0, 0, 10), Padding = new Thickness(14) };
     private static StackPanel Row(params UIElement[] kids) { var s = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 4) }; foreach (var k in kids) if (k != null) s.Children.Add(k); return s; }
     private static Button Btn(string text, Action click, bool primary = false) { var b = new Button { Content = text, Margin = new Thickness(0, 0, 6, 0), Appearance = primary ? ControlAppearance.Primary : ControlAppearance.Secondary }; b.Click += (_, _) => click(); return b; }
@@ -88,26 +88,56 @@ public partial class ActionsPage : Page
     private static IEnumerable<(string, string)> Grouped(Catalog.Kind[] kinds) => kinds.Select(k => (k.Id, $"{k.Group}: {k.Name}"));
 
     // ---------- the actions list and editor ----------
+    private void AddTemplate(string id) { var a = ActionEngine.Template(id); ActionEngine.Data.Actions.Add(a); _sel = a; Changed(); Draw(); }
+
+    /// <summary>First visit: a gallery of ready-made actions instead of an empty list.</summary>
+    private UIElement Gallery(bool firstTime)
+    {
+        var s = new StackPanel();
+        if (firstTime)
+        {
+            s.Children.Add(new TextBlock { Text = "Start with one of these", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            s.Children.Add(Note("Each one is a working action you can change. Or start from scratch."));
+        }
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 8, 0, 8) };
+        foreach (var (id, name, blurb, icon) in ActionEngine.Templates)
+        {
+            var c = new CardAction { Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(14), VerticalAlignment = VerticalAlignment.Stretch, IsChevronVisible = false };
+            if (Enum.TryParse<SymbolRegular>(icon, out var sym)) c.Icon = new SymbolIcon { Symbol = sym, FontSize = 26 };
+            var body = new StackPanel();
+            body.Children.Add(new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, FontSize = 14 });
+            body.Children.Add(Note(blurb));
+            c.Content = body;
+            c.Click += (_, _) => AddTemplate(id);
+            grid.Children.Add(c);
+        }
+        s.Children.Add(grid);
+        if (firstTime) s.Children.Add(Row(Btn("+ Start from scratch", () => { var a = new StreamAction(); a.Triggers.Add(new ActionTrigger()); a.Steps.Add(new ActionStep()); ActionEngine.Data.Actions.Add(a); _sel = a; Changed(); Draw(); }, true), Btn("Import a file", Import)));
+        return s;
+    }
+
     private void ActionsView()
     {
+        if (ActionEngine.Data.Actions.Count == 0) { Body.Children.Add(Scroll(Gallery(true))); return; }
         Body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(290) });
         Body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var left = new DockPanel { Margin = new Thickness(0, 0, 14, 0) };
         var tools = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         tools.Children.Add(Btn("+ New", () => { var a = new StreamAction(); a.Triggers.Add(new ActionTrigger()); a.Steps.Add(new ActionStep()); ActionEngine.Data.Actions.Add(a); _sel = a; Changed(); Draw(); }, true));
-        var tpl = new ComboBox { Width = 160, Margin = new Thickness(0, 0, 6, 0) };
-        tpl.Items.Add(new ComboBoxItem { Content = "From a template…", IsEnabled = false });
-        foreach (var (id, name) in ActionEngine.Templates) tpl.Items.Add(new ComboBoxItem { Content = name, Tag = id });
-        tpl.SelectedIndex = 0;
-        tpl.SelectionChanged += (_, _) => { if (tpl.SelectedItem is ComboBoxItem { Tag: string id }) { var a = ActionEngine.Template(id); ActionEngine.Data.Actions.Add(a); _sel = a; Changed(); Draw(); } };
+        var tpl = new Button { Content = "Templates", Margin = new Thickness(0, 0, 6, 0) };
+        tpl.Click += (_, _) =>
+        {
+            var m = new ContextMenu();
+            foreach (var (id, name, _, _) in ActionEngine.Templates) { var mi = new MenuItem { Header = name }; mi.Click += (_, _) => AddTemplate(id); m.Items.Add(mi); }
+            m.PlacementTarget = tpl; m.IsOpen = true;
+        };
         tools.Children.Add(tpl);
         tools.Children.Add(Btn("Import", Import)); tools.Children.Add(Btn("Export", Export));
         DockPanel.SetDock(tools, Dock.Top); left.Children.Add(tools);
         var list = new StackPanel();
-        if (ActionEngine.Data.Actions.Count == 0) list.Children.Add(Note("No actions yet. Start with a template, like the !song command or a thank-you for raids."));
         foreach (var a in ActionEngine.Data.Actions.OrderBy(x => x.Group).ThenBy(x => x.Name))
         {
-            var item = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 4), Appearance = a == _sel ? ControlAppearance.Primary : ControlAppearance.Secondary };
+            var item = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(12, 9, 12, 9), Appearance = a == _sel ? ControlAppearance.Primary : ControlAppearance.Secondary };
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = (a.Enabled ? "" : "⏸ ") + a.Name, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = string.Join(" · ", a.Triggers.Select(t => Catalog.Name(Catalog.Triggers, t.Kind) + (string.IsNullOrWhiteSpace(t.Value) ? "" : " " + t.Value)).Take(2)), FontSize = 11, Opacity = 0.75, TextTrimming = TextTrimming.CharacterEllipsis });
