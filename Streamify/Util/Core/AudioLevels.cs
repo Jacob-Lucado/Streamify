@@ -22,6 +22,7 @@ namespace Streamify.Util.Core
     {
         // The overlay's clock: a frame every 1024 samples at 48 kHz (about 21 ms), whatever rate the sound card really uses.
         private const int Bands = 24, Fft = 2048;
+        public const string LocalChannel = "/ws/levels";
         private const double FrameMs = 1024.0 / 48000.0 * 1000.0;
         private static readonly object Gate = new();
         private static readonly List<byte> Pending = new();
@@ -56,7 +57,16 @@ namespace Streamify.Util.Core
             {
                 try
                 {
-                    if (!Settings.SoundLevels || string.IsNullOrEmpty(Settings.StreamifyApiKey)) { StopCapture(); _watching = false; await Task.Delay(10_000, ct).ConfigureAwait(false); continue; }
+                    // an overlay in OBS on this PC listens on the local server and gets every frame the moment it's measured
+                    bool local = Settings.SoundLevels && GlobalObjects.WebServer.ClientCount(LocalChannel) > 0;
+                    if (!Settings.SoundLevels || string.IsNullOrEmpty(Settings.StreamifyApiKey))
+                    {
+                        if (local && !_watching) StartCapture();
+                        if (!local && _watching) StopCapture();
+                        _watching = local;
+                        await Task.Delay(local ? 1000 : 3000, ct).ConfigureAwait(false);
+                        continue;
+                    }
                     string d; long f;
                     lock (Gate) { d = Convert.ToBase64String(Pending.ToArray()); f = _sentFrom; Pending.Clear(); _sentFrom = _frame; }
                     // m is where the overlay's clock stands now, so it can space these frames out evenly instead of in one burst
@@ -64,11 +74,13 @@ namespace Streamify.Util.Core
                     string answer = await StreamifyApi.PostLevelsAsync(body).ConfigureAwait(false);
                     bool watch = false;
                     try { watch = !string.IsNullOrEmpty(answer) && JObject.Parse(answer).Value<bool>("watch"); } catch { }
-                    if (watch && !_watching) StartCapture();
-                    if (!watch && _watching) StopCapture();
-                    _watching = watch;
-                    // no answer (not signed in yet, offline, site busy) waits longer, so this can never add load when things are struggling
-                    await Task.Delay(watch ? 150 : string.IsNullOrEmpty(answer) ? 30_000 : 5000, ct).ConfigureAwait(false);
+                    bool want = watch || local;
+                    if (want && !_watching) StartCapture();
+                    if (!want && _watching) StopCapture();
+                    _watching = want;
+                    // no answer (not signed in yet, offline, site busy) waits longer, so this can never add load when things are struggling.
+                    // With a local listener the loop wakes every second so it notices quickly when OBS closes.
+                    await Task.Delay(watch ? 150 : local ? 1000 : string.IsNullOrEmpty(answer) ? 30_000 : 5000, ct).ConfigureAwait(false);
                 }
                 catch (TaskCanceledException) { return; }
                 catch (Exception e) { Logger.Warning(LogSource.Core, $"Sound levels: {e.Message}"); await Task.Delay(10_000, ct).ConfigureAwait(false); }
@@ -140,6 +152,7 @@ namespace Streamify.Util.Core
                 double v = mag / Math.Max(Peak[b], 0.02);
                 frame[b] = (byte)Math.Clamp((int)(Math.Pow(v, 0.8) * 255), 0, 255);
             }
+            GlobalObjects.WebServer.BroadcastBytesNoWait(LocalChannel, frame); // straight to overlays on this PC, no waiting
             lock (Gate)
             {
                 if (Pending.Count < Bands * 40) Pending.AddRange(frame);

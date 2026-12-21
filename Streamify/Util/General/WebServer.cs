@@ -533,6 +533,23 @@ namespace Streamify.Util.General
             }
         }
 
+        /// <summary>How many overlays or tools are connected to a channel right now (sound levels only run while someone listens).</summary>
+        public int ClientCount(string path) => ChannelClients.TryGetValue(path, out var c) ? c.Count(kv => kv.Value.State == WebSocketState.Open) : 0;
+
+        /// <summary>Sends raw bytes to everyone on a channel, skipping anyone who's still busy with the last message (for sound levels, where only the newest frame matters).</summary>
+        public void BroadcastBytesNoWait(string path, byte[] data)
+        {
+            if (!ChannelClients.TryGetValue(path, out var clients)) return;
+            foreach (var pair in clients.ToArray())
+            {
+                if (pair.Value.State != WebSocketState.Open) { clients.TryRemove(pair.Key, out _); continue; }
+                if (!SendingNow.TryAdd(pair.Key, 0)) continue;
+                _ = pair.Value.SendAsync(data, WebSocketMessageType.Binary, true, CancellationToken.None)
+                    .ContinueWith(_ => SendingNow.TryRemove(pair.Key, out byte _b));
+            }
+        }
+        private static readonly ConcurrentDictionary<Guid, byte> SendingNow = new();
+
         public async Task BroadcastToChannelAsync(string path, string message)
         {
             if (!ChannelClients.TryGetValue(path, out ConcurrentDictionary<Guid, WebSocket> clients))
