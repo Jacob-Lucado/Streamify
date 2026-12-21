@@ -1493,6 +1493,9 @@ namespace Streamify.Util.Configuration
         public bool Systray { get; set; }
         public bool VrChatChatbox { get; set; }
         public bool VrNotifications { get; set; }
+        public bool SoundLevels { get; set; } = true;
+        public bool DiscordPresence { get; set; }
+        public string DiscordAppId { get; set; } = "";
         public bool Telemetry { get; set; }
         public bool TwAutoConnect { get; set; } = true;
         public bool TwSrCommand { get; set; }

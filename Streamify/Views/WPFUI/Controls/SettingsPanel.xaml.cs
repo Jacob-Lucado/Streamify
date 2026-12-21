@@ -413,6 +413,8 @@ namespace Streamify.Views.WPFUI.Controls
             ChbxMinimizeSystray.IsChecked = Settings.Systray;
             TglVrChatbox.IsChecked = Settings.VrChatChatbox;
             TglVrNotify.IsChecked = Settings.VrNotifications;
+            TglSoundLevels.IsChecked = Settings.SoundLevels;
+            TglDiscordPresence.IsChecked = Settings.DiscordPresence;
             ChbxOpenQueueOnStartup.IsChecked = Settings.OpenQueueOnStartup;
             if (TglOpenQueuePopOutOnStartup != null)
                 TglOpenQueuePopOutOnStartup.IsChecked = Settings.OpenQueuePopOutOnStartup;
@@ -1181,6 +1183,14 @@ namespace Streamify.Views.WPFUI.Controls
                 return;
             Settings.VrChatChatbox = TglVrChatbox.IsChecked == true;
             Settings.VrNotifications = TglVrNotify.IsChecked == true;
+        }
+
+        private void TglExtras_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (IgnoreControlEvents)
+                return;
+            Settings.SoundLevels = TglSoundLevels.IsChecked == true;
+            Settings.DiscordPresence = TglDiscordPresence.IsChecked == true;
         }
 
         private void BtnVrTest_Click(object sender, RoutedEventArgs e) => Util.Core.VrBridge.Test();

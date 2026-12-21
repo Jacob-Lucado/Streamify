@@ -158,6 +158,7 @@
     <PackageReference Include="SpotifyAPI.Web.Auth">
       <Version>7.4.2</Version>
     </PackageReference>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="System.Management" Version="11.0.0" />
     <PackageReference Include="TwitchLib.Api">
       <Version>3.11.0</Version>

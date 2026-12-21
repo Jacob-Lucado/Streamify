@@ -925,6 +925,24 @@ namespace Streamify.Util.Configuration
         }
 
         /// <summary>Show song changes and requests as XSOverlay pop-ups in the headset.</summary>
+        public static bool SoundLevels
+        {
+            get => CurrentConfig.AppConfig.SoundLevels;
+            set { CurrentConfig.AppConfig.SoundLevels = value; ConfigHandler.WriteConfig(ConfigTypes.AppConfig, CurrentConfig.AppConfig); }
+        }
+
+        public static bool DiscordPresence
+        {
+            get => CurrentConfig.AppConfig.DiscordPresence;
+            set { CurrentConfig.AppConfig.DiscordPresence = value; ConfigHandler.WriteConfig(ConfigTypes.AppConfig, CurrentConfig.AppConfig); }
+        }
+
+        public static string DiscordAppId
+        {
+            get => CurrentConfig.AppConfig.DiscordAppId ?? "";
+            set { CurrentConfig.AppConfig.DiscordAppId = value ?? ""; ConfigHandler.WriteConfig(ConfigTypes.AppConfig, CurrentConfig.AppConfig); }
+        }
+
         public static bool VrNotifications
         {
             get => CurrentConfig.AppConfig.VrNotifications;
@@ -1662,6 +1680,9 @@ namespace Streamify.Util.Configuration
                 Systray = GetSystray(),
                 VrChatChatbox = CurrentConfig.AppConfig.VrChatChatbox,
                 VrNotifications = CurrentConfig.AppConfig.VrNotifications,
+                SoundLevels = CurrentConfig.AppConfig.SoundLevels,
+                DiscordPresence = CurrentConfig.AppConfig.DiscordPresence,
+                DiscordAppId = CurrentConfig.AppConfig.DiscordAppId,
                 Telemetry = GetTelemetry(),
                 Theme = GetTheme(),
                 WindowBackdrop = GetWindowBackdrop(),
