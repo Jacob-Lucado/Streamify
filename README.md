@@ -23,19 +23,22 @@ Streamify sits next to your music player while you stream. It shows what's playi
 
 - **Now playing** from Spotify, SoundCloud, YouTube Music (Pear Desktop or YTM Desktop), anything that shows up in Windows' media controls, foobar2000, VLC and browser tabs.
 - **Song requests** from Twitch chat (`!sr`) and channel point rewards, with a queue, vote skip, limits per user level and a blocklist.
-- **Overlays** in [Overlay studio](https://steamvaluechecker.com/overlays) on Steam Value Checker: *Now playing* and *Song requests*, in the same themes as the rest of your overlays. Text and cover files for OBS still work too.
+- **Overlays** in [Overlay studio](https://steamvaluechecker.com/overlays) on Steam Value Checker: a now-playing card in 23 looks, synced lyrics, a full-screen visualizer and a camera frame that move to the music you actually hear, your Twitch chat as little dancing characters, a hype meter, song votes, request alerts, an up next countdown and end-of-stream credits. 13 theme packs style them all to match. Text and cover files for OBS still work too.
+- **Studio** inside the app: your Streamify page and every overlay, with **Add to OBS** dropping any of them straight into your live scene.
+- **Actions**, Streamer.bot style: triggers (follows, subs, raids, cheers, redemptions, chat, song changes, hotkeys, timers) that run steps like OBS scene and source changes, chat messages and sounds.
+- **Discord presence** that shows what you're listening to.
 - **Your Streamify page** on [steamvaluechecker.com/streamify](https://steamvaluechecker.com/streamify): what's playing, the queue, your top songs and requesters, and a day-by-day recap of every stream.
 - **Cloud sync** of your settings, so a second PC is set up in seconds.
 - **A local API** (HTTP + WebSocket) for your own overlays and tools like Streamer.bot.
 
-Everything is free. There's nothing to unlock.
+Everything in the app is free. A supporter pass on Steam Value Checker adds a few extra overlay looks.
 
 ## Getting started
 
 1. Download `Streamify.zip` from the [latest release](https://github.com/Jacob-Lucado/Streamify/releases/latest), unzip it anywhere and run `Streamify.exe`.
 2. The setup guide walks you through your music source and Twitch.
-3. On [your Streamify page](https://steamvaluechecker.com/streamify), make a token and paste it into **Settings → Config → Streamify token**. Turn on **Upload song info** under **Settings → Output**.
-4. Add the Streamify overlays in [Overlay studio](https://steamvaluechecker.com/overlays) and paste their links into OBS as Browser sources.
+3. Click **Sign in** (Settings → Config). Streamify shows a code and opens steamvaluechecker.com; check it matches and click **Link this PC**. Turn on **Upload song info** under **Settings → Output**.
+4. Open **Studio** in the app, pick a theme pack, and use **Add to OBS** on the overlays you want (or copy their links into OBS as Browser sources).
 
 Moving over from Songify? Copy your `.yaml` settings files from Songify's folder into Streamify's folder before the first start. Your Spotify, Twitch, command and reward settings come with them.
 
@@ -49,7 +52,7 @@ You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet build Streamify.sln -c Release
 ```
 
-Releases are built by the **Release** workflow: push a tag like `v2.2.0` and it publishes `Streamify.zip` and `update.xml` to a GitHub release. Streamify's built-in updater reads that through steamvaluechecker.com.
+Releases are built by the **Release** workflow: run it with a tag like `v1.0.26` and it publishes `Streamify.exe`, `Streamify.zip` and `update.xml` to a GitHub release. Streamify's built-in updater reads that through steamvaluechecker.com.
 
 ## Credits and license
 
