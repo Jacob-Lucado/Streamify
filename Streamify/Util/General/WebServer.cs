@@ -79,7 +79,10 @@ namespace Streamify.Util.General
             ["sr_enable"] = HandleSrEnableAsync,
             ["sr_disable"] = HandleSrDisableAsync,
             ["sr_open"] = HandleSrEnableAsync,
-            ["sr_close"] = HandleSrDisableAsync
+            ["sr_close"] = HandleSrDisableAsync,
+            // Actions: {"action":"run_action","data":{"name":"BRB scene"}} from a Stream Deck, Touch Portal or any script
+            ["run_action"] = c => Task.FromResult(Streamify.Util.Core.Actions.ActionEngine.RunByName(c.Data?["name"]?.ToString() ?? "", null, "Called from the local API") ? "Action started." : "No action with that name."),
+            ["list_actions"] = c => Task.FromResult(string.Join(", ", Streamify.Util.Core.Actions.ActionEngine.Data.Actions.Select(a => a.Name)))
         };
 
         private static readonly Lazy<byte[]> WebSocketDocsHtmlBytes = new Lazy<byte[]>(LoadWebSocketDocsHtmlBytes);
@@ -686,6 +689,13 @@ namespace Streamify.Util.General
             }
 
             return $"Unknown action: {command.Action}";
+        }
+
+        /// <summary>Runs one of the built-in commands (skip, play_pause, vol_set, queue_add…) from inside the app, for Actions.</summary>
+        public static async Task<string> RunCommandAsync(string action, Newtonsoft.Json.Linq.JObject data = null)
+        {
+            if (!CommandMap.TryGetValue(action, out CommandHandler handler)) return $"Unknown action: {action}";
+            return await handler(new WebSocketCommand { Action = action, Data = data });
         }
 
         // ---- Command Handlers ----

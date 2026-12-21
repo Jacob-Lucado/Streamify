@@ -485,6 +485,18 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Actions"
+                    TargetPageTag="actions"
+                    TargetPageType="{x:Type pages:ActionsPage}"
+                    ToolTip="Automations: chat commands, alerts, OBS control, timers and hotkeys">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon
+                            Style="{StaticResource NavSymbolIconStyle}"
+                            Symbol="Flash24"
+                            ToolTip="{Binding Content, RelativeSource={RelativeSource AncestorType=ui:NavigationViewItem}}" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Studio"
                     TargetPageTag="studio"
                     TargetPageType="{x:Type pages:StudioPage}"

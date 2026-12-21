@@ -36,7 +36,8 @@ namespace Streamify.Util.Core.Twitch
         {
             Broadcaster,
             BroadcasterAndUser,
-            BroadcasterAndModerator
+            BroadcasterAndModerator,
+            ToBroadcaster
         }
 
         private readonly struct ManagedWebsocketSubscriptionDefinition
@@ -58,6 +59,12 @@ namespace Streamify.Util.Core.Twitch
 
         private static readonly ManagedWebsocketSubscriptionDefinition[] ManagedWebsocketSubscriptions =
         {
+            // for Actions: follows, subs, gifts, resubs and raids
+            new ManagedWebsocketSubscriptionDefinition("channel.follow", "2", ManagedSubscriptionConditionKind.BroadcasterAndModerator),
+            new ManagedWebsocketSubscriptionDefinition("channel.subscribe", "1", ManagedSubscriptionConditionKind.Broadcaster),
+            new ManagedWebsocketSubscriptionDefinition("channel.subscription.gift", "1", ManagedSubscriptionConditionKind.Broadcaster),
+            new ManagedWebsocketSubscriptionDefinition("channel.subscription.message", "1", ManagedSubscriptionConditionKind.Broadcaster),
+            new ManagedWebsocketSubscriptionDefinition("channel.raid", "1", ManagedSubscriptionConditionKind.ToBroadcaster),
             // broadcaster_user_id + moderator_user_id
             new ManagedWebsocketSubscriptionDefinition(
                 "channel.channel_points_custom_reward_redemption.add",
@@ -132,10 +139,17 @@ namespace Streamify.Util.Core.Twitch
             _eventSubWebsocketClient.ChannelPollProgress += EventSubWebsocketClientOnChannelPollProgress;
             _eventSubWebsocketClient.ChannelPollEnd += _eventSubWebsocketClient_ChannelPollEnd;
             _eventSubWebsocketClient.UnknownEventSubNotification += OnUnknownEventSubNotification;
+            _eventSubWebsocketClient.ChannelFollow += (_, a) => { var e = a.Payload.Event; Actions.ActionEngine.AddFeed("💜", $"{e.UserName} followed"); Actions.ActionEngine.Fire("follow", new() { ["user"] = e.UserName }); return Task.CompletedTask; };
+            _eventSubWebsocketClient.ChannelSubscribe += (_, a) => { var e = a.Payload.Event; if (e.IsGift) return Task.CompletedTask; Actions.ActionEngine.AddFeed("⭐", $"{e.UserName} subscribed", Tier(e.Tier)); Actions.ActionEngine.Fire("sub", new() { ["user"] = e.UserName, ["tier"] = Tier(e.Tier) }); return Task.CompletedTask; };
+            _eventSubWebsocketClient.ChannelSubscriptionGift += (_, a) => { var e = a.Payload.Event; string who = e.IsAnonymous ? "Anonymous" : e.UserName; Actions.ActionEngine.AddFeed("🎁", $"{who} gifted {e.Total} sub{(e.Total == 1 ? "" : "s")}"); Actions.ActionEngine.Fire("giftsub", new() { ["user"] = who, ["count"] = e.Total.ToString(), ["tier"] = Tier(e.Tier) }); return Task.CompletedTask; };
+            _eventSubWebsocketClient.ChannelSubscriptionMessage += (_, a) => { var e = a.Payload.Event; Actions.ActionEngine.AddFeed("⭐", $"{e.UserName} resubscribed", $"{e.CumulativeMonths} months"); Actions.ActionEngine.Fire("resub", new() { ["user"] = e.UserName, ["months"] = e.CumulativeMonths.ToString(), ["tier"] = Tier(e.Tier), ["message"] = e.Message?.Text ?? "" }); return Task.CompletedTask; };
+            _eventSubWebsocketClient.ChannelRaid += (_, a) => { var e = a.Payload.Event; Actions.ActionEngine.AddFeed("🚀", $"{e.FromBroadcasterUserName} raided with {e.Viewers}"); Actions.ActionEngine.Fire("raid", new() { ["user"] = e.FromBroadcasterUserName, ["raider"] = e.FromBroadcasterUserLogin, ["viewers"] = e.Viewers.ToString() }); return Task.CompletedTask; };
 
             _twitchApi.Settings.ClientId = TwitchHandler.ClientId;
             _twitchApi.Settings.AccessToken = Settings.TwitchAccessToken;
         }
+
+        private static string Tier(string t) => t == "2000" ? "Tier 2" : t == "3000" ? "Tier 3" : "Tier 1";
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
@@ -275,6 +289,10 @@ namespace Streamify.Util.Core.Twitch
                 {
                     ["broadcaster_user_id"] = _userId,
                     ["moderator_user_id"] = _userId
+                },
+                ManagedSubscriptionConditionKind.ToBroadcaster => new Dictionary<string, string>
+                {
+                    ["to_broadcaster_user_id"] = _userId
                 },
                 _ => throw new ArgumentOutOfRangeException(nameof(conditionKind), conditionKind, null)
             };
@@ -577,11 +595,14 @@ namespace Streamify.Util.Core.Twitch
 
         private async Task EventSubWebsocketClientOnChannelCheer(object sender, ChannelCheerArgs args)
         {
-            if (!Settings.SrForBits)
-                return;
-
             ChannelCheer eventData = args.Payload.Event;
             if (eventData.BroadcasterUserId != Settings.TwitchUser.Id)
+                return;
+            string cheerer = eventData.IsAnonymous ? "Anonymous" : eventData.UserName;
+            Actions.ActionEngine.AddFeed("💎", $"{cheerer} cheered {eventData.Bits} bits", eventData.Message ?? "");
+            Actions.ActionEngine.Fire("cheer", new() { ["user"] = cheerer, ["bits"] = eventData.Bits.ToString(), ["message"] = eventData.Message ?? "" });
+
+            if (!Settings.SrForBits)
                 return;
 
             _logger.LogInformation("{UserName} cheered {Bits} bits at {Broadcaster}. Their message was {Message}",
@@ -631,6 +652,7 @@ namespace Streamify.Util.Core.Twitch
                     ? "Stream live"
                     : $"Stream live (id {Settings.StreamId})");
             AppShellBridge.Current?.ClearTwitchCommandsPausedOffline();
+            Actions.ActionEngine.OnStreamOnline();
             return Task.CompletedTask;
         }
 
@@ -639,6 +661,7 @@ namespace Streamify.Util.Core.Twitch
             Settings.IsLive = false;
             Settings.StreamId = null;
             Logger.Info(LogSource.Twitch, "Stream offline");
+            Actions.ActionEngine.OnStreamOffline();
             return Task.CompletedTask;
         }
 
@@ -650,6 +673,8 @@ namespace Streamify.Util.Core.Twitch
                 return;
 
             Logger.Info(LogSource.Twitch, $"{eventData.UserName} redeemed {eventData.Reward.Title}");
+            Actions.ActionEngine.AddFeed("🎟", $"{eventData.UserName} redeemed {eventData.Reward.Title}", eventData.UserInput ?? "");
+            Actions.ActionEngine.Fire("reward", new() { ["user"] = eventData.UserName, ["reward"] = eventData.Reward.Title, ["input"] = eventData.UserInput ?? "", ["message"] = eventData.UserInput ?? "" });
 
             if (Settings.TwRewardId.Any(id => id == eventData.Reward.Id) &&
                 Settings.TwSrReward)
@@ -726,6 +751,12 @@ namespace Streamify.Util.Core.Twitch
             ChannelChatMessage chatMsg = e.Payload.Event;
 
             GlobalObjects.messagesSinceLastAnnounce++;
+            if (chatMsg.SourceBroadcasterUserId == null || chatMsg.SourceBroadcasterUserId == Settings.TwitchUser?.Id)
+            {
+                var badges = chatMsg.Badges ?? Array.Empty<TwitchLib.EventSub.Core.Models.Chat.ChatBadge>();
+                bool Has(string id) => badges.Any(b => string.Equals(b.SetId, id, StringComparison.OrdinalIgnoreCase));
+                Actions.ActionEngine.OnChat(chatMsg.ChatterUserName, chatMsg.Message?.Text ?? "", Has("subscriber") || Has("founder"), Has("vip"), Has("moderator"), chatMsg.ChatterUserId == chatMsg.BroadcasterUserId);
+            }
 
             if (!chatMsg.Message.Text.StartsWith("!"))
                 return Task.CompletedTask;

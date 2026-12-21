@@ -1,0 +1,19 @@
+<Page
+    x:Class="Streamify.Views.WPFUI.Pages.ActionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Actions"
+    ScrollViewer.CanContentScroll="False"
+    ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <DockPanel Margin="18,12,18,12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel x:Name="Tabs" DockPanel.Dock="Right" Orientation="Horizontal" />
+            <StackPanel>
+                <TextBlock FontSize="24" FontWeight="SemiBold" Text="Actions" />
+                <TextBlock Opacity="0.7" Text="When something happens on stream, do something. Chat commands, follows, raids, song changes, timers and hotkeys can send chat messages, play sounds, switch OBS scenes, control your music and more." TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left" />
+            </StackPanel>
+        </DockPanel>
+        <Grid x:Name="Body" />
+    </DockPanel>
+</Page>

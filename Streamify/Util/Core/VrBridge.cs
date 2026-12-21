@@ -68,7 +68,7 @@ namespace Streamify.Util.Core
         }
 
         /// <summary>A pop-up in XSOverlay (its notification API: one JSON message over UDP).</summary>
-        private static void Notify(string title, string content)
+        public static void Notify(string title, string content)
         {
             var msg = new Dictionary<string, object>
             {

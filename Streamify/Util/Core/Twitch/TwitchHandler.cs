@@ -3758,6 +3758,9 @@ public static class TwitchHandler
         }
     }
 
+    /// <summary>For Actions: an announcement in chat in the channel's color.</summary>
+    public static Task AnnounceAsync(string msg) => AnnounceChatMessage(msg, Enums.AnnouncementColor.Blue);
+
     private static async Task AnnounceChatMessage(string msg, Enums.AnnouncementColor color)
     {
         AnnouncementColors announcementColors = color switch

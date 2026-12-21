@@ -1498,6 +1498,8 @@ namespace Streamify.Util.Core
 
                 // the upload runs on its own so the site being slow can't hold up the next song or the playback position
                 _ = Task.Run(() => StreamifyService.UploadSong(payload));
+                Actions.ActionEngine.AddFeed("🎵", $"{songInfo.Title}", songInfo.Artists ?? "");
+                Actions.ActionEngine.OnSongChanged();
             }
             catch (Exception ex)
             {
