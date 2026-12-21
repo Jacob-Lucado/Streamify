@@ -44,7 +44,7 @@ namespace Streamify.Util.Core
             _ = Task.Run(() => UploadSong(_last));
         }
 
-        public static async Task UploadSong(SongUploadPayload payload)
+        public static async Task UploadSong(SongUploadPayload payload, bool retry = false)
         {
             if (!Settings.Upload)
                 return;
@@ -63,8 +63,15 @@ namespace Streamify.Util.Core
             await SongGate.WaitAsync();
             try
             {
-                if (Settings.Upload)
-                    await StreamifyApi.PostSongAsync(Json.Serialize(payload));
+                if (Settings.Upload && await StreamifyApi.PostSongAsync(Json.Serialize(payload)) == null && !retry)
+                {
+                    // refused or the site hiccuped: try once more shortly, unless a newer song has gone out by then
+                    _ = Task.Run(async () =>
+                    {
+                        await Task.Delay(5000);
+                        if (ReferenceEquals(_last, payload)) await UploadSong(payload, retry: true);
+                    });
+                }
             }
             catch (Exception e)
             {

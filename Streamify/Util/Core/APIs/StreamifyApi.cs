@@ -45,7 +45,7 @@ namespace Streamify.Util.Core.APIs
         // Streamify doesn't collect usage data. Kept as a no-op so the callers stay as they were.
         public static Task PostTelemetryAsync(string body) => Task.CompletedTask;
 
-        public static Task PostSongAsync(string body) => ApiClient.Post("song", body);
+        public static Task<string> PostSongAsync(string body) => ApiClient.Post("song", body);
 
         /// <summary>A batch of sound levels for the overlay visualizers. The answer says whether any overlay wants them.</summary>
         public static Task<string> PostLevelsAsync(string body) => ApiClient.PostIfSignedIn("levels", body);
