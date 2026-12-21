@@ -27,7 +27,6 @@ public partial class StudioPage : Page
         ("🎁  Giveaways", "/giveaways"),
         ("🎉  Live giveaways", "/live-giveaways"),
         ("💬  Commands", "/commands"),
-        ("🎧  Music bot", "/music"),
         ("📡  Streams", "/streams"),
         ("🏠  Home", "/home"),
         ("🔗  Connections", "/connect"),
