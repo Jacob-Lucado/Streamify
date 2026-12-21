@@ -105,7 +105,10 @@ public static class Enums
         SkipPoll,
 
         [Description("Playlist")]
-        Playlist
+        Playlist,
+
+        [Description("Lyrics")]
+        Lyrics
     }
 
     public enum ConfigTypes

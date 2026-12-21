@@ -114,6 +114,10 @@ namespace Streamify.UserControls
                 {
                     Enums.CommandType.Playlist,
                     Application.Current.TryFindResource("window_botresponses_cmd_playlist") as string ?? "Displays the current playlist"
+                },
+                {
+                    Enums.CommandType.Lyrics,
+                    "Posts the line being sung right now. {lyric} is the line."
                 }
             };
 
@@ -159,6 +163,7 @@ namespace Streamify.UserControls
                 case Enums.CommandType.ToggleSr:
                 case Enums.CommandType.SkipPoll:
                 case Enums.CommandType.Playlist:
+                case Enums.CommandType.Lyrics:
                     break;
 
                 case Enums.CommandType.Voteskip:

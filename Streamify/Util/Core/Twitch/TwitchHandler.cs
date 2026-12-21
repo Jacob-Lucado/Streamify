@@ -29,6 +29,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -2014,6 +2015,7 @@ public static class TwitchHandler
                 Enums.CommandType.Skip => HandleSkipCommand,
                 Enums.CommandType.Voteskip => HandleVoteSkipCommand,
                 Enums.CommandType.Song => HandleSongCommand,
+                Enums.CommandType.Lyrics => HandleLyricsCommand,
                 Enums.CommandType.Songlike => HandleSongLikeCommand,
                 Enums.CommandType.Volume => HandleVolumeCommand,
                 Enums.CommandType.Commands => HandleCommandsCommand,
@@ -2045,6 +2047,7 @@ public static class TwitchHandler
                 case Enums.CommandType.ToggleSr:
                 case Enums.CommandType.SkipPoll:
                 case Enums.CommandType.Playlist:
+                case Enums.CommandType.Lyrics:
                     break;
 
                 case Enums.CommandType.Voteskip:
@@ -2728,6 +2731,56 @@ public static class TwitchHandler
         catch (Exception e)
         {
             Logger.Error(LogSource.Twitch, "Error in Song command.", e);
+        }
+    }
+
+    // !lyrics: the line being sung right now, from the same synced lyrics the stream overlays use
+    private static string _lyricsFor = "";
+    private static JArray _lyricLines;
+    private static readonly HttpClient LyricsHttp = new() { Timeout = TimeSpan.FromSeconds(8) };
+
+    private static async Task HandleLyricsCommand(ChannelChatMessage message, TwitchCommand cmd, TwitchCommandParams cmdParams)
+    {
+        try
+        {
+            if (!await PreCheckCommandAsync(cmd, cmdParams, message))
+                return;
+            TrackInfo song = GlobalObjects.CurrentSong;
+            string line;
+            if (song == null || string.IsNullOrEmpty(song.Title))
+                line = "nothing's playing right now";
+            else if (string.IsNullOrEmpty(StreamifyLogin.OverlayId))
+                line = "lyrics need Streamify signed in to Steam Value Checker";
+            else
+            {
+                string key = song.SongId ?? song.Title;
+                if (key != _lyricsFor || _lyricLines == null)
+                {
+                    _lyricLines = null;
+                    string json = await LyricsHttp.GetStringAsync($"https://steamvaluechecker.com/streamify/lyrics?sid={Uri.EscapeDataString(StreamifyLogin.OverlayId)}");
+                    JObject d = JObject.Parse(json);
+                    _lyricLines = d["lines"] as JArray ?? [];
+                    _lyricsFor = key;
+                    if (d["instrumental"]?.Value<bool>() == true) _lyricLines = [new JArray(0, "(instrumental, just vibe)")];
+                }
+                int at = song.Progress;
+                string now = null, next = null;
+                for (int i = 0; i < _lyricLines.Count; i++)
+                {
+                    if (_lyricLines[i] is not JArray row || row.Count < 2) continue;
+                    if (row[0].Value<int>() <= at) { now = row[1].Value<string>(); next = i + 1 < _lyricLines.Count && _lyricLines[i + 1] is JArray n && n.Count > 1 ? n[1].Value<string>() : null; }
+                    else break;
+                }
+                line = _lyricLines.Count == 0 ? $"no lyrics found for {song.Title}"
+                    : string.IsNullOrWhiteSpace(now) ? (string.IsNullOrWhiteSpace(next) ? "♪ (between lines) ♪" : $"coming up: {next}")
+                    : now;
+            }
+            string response = (cmd.Response ?? "@{user} ♪ {lyric} ♪").Replace("{user}", message.ChatterUserName).Replace("{lyric}", line);
+            SendOrAnnounceMessage(response.Length > 480 ? response[..480] : response, cmd);
+        }
+        catch (Exception e)
+        {
+            Logger.Error(LogSource.Twitch, "Error in Lyrics command.", e);
         }
     }
 

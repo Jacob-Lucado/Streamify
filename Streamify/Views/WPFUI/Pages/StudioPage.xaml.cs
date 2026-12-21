@@ -72,7 +72,7 @@ public partial class StudioPage : Page
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
-                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet") && !new[] { "/lyrics", "/hype", "/vote", "/alerts", "/requestalerts", "/scene", "/credits", "/camframe", "/upnext" }.Any(x => u.AbsolutePath.StartsWith(x)))
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet") && !new[] { "/lyrics", "/hype", "/vote", "/alerts", "/requestalerts", "/scene", "/credits", "/camframe", "/upnext", "/wall", "/board" }.Any(x => u.AbsolutePath.StartsWith(x)))
                     core.Navigate(e.Uri);
                 else ShellHelper.OpenUrl(e.Uri);
             };

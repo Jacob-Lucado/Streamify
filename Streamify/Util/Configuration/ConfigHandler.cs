@@ -189,6 +189,18 @@ namespace Streamify.Util.Configuration
 
             new()
             {
+                CommandType = CommandType.Lyrics,
+                Trigger = "lyrics",
+                Response = "@{user} ♪ {lyric} ♪",
+                IsEnabled = true,
+                AllowedUserLevels = [0, 1, 2, 3, 4, 5, 6,],
+                IsAnnouncement = false,
+                AnnouncementColor = AnnouncementColor.Blue,
+                CustomProperties = new Dictionary<string, object>()
+            },
+
+            new()
+            {
                 CommandType = CommandType.Songlike,
                 Trigger = "songlike",
                 Response = "The Song {song} has been added to the playlist {playlist}.",

@@ -136,6 +136,7 @@ namespace Streamify.Util.Core
                     ApplyCanonicalUuid(auth.Uuid);
                     if (!string.IsNullOrEmpty(auth.Name)) StreamifyLogin.AccountName = auth.Name;
                     StreamifyLogin.Supporter = auth.Supporter;
+                    if (!string.IsNullOrEmpty(auth.Uuid)) StreamifyLogin.OverlayId = auth.Uuid;
                     Views.WPFUI.Pages.OverviewPage.RefreshChecklist();
                     Logger.Info(LogSource.Api, "Streamify API authenticated.");
                     return _accessToken;

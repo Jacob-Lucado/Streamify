@@ -28,6 +28,9 @@ namespace Streamify.Util.Core
         /// <summary>Whether the account has an active supporter pass on the site (unlocks the supporter overlay looks).</summary>
         public static bool Supporter { get; set; }
 
+        /// <summary>The account's overlay id on the site (from signing in), used to look up the current song's lyrics.</summary>
+        public static string OverlayId { get; set; } = "";
+
         private static LoginWindow _open;
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
