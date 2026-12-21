@@ -33,6 +33,10 @@ Streamify sits next to your music player while you stream. It shows what's playi
 
 Everything in the app is free. A supporter pass on Steam Value Checker adds a few extra overlay looks.
 
+## On a Mac
+
+There's a Mac version too (macOS 12 or newer, Apple Silicon and Intel). It reads the song from the Spotify app, Apple Music, and YouTube, YouTube Music or SoundCloud in Chrome, Brave, Edge, Arc, Vivaldi or Safari. It keeps your overlays in sync, takes Twitch chat and web song requests through Spotify (`!sr`, `!song`, `!lyrics`, `!queue`, `!wrongsong`, `!skip`) and gives you every overlay link. Download it from your Streamify page, drag it into Applications, and the first time right-click it and choose Open.
+
 ## Getting started
 
 1. Download `Streamify.zip` from the [latest release](https://github.com/Jacob-Lucado/Streamify/releases/latest), unzip it anywhere and run `Streamify.exe`.
