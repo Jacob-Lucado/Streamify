@@ -67,7 +67,8 @@ namespace Streamify.Util.Core
                     if (watch && !_watching) StartCapture();
                     if (!watch && _watching) StopCapture();
                     _watching = watch;
-                    await Task.Delay(watch ? 150 : 5000, ct).ConfigureAwait(false);
+                    // no answer (not signed in yet, offline, site busy) waits longer, so this can never add load when things are struggling
+                    await Task.Delay(watch ? 150 : string.IsNullOrEmpty(answer) ? 30_000 : 5000, ct).ConfigureAwait(false);
                 }
                 catch (TaskCanceledException) { return; }
                 catch (Exception e) { Logger.Warning(LogSource.Core, $"Sound levels: {e.Message}"); await Task.Delay(10_000, ct).ConfigureAwait(false); }

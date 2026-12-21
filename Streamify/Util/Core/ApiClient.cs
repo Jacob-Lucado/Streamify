@@ -88,6 +88,18 @@ namespace Streamify.Util.Core
             return null;
         }
 
+        /// <summary>For optional, frequent posts (sound levels): uses the current sign-in if there is one and never starts or retries a sign-in.</summary>
+        public async Task<string> PostIfSignedIn(string endpoint, string payload)
+        {
+            if (!StreamifyAuthService.HasToken) return null;
+            try
+            {
+                using HttpResponseMessage response = await SendAsync(HttpMethod.Post, endpoint, payload, requireAuth: true, isRetry: true).ConfigureAwait(false);
+                return response.StatusCode == HttpStatusCode.OK ? await response.Content.ReadAsStringAsync().ConfigureAwait(false) : null;
+            }
+            catch { return null; }
+        }
+
         public async Task<string> Post(string endpoint, string payload)
         {
             try
@@ -113,6 +125,8 @@ namespace Streamify.Util.Core
                         }
                         return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 }
+                if (endpoint == "song")
+                    Logger.Warning(LogSource.Api, $"Upload Song: the site answered {(int)response.StatusCode}, overlays may show the previous song until the next one.");
                 return null;
             }
             catch (Exception e)

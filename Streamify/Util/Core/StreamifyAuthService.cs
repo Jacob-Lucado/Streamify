@@ -43,6 +43,11 @@ namespace Streamify.Util.Core
         private static bool _loggedMissingCredentials;
         private static bool _loggedAuthUnauthorized;
         private static bool _loggedMaintenanceSkip;
+        // after a failed sign-in, wait before trying again so many callers at once can't hammer /auth
+        private static DateTime _noAuthUntil = DateTime.MinValue;
+
+        /// <summary>True while a usable access token is held. Optional callers (sound levels) check this and never trigger a sign-in.</summary>
+        public static bool HasToken => HasValidToken();
 
         public static void Invalidate()
         {
@@ -65,6 +70,9 @@ namespace Streamify.Util.Core
             {
                 if (HasValidToken())
                     return _accessToken;
+
+                if (DateTime.UtcNow < _noAuthUntil)
+                    return null;
 
                 if (MaintenanceStatusService.IsInMaintenance)
                 {
@@ -124,18 +132,22 @@ namespace Streamify.Util.Core
                     _accessToken = auth.AccessToken;
                     _expiresAtUtc = DateTime.UtcNow.AddSeconds(expiresIn);
                     _loggedAuthUnauthorized = false;
+                    _noAuthUntil = DateTime.MinValue;
                     ApplyCanonicalUuid(auth.Uuid);
                     Logger.Info(LogSource.Api, "Streamify API authenticated.");
                     return _accessToken;
                 }
 
                 Invalidate();
+                // rate limited or the site is busy: back off for a bit instead of trying again on every request
+                _noAuthUntil = DateTime.UtcNow.AddSeconds((int)response.StatusCode == 429 ? 30 : 10);
                 LogAuthFailure(response.StatusCode, responseJson);
                 return null;
             }
             catch (Exception ex)
             {
                 Invalidate();
+                _noAuthUntil = DateTime.UtcNow.AddSeconds(10);
                 Logger.Error(LogSource.Api, "Error calling Streamify API /auth.", ex);
                 return null;
             }
