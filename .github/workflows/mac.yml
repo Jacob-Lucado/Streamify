@@ -1,0 +1,43 @@
+name: Mac build
+
+# Builds the Mac app for Apple Silicon and Intel and adds both to a release. The release workflow runs this after
+# the Windows build; run it by hand to rebuild the Mac downloads for a release that already exists.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, like v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build both Mac apps
+        run: |
+          TAG="${{ inputs.tag }}"
+          for pair in arm64:arm64 x64:intel; do
+            bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify "Streamify" com.lucado.streamify public.app-category.music \
+              "Streamify reads the song playing in Spotify, Music or your browser to show it on your stream." \
+              mac/packaging/icon.png "${TAG#v}" "${pair%%:*}" "Streamify-mac-${pair##*:}.dmg"
+          done
+      - name: Add them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" Streamify-mac-arm64.dmg Streamify-mac-intel.dmg --clobber
+      - name: Let the site know
+        continue-on-error: true
+        run: curl -fsS -X POST --max-time 20 https://steamvaluechecker.com/streamify/release-published || true

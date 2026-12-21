@@ -77,33 +77,9 @@ jobs:
             Start-Sleep -Seconds 25
           }
 
-  # The Mac app, built on a Mac: one download for Apple Silicon and one for Intel, added to the same release.
+  # The Mac app (both downloads, built one after the other on a single Mac), added to the same release
   mac:
     needs: release
-    runs-on: macos-latest
-    strategy:
-      matrix:
-        include:
-          - arch: arm64
-            label: arm64
-          - arch: x64
-            label: intel
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-      - name: Build the Mac app
-        run: |
-          TAG="${{ github.event.inputs.tag }}"; [ -z "$TAG" ] && TAG="${{ github.ref_name }}"
-          echo "TAG=$TAG" >> $GITHUB_ENV
-          bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify Streamify com.lucado.streamify public.app-category.music \
-            "Streamify reads the song playing in Spotify, Music or your browser to show it on your stream." \
-            mac/packaging/icon.png "${TAG#v}" ${{ matrix.arch }} "Streamify-mac-${{ matrix.label }}.dmg"
-      - name: Add it to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "Streamify-mac-${{ matrix.label }}.dmg" --clobber
-      - name: Let the update feed know
-        continue-on-error: true
-        run: curl -fsS -X POST --max-time 20 https://steamvaluechecker.com/streamify/release-published || true
+    uses: ./.github/workflows/mac.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
