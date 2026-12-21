@@ -47,6 +47,9 @@ namespace Streamify.Util.Core.APIs
 
         public static Task PostSongAsync(string body) => ApiClient.Post("song", body);
 
+        /// <summary>A batch of sound levels for the overlay visualizers. The answer says whether any overlay wants them.</summary>
+        public static Task<string> PostLevelsAsync(string body) => ApiClient.Post("levels", body);
+
         /// <summary>Song requests viewers sent from the web request page since the last check (they're handed out once).</summary>
         public static Task<string> TakeWebRequestsAsync() => ApiClient.Post("webrequests/take", "{}");
 

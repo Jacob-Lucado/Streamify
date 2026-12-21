@@ -466,6 +466,8 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         PsaManager.Start();
         WebRequestPoller.Start();
         VrBridge.Start();
+        AudioLevels.Start();
+        DiscordPresence.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();

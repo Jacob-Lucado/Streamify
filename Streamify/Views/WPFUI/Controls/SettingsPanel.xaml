@@ -180,6 +180,20 @@
                                     Click="BtnVrTest_Click"
                                     Content="Send a test to VR" />
                                 <ui:ToggleSwitch
+                                    x:Name="TglSoundLevels"
+                                    Margin="0,0,0,8"
+                                    Checked="TglExtras_Toggled"
+                                    Content="Make overlay visualizers move to the music I hear"
+                                    Focusable="False"
+                                    Unchecked="TglExtras_Toggled" />
+                                <ui:ToggleSwitch
+                                    x:Name="TglDiscordPresence"
+                                    Margin="0,0,0,8"
+                                    Checked="TglExtras_Toggled"
+                                    Content="Show the song in my Discord status (Listening to…)"
+                                    Focusable="False"
+                                    Unchecked="TglExtras_Toggled" />
+                                <ui:ToggleSwitch
                                     x:Name="ChbxOpenQueueOnStartup"
                                     Margin="0,0,0,8"
                                     Checked="ChbxOpenQueueOnStartup_Toggled"
