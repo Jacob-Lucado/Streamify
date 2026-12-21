@@ -1466,9 +1466,12 @@ namespace Streamify.Util.Core
             }
 
             Logger.Debug(LogSource.Core, $"[WriteSongInfo] Downloading cover: {albumUrl?.Substring(0, Math.Min(100, albumUrl?.Length ?? 0))}...");
-            await IoManager.DownloadCover(albumUrl, Path.Combine(GlobalObjects.RootDirectory, "cover.png"));
+            // never let a slow cover hold up the song: after 15 seconds the rest carries on (the cover still lands when it arrives)
+            Task cover = IoManager.DownloadCover(albumUrl, Path.Combine(GlobalObjects.RootDirectory, "cover.png"));
+            if (await Task.WhenAny(cover, Task.Delay(15000)).ConfigureAwait(false) != cover)
+                Logger.Warning(LogSource.Core, "Cover download is taking too long; carrying on without waiting for it.");
 
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 if (currentSongOutput.Trim().StartsWith("-"))
                 {
@@ -1493,12 +1496,13 @@ namespace Streamify.Util.Core
                     playerType,
                     nextTrack);
 
-                await StreamifyService.UploadSong(payload);
+                // the upload runs on its own so the site being slow can't hold up the next song or the playback position
+                _ = Task.Run(() => StreamifyService.UploadSong(payload));
             }
             catch (Exception ex)
             {
                 Logger.LogExc(ex);
-                Application.Current.MainWindow?.Dispatcher.Invoke(DispatcherPriority.Normal, new Action(() =>
+                Application.Current.MainWindow?.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
                 {
                     AppShellBridge.Current?.SetStatusText("Error uploading Song information");
                 }));
@@ -2184,9 +2188,14 @@ namespace Streamify.Util.Core
                 return;
 
             int elapsedMs = (int)Math.Round(elapsedSeconds * 1000.0);
+            // a pause, play or jump in position (more than 3 s off) is worth telling the overlays about right away
+            bool stateChanged = isPlaying.HasValue && isPlaying.Value != cur.IsPlaying;
+            bool jumped = Math.Abs(elapsedMs - cur.Progress) > 3000 && cur.Progress > 0;
             cur.Progress = elapsedMs;
             if (isPlaying.HasValue)
                 cur.IsPlaying = isPlaying.Value;
+            if (stateChanged || jumped)
+                StreamifyService.RefreshPlayback();
 
             int durMs = cur.DurationTotal > 0 ? cur.DurationTotal : cur.DurationMs;
             cur.DurationPercentage = durMs <= 0

@@ -17,6 +17,19 @@ namespace Streamify.Util.Core
     {
         // One song request at a time, so a running upload can't overwrite ClearUploadedDataAsync.
         private static readonly SemaphoreSlim SongGate = new(1, 1);
+        private static SongUploadPayload _last;
+        private static DateTime _lastRefresh = DateTime.MinValue;
+
+        /// <summary>
+        /// Sends the current song again with a fresh position and play state, so overlays follow a pause, play or seek
+        /// instead of only learning the position when the song changes. At most once every two seconds.
+        /// </summary>
+        public static void RefreshPlayback()
+        {
+            if (_last == null || DateTime.UtcNow - _lastRefresh < TimeSpan.FromSeconds(2)) return;
+            _lastRefresh = DateTime.UtcNow;
+            _ = Task.Run(() => UploadSong(_last));
+        }
 
         public static async Task UploadSong(SongUploadPayload payload)
         {
@@ -32,6 +45,7 @@ namespace Streamify.Util.Core
                 payload.playing = now.IsPlaying;
             }
 
+            if (!string.IsNullOrEmpty(payload?.Title)) _last = payload;
             await SongGate.WaitAsync();
             try
             {

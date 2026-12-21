@@ -175,6 +175,16 @@ namespace Streamify.Util.General
 
         private static readonly SemaphoreSlim _downloadSemaphore = new(1, 1);
 
+        // Covers come from image servers that sometimes accept the connection and then send nothing. Without a time limit
+        // that download never ended, held the lock above forever, and every song after it stopped updating until a restart.
+        private static readonly System.Net.Http.HttpClient CoverHttp = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+        private static async Task DownloadToFileAsync(Uri uri, string path)
+        {
+            byte[] bytes = await CoverHttp.GetByteArrayAsync(uri).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(path, bytes).ConfigureAwait(false);
+        }
+
         public static async Task DownloadCover(string cover, string coverPath)
         {
             string coverTemp = $"{GlobalObjects.RootDirectory}/tmp_{Path.GetFileName(coverPath)}";
@@ -183,7 +193,7 @@ namespace Streamify.Util.General
             try
             {
                 // Stop the animation before downloading
-                Application.Current.Dispatcher.Invoke(() =>
+                Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     AppShellBridge.Current?.StopCanvas();
                 });
@@ -214,8 +224,7 @@ namespace Streamify.Util.General
                         {
                             if (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
                             {
-                                using WebClient webClient = new();
-                                await webClient.DownloadFileTaskAsync(uri, coverTemp);
+                                await DownloadToFileAsync(uri, coverTemp);
                             }
                             else if (uri.Scheme == Uri.UriSchemeFile)
                             {
@@ -273,7 +282,7 @@ namespace Streamify.Util.General
 
                 // Update the image in the UI
                 Logger.Debug(LogSource.Core, $"[IOManager.DownloadCover] Calling SetCoverImage with path: {coverPath}");
-                Application.Current.Dispatcher.Invoke(() =>
+                Application.Current.Dispatcher.BeginInvoke(() =>
                 {
                     AppShellBridge.Current?.SetCoverImage(coverPath);
                 });
@@ -330,9 +339,8 @@ namespace Streamify.Util.General
                 {
                     try
                     {
-                        using WebClient webClient = new();
                         Uri uri = new(cover);
-                        await webClient.DownloadFileTaskAsync(uri, coverTemp);
+                        await DownloadToFileAsync(uri, coverTemp);
 
                         // Wait for the cover file to be ready
                         const int tries = 5;

@@ -484,6 +484,18 @@
                             ToolTip="{Binding Content, RelativeSource={RelativeSource AncestorType=ui:NavigationViewItem}}" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem
+                    Content="Studio"
+                    TargetPageTag="studio"
+                    TargetPageType="{x:Type pages:StudioPage}"
+                    ToolTip="Overlays, song requests, giveaways and alerts from Steam Value Checker">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon
+                            Style="{StaticResource NavSymbolIconStyle}"
+                            Symbol="Apps24"
+                            ToolTip="{Binding Content, RelativeSource={RelativeSource AncestorType=ui:NavigationViewItem}}" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
             <ui:NavigationView.FooterMenuItems>
                 <ui:NavigationViewItem
