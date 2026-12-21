@@ -465,6 +465,7 @@ namespace Streamify.Util.Core
                 FullArtists = [],
             };
 
+            GlobalObjects.CurrentSong = songInfo; // so the overlays get the play state and the keep-alive knows a song is on
             await WriteSongInfo(songInfo);
         }
 
@@ -862,9 +863,7 @@ namespace Streamify.Util.Core
 
             await UpdateWebServerResponse(tr);
 
-            // The next song reports "paused" for a moment while it loads. Saving it then would send it down the pause path
-            // and the site would never hear about it, so wait until it's actually playing.
-            if (isTrackChange && !tr.IsPlaying && GlobalObjects.CurrentSong != null)
+            if (isTrackChange && WaitForPlay(tr))
                 return;
 
             if (isTrackChange)
@@ -873,16 +872,29 @@ namespace Streamify.Util.Core
                 await WriteSongInfo(tr);
                 return;
             }
+            SyncSameSong(tr);
+        }
 
-            // Same song: keep the position fresh and tell the overlays right away about a pause, play or seek
+        /// <summary>
+        /// A new song often reports "paused" for a moment while it loads. Saving it then sends it down the pause path, the
+        /// site never hears about it and the overlays stay on the old song, so wait until it's actually playing.
+        /// </summary>
+        private static bool WaitForPlay(TrackInfo next) => !next.IsPlaying && GlobalObjects.CurrentSong != null;
+
+        /// <summary>
+        /// Same song as before: keep the position fresh and tell the overlays right away about a pause, play or seek.
+        /// </summary>
+        private static void SyncSameSong(TrackInfo now)
+        {
             TrackInfo cur = GlobalObjects.CurrentSong;
-            bool stateChanged = cur.IsPlaying != tr.IsPlaying;
-            bool jumped = cur.Progress > 0 && Math.Abs(progress - cur.Progress) > 3000;
-            cur.IsPlaying = tr.IsPlaying;
-            cur.Progress = progress;
-            cur.DurationMs = progress;
-            cur.DurationTotal = total;
-            cur.DurationPercentage = tr.DurationPercentage;
+            if (cur == null) return;
+            bool stateChanged = cur.IsPlaying != now.IsPlaying;
+            bool jumped = cur.Progress > 0 && Math.Abs(now.Progress - cur.Progress) > 3000;
+            cur.IsPlaying = now.IsPlaying;
+            cur.Progress = now.Progress;
+            cur.DurationMs = now.DurationMs;
+            if (now.DurationTotal > 0) cur.DurationTotal = now.DurationTotal;
+            cur.DurationPercentage = now.DurationPercentage;
             if (stateChanged || jumped)
                 StreamifyService.RefreshPlayback();
         }
@@ -1104,10 +1116,16 @@ namespace Streamify.Util.Core
                 };
 
                 await UpdateWebServerResponse(tr);
+                if (isTrackChange && WaitForPlay(tr))
+                    return;
                 if (isTrackChange)
                 {
                     GlobalObjects.CurrentSong = tr;
                     await WriteSongInfo(tr);
+                }
+                else
+                {
+                    SyncSameSong(tr);
                 }
             }
             catch (COMException ex) when ((uint)ex.HResult == 0x80010108)
@@ -2147,6 +2165,13 @@ namespace Streamify.Util.Core
                 if (isSameSongId && _pearColdHttpSynced)
                 {
                     GlobalObjects.CurrentSong = t;
+                    UpdatePearNowPlayingPreviewOnly(t);
+                    return;
+                }
+
+                // a new song that's still loading: save it once it plays (same-song checks below still run meanwhile)
+                if (!isSameSongId && WaitForPlay(t))
+                {
                     UpdatePearNowPlayingPreviewOnly(t);
                     return;
                 }
