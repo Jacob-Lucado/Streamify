@@ -465,6 +465,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         PsaManager.ListUpdated += OnPsaListUpdated;
         PsaManager.Start();
         WebRequestPoller.Start();
+        VrBridge.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();

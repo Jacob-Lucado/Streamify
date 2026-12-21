@@ -1491,6 +1491,8 @@ namespace Streamify.Util.Configuration
         public bool SplitOutput { get; set; }
         public bool SpotifyControlVisible { get; set; }
         public bool Systray { get; set; }
+        public bool VrChatChatbox { get; set; }
+        public bool VrNotifications { get; set; }
         public bool Telemetry { get; set; }
         public bool TwAutoConnect { get; set; } = true;
         public bool TwSrCommand { get; set; }
