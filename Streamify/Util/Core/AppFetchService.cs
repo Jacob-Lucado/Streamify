@@ -286,6 +286,7 @@ public static class AppFetchService
                 default:
                     break;
             }
+            StreamifyService.KeepAlive();
         }
         catch (Exception ex)
         {

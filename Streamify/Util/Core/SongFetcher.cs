@@ -861,11 +861,30 @@ namespace Streamify.Util.Core
             };
 
             await UpdateWebServerResponse(tr);
+
+            // The next song reports "paused" for a moment while it loads. Saving it then would send it down the pause path
+            // and the site would never hear about it, so wait until it's actually playing.
+            if (isTrackChange && !tr.IsPlaying && GlobalObjects.CurrentSong != null)
+                return;
+
             if (isTrackChange)
             {
                 GlobalObjects.CurrentSong = tr;
                 await WriteSongInfo(tr);
+                return;
             }
+
+            // Same song: keep the position fresh and tell the overlays right away about a pause, play or seek
+            TrackInfo cur = GlobalObjects.CurrentSong;
+            bool stateChanged = cur.IsPlaying != tr.IsPlaying;
+            bool jumped = cur.Progress > 0 && Math.Abs(progress - cur.Progress) > 3000;
+            cur.IsPlaying = tr.IsPlaying;
+            cur.Progress = progress;
+            cur.DurationMs = progress;
+            cur.DurationTotal = total;
+            cur.DurationPercentage = tr.DurationPercentage;
+            if (stateChanged || jumped)
+                StreamifyService.RefreshPlayback();
         }
 
         public async Task FetchWindowsApi()

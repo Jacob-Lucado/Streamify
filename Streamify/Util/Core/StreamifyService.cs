@@ -19,6 +19,19 @@ namespace Streamify.Util.Core
         private static readonly SemaphoreSlim SongGate = new(1, 1);
         private static SongUploadPayload _last;
         private static DateTime _lastRefresh = DateTime.MinValue;
+        private static DateTime _lastSent = DateTime.MinValue;
+
+        /// <summary>
+        /// The site hides the now-playing overlay when it hasn't heard from the app for a while. During a long song or mix
+        /// nothing changes, so send the current song again every few minutes while it plays.
+        /// </summary>
+        public static void KeepAlive()
+        {
+            if (_last == null || GlobalObjects.CurrentSong?.IsPlaying != true) return;
+            if (DateTime.UtcNow - _lastSent < TimeSpan.FromMinutes(4)) return;
+            _lastSent = DateTime.UtcNow;
+            _ = Task.Run(() => UploadSong(_last));
+        }
 
         /// <summary>
         /// Sends the current song again with a fresh position and play state, so overlays follow a pause, play or seek
@@ -46,6 +59,7 @@ namespace Streamify.Util.Core
             }
 
             if (!string.IsNullOrEmpty(payload?.Title)) _last = payload;
+            _lastSent = DateTime.UtcNow;
             await SongGate.WaitAsync();
             try
             {
