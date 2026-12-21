@@ -134,6 +134,7 @@ namespace Streamify.Util.Core
                     _loggedAuthUnauthorized = false;
                     _noAuthUntil = DateTime.MinValue;
                     ApplyCanonicalUuid(auth.Uuid);
+                    if (!string.IsNullOrEmpty(auth.Name)) StreamifyLogin.AccountName = auth.Name;
                     Logger.Info(LogSource.Api, "Streamify API authenticated.");
                     return _accessToken;
                 }
@@ -234,6 +235,9 @@ namespace Streamify.Util.Core
 
             [JsonProperty("uuid")]
             public string Uuid { get; set; }
+
+            [JsonProperty("name")]
+            public string Name { get; set; }
         }
     }
 }

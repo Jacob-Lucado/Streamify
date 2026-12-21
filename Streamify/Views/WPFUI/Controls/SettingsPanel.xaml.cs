@@ -3527,8 +3527,15 @@ namespace Streamify.Views.WPFUI.Controls
             if (!AccountLinking.HasStreamifyApiToken())
             {
                 TblStreamifyTokenStatus.Text = Loc("setup_token_missing",
-                    "No token yet. Song data and queue uploads will not work until you add one.");
+                    "Not signed in yet. Click Sign in to link Streamify to your Steam Value Checker account.");
                 TblStreamifyTokenStatus.Foreground = new SolidColorBrush(Colors.Orange);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(StreamifyLogin.AccountName) && StreamifyPremiumService.Current != StreamifyPremiumState.InvalidToken)
+            {
+                TblStreamifyTokenStatus.Text = $"Signed in as {StreamifyLogin.AccountName}. Songs, overlays and the Studio are all linked.";
+                TblStreamifyTokenStatus.Foreground = new SolidColorBrush(Colors.LawnGreen);
                 return;
             }
 
@@ -3546,7 +3553,7 @@ namespace Streamify.Views.WPFUI.Controls
                     return;
                 case StreamifyPremiumState.InvalidToken:
                     TblStreamifyTokenStatus.Text = Loc("setup_token_invalid",
-                        "This token is invalid. Generate a new one on your account page.");
+                        "This sign-in stopped working. Click Sign in to link the app again.");
                     TblStreamifyTokenStatus.Foreground = new SolidColorBrush(Colors.OrangeRed);
                     return;
                 default:

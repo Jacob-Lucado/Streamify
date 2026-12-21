@@ -49,7 +49,18 @@ internal static class AccountLinking
         !string.IsNullOrWhiteSpace(Settings.StreamifyApiKey);
 
     /// <summary>Opens the account page to generate a token. Switch to <see cref="StreamifyDesktopImportTokenUrl"/> for one-click import.</summary>
-    public static void OpenStreamifyTokenPage() => ShellHelper.OpenUrl(StreamifyDesktopImportTokenUrl);
+    /// <summary>Signs the app in through the site (a code you approve in the browser). Every "Sign in" button lands here.</summary>
+    public static void OpenStreamifyTokenPage() => _ = StreamifyLogin.SignInAsync();
+
+    static AccountLinking()
+    {
+        // once signed in, every screen that shows the account or the setup checklist catches up
+        StreamifyLogin.SignedIn += () =>
+        {
+            _ = SettingsUi.RefreshAsync();
+            Views.WPFUI.Pages.OverviewPage.RefreshChecklist();
+        };
+    }
 
     public static void OpenStreamifyTokenFaq() => ShellHelper.OpenUrl(StreamifyTokenFaqUrl);
 
