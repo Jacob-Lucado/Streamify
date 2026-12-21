@@ -411,6 +411,8 @@ namespace Streamify.Views.WPFUI.Controls
             TglCanvas.IsChecked = Settings.DownloadCanvas;
             CbPauseOptions.SelectedIndex = (int)Settings.PauseOption;
             ChbxMinimizeSystray.IsChecked = Settings.Systray;
+            TglVrChatbox.IsChecked = Settings.VrChatChatbox;
+            TglVrNotify.IsChecked = Settings.VrNotifications;
             ChbxOpenQueueOnStartup.IsChecked = Settings.OpenQueueOnStartup;
             if (TglOpenQueuePopOutOnStartup != null)
                 TglOpenQueuePopOutOnStartup.IsChecked = Settings.OpenQueuePopOutOnStartup;
@@ -1172,6 +1174,16 @@ namespace Streamify.Views.WPFUI.Controls
         //    Settings.CustomPauseTextEnabled = ChbxCustomPause.IsChecked == true;
         //    TxtbxCustompausetext.IsEnabled = ChbxCustomPause.IsChecked == true;
         //}
+
+        private void TglVr_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (IgnoreControlEvents)
+                return;
+            Settings.VrChatChatbox = TglVrChatbox.IsChecked == true;
+            Settings.VrNotifications = TglVrNotify.IsChecked == true;
+        }
+
+        private void BtnVrTest_Click(object sender, RoutedEventArgs e) => Util.Core.VrBridge.Test();
 
         private void ChbxMinimizeSystrayChecked(object sender, RoutedEventArgs e)
         {

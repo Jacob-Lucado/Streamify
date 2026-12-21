@@ -154,6 +154,31 @@
                                         <ComboBoxItem d:Content="{x:Static local:Resources.window_settings_release_channel_dev}" Content="{DynamicResource window_settings_release_channel_dev}" />
                                     </ComboBox>
                                 </Grid>
+                                <TextBlock
+                                    Margin="0,8,0,6"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                    Text="VR" />
+                                <ui:ToggleSwitch
+                                    x:Name="TglVrChatbox"
+                                    Margin="0,0,0,8"
+                                    Checked="TglVr_Toggled"
+                                    Content="Show the current song in my VRChat chatbox"
+                                    Focusable="False"
+                                    ToolTip="Turn on OSC in VRChat (Action menu, Options, OSC, Enabled)."
+                                    Unchecked="TglVr_Toggled" />
+                                <ui:ToggleSwitch
+                                    x:Name="TglVrNotify"
+                                    Margin="0,0,0,8"
+                                    Checked="TglVr_Toggled"
+                                    Content="Pop up song changes and requests in my headset (XSOverlay)"
+                                    Focusable="False"
+                                    Unchecked="TglVr_Toggled" />
+                                <ui:Button
+                                    Margin="0,0,0,12"
+                                    Appearance="Secondary"
+                                    Click="BtnVrTest_Click"
+                                    Content="Send a test to VR" />
                                 <ui:ToggleSwitch
                                     x:Name="ChbxOpenQueueOnStartup"
                                     Margin="0,0,0,8"

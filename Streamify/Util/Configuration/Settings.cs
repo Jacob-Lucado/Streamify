@@ -917,6 +917,20 @@ namespace Streamify.Util.Configuration
 
         public static string SpotifySongLimitPlaylist { get => GetSpotifySongLimitPlaylist(); set => SetSpotifySongLimitPlaylist(value); }
 
+        /// <summary>Put the current song in the VRChat chatbox (OSC).</summary>
+        public static bool VrChatChatbox
+        {
+            get => CurrentConfig.AppConfig.VrChatChatbox;
+            set { CurrentConfig.AppConfig.VrChatChatbox = value; ConfigHandler.WriteConfig(ConfigTypes.AppConfig, CurrentConfig.AppConfig); }
+        }
+
+        /// <summary>Show song changes and requests as XSOverlay pop-ups in the headset.</summary>
+        public static bool VrNotifications
+        {
+            get => CurrentConfig.AppConfig.VrNotifications;
+            set { CurrentConfig.AppConfig.VrNotifications = value; ConfigHandler.WriteConfig(ConfigTypes.AppConfig, CurrentConfig.AppConfig); }
+        }
+
         public static bool Systray
         {
             get => GetSystray();
@@ -1646,6 +1660,8 @@ namespace Streamify.Util.Configuration
                 DebugLogging = GetDebugLogging(),
                 LogFileRetentionCount = GetLogFileRetentionCount(),
                 Systray = GetSystray(),
+                VrChatChatbox = CurrentConfig.AppConfig.VrChatChatbox,
+                VrNotifications = CurrentConfig.AppConfig.VrNotifications,
                 Telemetry = GetTelemetry(),
                 Theme = GetTheme(),
                 WindowBackdrop = GetWindowBackdrop(),
