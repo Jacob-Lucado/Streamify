@@ -15,7 +15,7 @@
         <Border Grid.Column="0" Padding="8,12" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,1,0">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Margin="8,0,0,10" FontSize="18" FontWeight="SemiBold" Text="Studio" />
-                <TextBlock DockPanel.Dock="Top" Margin="8,0,8,12" FontSize="12" Opacity="0.7" TextWrapping="Wrap" Text="Your Steam Value Checker tools, right here. Sign in once and you stay signed in." />
+                <TextBlock DockPanel.Dock="Top" Margin="8,0,8,12" FontSize="12" Opacity="0.7" TextWrapping="Wrap" Text="Your overlays, song requests and account from Steam Value Checker. Sign in once and you stay signed in." />
                 <StackPanel DockPanel.Dock="Bottom">
                     <ui:Button x:Name="BtnOpenBrowser" Margin="0,4,0,0" HorizontalAlignment="Stretch" Appearance="Transparent" Content="Open in browser" Icon="{ui:SymbolIcon Open24}" />
                 </StackPanel>

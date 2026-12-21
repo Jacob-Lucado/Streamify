@@ -17,18 +17,12 @@ namespace Streamify.Views.WPFUI.Pages;
 public partial class StudioPage : Page
 {
     private const string Site = "https://steamvaluechecker.com";
+    // music and account only: everything here is about Streamify and your sign-in
     private static readonly (string label, string path)[] Pages =
     {
         ("🎵  Streamify", "/streamify"),
         ("🧩  Overlays", "/overlays"),
         ("🎙  Song requests", "/requests"),
-        ("📺  Streamer hub", "/streamer"),
-        ("🔔  Alerts", "/alerts"),
-        ("🎁  Giveaways", "/giveaways"),
-        ("🎉  Live giveaways", "/live-giveaways"),
-        ("💬  Commands", "/commands"),
-        ("📡  Streams", "/streams"),
-        ("🏠  Home", "/home"),
         ("🔗  Connections", "/connect"),
         ("⚙  Account", "/profile"),
     };
