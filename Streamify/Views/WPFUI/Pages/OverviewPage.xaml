@@ -57,13 +57,21 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock
-                    Margin="0,0,12,0"
-                    VerticalAlignment="Center"
-                    FontSize="28"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                    Text="{DynamicResource nav_home}" />
+                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="28"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="{DynamicResource nav_home}" />
+                    <TextBlock
+                        x:Name="TxtAccount"
+                        Margin="1,2,0,0"
+                        Cursor="Hand"
+                        FontSize="13"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        MouseLeftButtonUp="TxtAccount_OnClick"
+                        Text="" />
+                </StackPanel>
                 <ComboBox
                     x:Name="CbxPlayer"
                     Grid.Column="1"

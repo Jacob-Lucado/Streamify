@@ -692,8 +692,25 @@ public partial class OverviewPage
         AppActions.OpenWebServerUrl();
     }
 
+    /// <summary>Who the app is signed in as, under the page title. Not signed in: clicking it starts signing in.</summary>
+    private void UpdateAccountLine()
+    {
+        if (TxtAccount == null) return;
+        bool linked = AccountLinking.HasStreamifyApiToken();
+        string name = StreamifyLogin.AccountName;
+        TxtAccount.Text = !linked ? "Not signed in · click to sign in"
+            : (name.Length > 0 ? $"Signed in as {name}" : "Signed in") + (StreamifyLogin.Supporter ? " · ✦ Supporter" : "");
+        TxtAccount.ToolTip = linked ? (StreamifyLogin.Supporter ? "Supporter looks are unlocked on your overlays. Thanks!" : "Linked to Steam Value Checker") : "Link Streamify to your Steam Value Checker account";
+    }
+
+    private void TxtAccount_OnClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (!AccountLinking.HasStreamifyApiToken()) AccountLinking.OpenStreamifyTokenPage();
+    }
+
     private void UpdateChecklist()
     {
+        UpdateAccountLine();
         if (CardGettingStarted == null || PnlChecklistItems == null)
             return;
 

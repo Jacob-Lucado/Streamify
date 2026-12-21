@@ -135,6 +135,8 @@ namespace Streamify.Util.Core
                     _noAuthUntil = DateTime.MinValue;
                     ApplyCanonicalUuid(auth.Uuid);
                     if (!string.IsNullOrEmpty(auth.Name)) StreamifyLogin.AccountName = auth.Name;
+                    StreamifyLogin.Supporter = auth.Supporter;
+                    Views.WPFUI.Pages.OverviewPage.RefreshChecklist();
                     Logger.Info(LogSource.Api, "Streamify API authenticated.");
                     return _accessToken;
                 }
@@ -238,6 +240,9 @@ namespace Streamify.Util.Core
 
             [JsonProperty("name")]
             public string Name { get; set; }
+
+            [JsonProperty("supporter")]
+            public bool Supporter { get; set; }
         }
     }
 }

@@ -25,6 +25,9 @@ namespace Streamify.Util.Core
         /// <summary>Who the app is signed in as, from the site. Empty until the first sign-in check.</summary>
         public static string AccountName { get; set; } = "";
 
+        /// <summary>Whether the account has an active supporter pass on the site (unlocks the supporter overlay looks).</summary>
+        public static bool Supporter { get; set; }
+
         private static LoginWindow _open;
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
