@@ -50,6 +50,7 @@ namespace Streamify.Util.Core
         /// <summary>What Windows calls the app that plays the music. Spotify and YouTube Music fall back to their program names, for when they're paused or play on another device.</summary>
         public static async Task<string> PlayerNameAsync()
         {
+            if (Guests.OtherApp is { } app) return app;
             string id = "";
             try { id = (await SessionAsync().ConfigureAwait(false))?.SourceAppUserModelId ?? ""; } catch { }
             return Settings.Player switch

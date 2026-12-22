@@ -886,7 +886,7 @@ namespace Streamify.Util.Core
         /// <summary>Where a song plays, for the little box on the overlays. An app Windows only knows by its id gets its usual name.</summary>
         internal static string SourceName(Enums.RequestPlayerType from)
         {
-            if (from != Enums.RequestPlayerType.Other) return from.ToString();
+            if (from != Enums.RequestPlayerType.Other) return from switch { Enums.RequestPlayerType.YouTube => "YouTube Music", Enums.RequestPlayerType.Video => "YouTube", _ => from.ToString() };
             switch (Settings.Player)
             {
                 case Enums.PlayerType.Vlc: return "VLC";
@@ -1413,9 +1413,9 @@ namespace Streamify.Util.Core
 
             RequestObject rq = null;
 
-            if (GlobalObjects.ReqList.Count > 0)
+            if (GlobalObjects.ReqList.Count > 0 || Guests.On)
             {
-                rq = GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == songInfo.SongId);
+                rq = GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == songInfo.SongId) ?? (Guests.Playing?.Trackid == songInfo.SongId ? Guests.Playing : null);
                 if (rq != null)
                 {
                     currentSongOutput = currentSongOutput.Replace("{{", "");

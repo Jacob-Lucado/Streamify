@@ -1,0 +1,107 @@
+using Newtonsoft.Json;
+using Streamify.Models;
+using Streamify.Util.Configuration;
+using Streamify.Util.Core.Actions;
+using Streamify.Util.Core.APIs;
+using Streamify.Util.Core.Twitch;
+using Streamify.Util.General;
+using Streamify.Views.WPFUI;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace Streamify.Util.Core
+{
+    internal sealed class VideoRequest { public string Id { get; set; } = ""; public string Title { get; set; } = ""; public string By { get; set; } = ""; public string For { get; set; } = ""; public string Length { get; set; } = ""; public bool Ok { get; set; } [JsonIgnore] public string Cover => $"https://i.ytimg.com/vi/{Id}/hqdefault.jpg"; }
+    internal sealed class VideosFile
+    {
+        public bool On { get; set; } public string Command { get; set; } = "!video"; /// <summary>"everyone", "subs" (and VIPs) or "mods".</summary>
+        public string Who { get; set; } = "everyone";
+        public int Minutes { get; set; } = 6; public int PerViewer { get; set; } = 1;
+        /// <summary>Nothing goes on screen before the streamer said yes.</summary>
+        public bool Ask { get; set; } = true;
+        /// <summary>Right away instead of after the song.</summary>
+        public bool Now { get; set; }
+        /// <summary>Shows the video of a YouTube Music song on the overlay while it plays, without its sound.</summary>
+        public bool Music { get; set; }
+        public List<VideoRequest> Waiting { get; set; } = [];
+    }
+
+    /// <summary>Videos viewers want to see, apart from the music queue. They play in the guest player, and the Video screen overlay puts them on stream. Kept in videos.json. On the UI thread.</summary>
+    internal static class Videos
+    {
+        private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "videos.json");
+        private static VideosFile _d; private static readonly Dictionary<string, DateTime> Told = new(StringComparer.OrdinalIgnoreCase);
+        private static DateTime _sent; private static string _was = "";
+        public static event Action Changed;
+        public static VideosFile Data
+        {
+            get
+            {
+                if (_d != null) return _d;
+                try { if (File.Exists(FilePath)) _d = JsonConvert.DeserializeObject<VideosFile>(File.ReadAllText(FilePath)); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't read videos.json: {ex.Message}"); }
+                _d ??= new VideosFile(); _d.Waiting ??= []; return _d;
+            }
+        }
+        public static void Save()
+        {
+            try { File.WriteAllText(FilePath + ".tmp", JsonConvert.SerializeObject(Data, Formatting.Indented)); File.Move(FilePath + ".tmp", FilePath, true); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't save videos.json: {ex.Message}"); }
+            Changed?.Invoke();
+        }
+
+        /// <summary>The next one that may play, dressed up as a request for the guest player.</summary>
+        public static RequestObject Next(RequestObject not = null) => Data.Waiting.FirstOrDefault(v => v.Ok && v.Id != not?.Trackid) is { } v ? new RequestObject { Trackid = v.Id, Title = v.Title, Artist = v.By, Requester = v.For, Length = v.Length, Albumcover = v.Cover, PlayerType = nameof(Enums.RequestPlayerType.Video) } : null;
+        public static void Done(string id) { if (Data.Waiting.RemoveAll(v => v.Id == id) > 0) Save(); }
+        public static void Allow(VideoRequest v) { v.Ok = true; Save(); }
+        public static void First(VideoRequest v) { v.Ok = true; Data.Waiting.Remove(v); Data.Waiting.Insert(0, v); Save(); Guests.VideoNow(); }
+
+        /// <summary>Adds one, and says how that went. The streamer's own don't have to wait for a yes.</summary>
+        public static async Task<(bool Added, string Said)> AddAsync(string user, string text, bool own)
+        {
+            string id = TwitchHandler.ExtractYouTubeVideoIdFromText(text ?? ""); if (string.IsNullOrEmpty(id)) return (false, "send a YouTube link.");
+            if (Data.Waiting.Any(v => v.Id == id) || Guests.Playing?.Trackid == id) return (false, "that video is already waiting.");
+            if (!own && Data.Waiting.Count(v => v.For.Equals(user, StringComparison.OrdinalIgnoreCase)) >= Data.PerViewer) return (false, "your last video hasn't played yet.");
+            if (Data.Waiting.Count >= 50) return (false, "too many videos are waiting right now.");
+            if (Settings.SongBlacklist?.Any(s => s.Id == id) == true) return (false, "that video is blocked on this channel.");
+            (bool plays, string title, string by) = await Guests.VideoAsync(id); if (!plays) return (false, "that video can't be shown outside YouTube, or it's private.");
+            string length = "";
+            try { if (await StreamifyApi.GetYoutubeData(id) is { } d) { length = d.Duration ?? ""; if (title.Length == 0) title = d.Title ?? ""; if (by.Length == 0) by = d.Artists?.FirstOrDefault() ?? ""; } } catch (Exception ex) { Logger.Debug(LogSource.Core, $"Video length: {ex.Message}"); }
+            // without a length here, the player checks it when it opens
+            if (!own && DurationHelper.ParseDuration(length) is { } t && t.TotalMinutes > Data.Minutes) return (false, $"that one's too long. Videos can be up to {Data.Minutes} minutes.");
+            VideoRequest n = new() { Id = id, Title = title.Length > 0 ? title : "YouTube video", By = by, For = user, Length = length, Ok = own || !Data.Ask };
+            Data.Waiting.Add(n); Save(); ActionEngine.AddFeed("📺", $"{user} wants to show {n.Title}", n.Ok ? "" : "waiting for your yes");
+            if (!n.Ok && MusicTools.Current.PopRequests) PopUpWindow.Show($"{user} wants to show a video", n.Title, n.By, n.Cover);
+            return (true, n.Ok ? $"\"{n.Title}\" is coming up." : $"got it! \"{n.Title}\" plays once it's approved.");
+        }
+
+        public static async void OnChat(string user, string message, bool sub, bool vip, bool staff)
+        {
+            string c = Data.Command.Trim(); if (!Data.On || c.Length < 2 || !message.StartsWith(c, StringComparison.OrdinalIgnoreCase) || message.Length > c.Length && message[c.Length] != ' ') return;
+            string rest = message[c.Length..].Trim();
+            if (staff && rest.Equals("skip", StringComparison.OrdinalIgnoreCase)) { if (Guests.Playing?.PlayerType == nameof(Enums.RequestPlayerType.Video)) await Guests.SkipAsync(); return; }
+            if (!(staff || Data.Who == "everyone" || Data.Who == "subs" && (sub || vip)) || Settings.UserBlacklist?.Any(b => string.Equals(b.Username, user, StringComparison.OrdinalIgnoreCase)) == true) return;
+            if (!staff && Told.TryGetValue(user, out DateTime at) && DateTime.UtcNow - at < TimeSpan.FromSeconds(6)) return; Told[user] = DateTime.UtcNow;
+            try { (_, string said) = rest.Length == 0 ? (false, $"type {c} and a YouTube link.") : await AddAsync(user, rest, user.Equals(Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)); _ = TwitchHandler.SayInChatAsync($"@{user} {said}"); }
+            catch (Exception ex) { Logger.Warning(LogSource.Core, $"Video request: {ex.Message}"); }
+        }
+
+        // ----- the overlay -----
+
+        /// <summary>What the Video screen shows: a video that was asked for, or the video of the song that's on.</summary>
+        public static object State()
+        {
+            if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false } : null;
+            if (Data.Music && !NameTune.On && Guests.NowFrom == Enums.RequestPlayerType.YouTube && GlobalObjects.CurrentSong is { SongId.Length: 11 } s) return new { id = s.SongId, at = LyricsService.PositionMs(), playing = s.IsPlaying, title = s.Title, who = "", song = true };
+            return null;
+        }
+        /// <summary>Tells the overlay when something changed, and where the video is every few seconds so they stay together.</summary>
+        public static void Tick()
+        {
+            string now = State() is { } o ? JsonConvert.SerializeObject(new { a = ((dynamic)o).id, b = ((dynamic)o).playing }) : ""; if (now == _was && (now.Length == 0 || DateTime.UtcNow - _sent < TimeSpan.FromSeconds(10))) return;
+            _was = now; _sent = DateTime.UtcNow; Stage.Soon();
+        }
+    }
+}

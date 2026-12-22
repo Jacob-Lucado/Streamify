@@ -42,7 +42,7 @@ public class RequestObject
 
     /// <summary>Where the song is from, for the queue. Empty when the row says it already.</summary>
     [JsonIgnore]
-    public string From => PlayerType is null or "" or "Other" || PlayerType == Requester ? "" : PlayerType;
+    public string From => PlayerType is null or "" or "Other" || PlayerType == Requester ? "" : PlayerType == "YouTube" ? "YouTube Music" : PlayerType == "Video" ? "YouTube" : PlayerType;
 
     public bool IsLiked { get; set; } = false;
     public SimpleTwitchUser FullRequester { get; set; } = null;

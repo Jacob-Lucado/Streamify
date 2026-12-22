@@ -486,8 +486,7 @@ public static class TwitchHandler
 
                     if (Guests.Takes(Enums.RequestPlayerType.YouTube))
                     {
-                        (bool plays, string name, string by) = await Guests.VideoAsync(videoId);
-                        if (!plays) return "That video can't be played outside YouTube. Try another upload of it.";
+                        (_, string name, string by) = await Guests.VideoAsync(videoId);
                         if (name.Length > 0) { req.Title = name; req.Artist = by; }
                         try { if (string.IsNullOrEmpty(Settings.YoutubeApiKey) && await StreamifyApi.GetYoutubeData(videoId) is { } d) { req.Artist = d.Artists?.FirstOrDefault() ?? ""; req.Title = string.IsNullOrWhiteSpace(d.Title) ? req.Title : d.Title; req.Length = d.Duration ?? ""; } }
                         catch (Exception ex) { Logger.Debug(LogSource.Songrequest, $"YouTube details: {ex.Message}"); }
@@ -1763,13 +1762,6 @@ public static class TwitchHandler
 
             sr = normalizedSearch;
             bool guest = Guests.Takes(Enums.RequestPlayerType.YouTube);
-
-            if (guest && !(await Guests.VideoAsync(sr.VideoId)).Ok)
-            {
-                await SendChatMessage($"@{e.DisplayName} that video can't be played outside YouTube. Try another upload of it.");
-                await CheckAndRefund(source, reward, Enums.RefundCondition.SongUnavailable, e);
-                return false;
-            }
 
             if (IsTrackTooLong(sr, e, out string response))
             {

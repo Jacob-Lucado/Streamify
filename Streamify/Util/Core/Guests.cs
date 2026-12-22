@@ -1,7 +1,9 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Streamify.Models;
+using Streamify.Models.Pear;
 using Streamify.Models.Spotify;
+using Streamify.Util.Core.Pear;
 using Streamify.Util.Configuration;
 using Streamify.Util.Core.Twitch;
 using Streamify.Util.General;
@@ -75,7 +77,7 @@ namespace Streamify.Util.Core
         public static bool WantsSpotify => Current.On && Current.Spotify && CanHost && Settings.Player != PlayerType.Spotify && SpotifyLinked;
 
         /// <summary>Whether songs from there play as guests right now.</summary>
-        public static bool Takes(RequestPlayerType t) => Current.On && CanHost && t != Home && t switch { RequestPlayerType.YouTube => Current.YouTube, RequestPlayerType.SoundCloud => Current.SoundCloud, RequestPlayerType.Spotify => WantsSpotify && SpotifyApiHandler.Client != null, _ => false };
+        public static bool Takes(RequestPlayerType t) => (Current.On || t == RequestPlayerType.Video) && CanHost && t != Home && t switch { RequestPlayerType.YouTube => Current.YouTube && PearReady, RequestPlayerType.Video => true, RequestPlayerType.SoundCloud => Current.SoundCloud, RequestPlayerType.Spotify => WantsSpotify && SpotifyApiHandler.Client != null, _ => false };
         public static bool Takes(string playerType) => Enum.TryParse(playerType, true, out RequestPlayerType t) && Takes(t);
         public static IEnumerable<RequestPlayerType> All => new[] { RequestPlayerType.Spotify, RequestPlayerType.YouTube, RequestPlayerType.SoundCloud }.Where(Takes);
         public static bool Any => All.Any();
@@ -84,7 +86,7 @@ namespace Streamify.Util.Core
         public static PlayerType Route(string input)
         {
             RequestPlayerType? t = SoundCloudPlayer.FindUrl(input) != null ? RequestPlayerType.SoundCloud : TwitchHandler.LinkKind(input);
-            if (t == null && Home is null or RequestPlayerType.SoundCloud && Takes(RequestPlayerType.Spotify)) t = RequestPlayerType.Spotify;
+            if (t == null && Home is null or RequestPlayerType.SoundCloud) t = Takes(RequestPlayerType.Spotify) ? RequestPlayerType.Spotify : Takes(RequestPlayerType.YouTube) ? RequestPlayerType.YouTube : null;
             if (t is not { } k || !Takes(k)) return Settings.Player;
             return k switch { RequestPlayerType.Spotify => PlayerType.Spotify, RequestPlayerType.YouTube => PlayerType.Pear, _ => PlayerType.SoundCloud };
         }
@@ -113,7 +115,11 @@ namespace Streamify.Util.Core
         public static bool IsPlaying => _on != null && _playing;
         /// <summary>While this is true the streamer's own player isn't asked what's on.</summary>
         public static bool Holds => _on != null || _busy || DateTime.UtcNow < _quiet;
-        private static bool InWindow => _kind != RequestPlayerType.Spotify;
+        private static bool InWindow => _kind is RequestPlayerType.SoundCloud or RequestPlayerType.Video;
+        /// <summary>The app a guest plays in when it isn't Streamify itself, by the name Windows' volume mixer has for it.</summary>
+        public static string OtherApp => _on == null || InWindow ? null : _kind == RequestPlayerType.Spotify ? "Spotify.exe" : "YouTube Music.exe";
+        public static bool Out => _on != null && _out;
+        public static int Position => At;
 
         public static void Start()
         {
@@ -121,13 +127,72 @@ namespace Streamify.Util.Core
             _tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; _tick.Tick += (_, _) => { try { Tick(); } catch (Exception ex) { Logger.Error(LogSource.Core, "Guests", ex); } }; _tick.Start();
             AppFetchService.PlayerSourceChanged += () => Application.Current?.Dispatcher.BeginInvoke(() => { _mainKey = null; if (_on == null && GlobalObjects.CurrentSong is { } s) s.IsPlaying = false; // that was the other player's song
                 if (_on != null && _kind == Home) _ = EndAsync(back: false, done: false); Changed?.Invoke(); });
-            _ = ConnectSpotify();
+            _ = ConnectSpotify(); _ = LookForPear();
         }
         public static void Stop() { _tick?.Stop(); _win?.Shut(); _win = null; }
 
         private static async Task ConnectSpotify() { try { if (WantsSpotify && SpotifyApiHandler.Client == null) { await SpotifyApiHandler.Auth(); Changed?.Invoke(); } } catch (Exception ex) { Logger.Warning(LogSource.Spotify, $"Spotify for guests: {ex.Message}"); } }
 
-        private static RequestObject Next() => GlobalObjects.ReqList.FirstOrDefault(r => r.Played == 0 && r != _on && !(_on == null && r.Trackid == GlobalObjects.CurrentSong?.SongId) && r != SoundCloudPlayer.PlayingRequest);
+        // ----- YouTube Music, in the Pear app -----
+
+        private static bool _pearUp, _pearLooking; private static DateTime _pearAt;
+        public static bool PearLinked => !string.IsNullOrWhiteSpace(Settings.PearAccessToken);
+        /// <summary>Pear is open and lets Streamify in, so it can play guests.</summary>
+        public static bool PearReady => _pearUp && PearLinked;
+        public static bool PearUp => _pearUp;
+        public static async Task LookForPear()
+        {
+            if (_pearLooking) return; _pearLooking = true; _pearAt = DateTime.UtcNow; bool was = _pearUp;
+            try { using System.Net.Sockets.TcpClient c = new(); await c.ConnectAsync("127.0.0.1", 26538).WaitAsync(TimeSpan.FromMilliseconds(900)); _pearUp = true; } catch { _pearUp = false; }
+            _pearLooking = false; if (was != _pearUp) Changed?.Invoke();
+        }
+        /// <summary>Pear asks the streamer whether Streamify may control it. Null when it's fine.</summary>
+        public static async Task<string> LinkPearAsync()
+        {
+            await LookForPear(); if (!_pearUp) return "Open Pear Desktop and turn on its API Server plugin first.";
+            if (PearLinked) return null; (bool ok, string said) = await PearApi.RequestAuthorizationAsync(); Changed?.Invoke(); return ok ? null : said;
+        }
+
+        private static async Task<bool> PlayInPearAsync(string id)
+        {
+            PearResponse now = await PearApi.GetNowPlayingAsync(); int at = PearApi.FindPendingQueueIndex(await PearApi.GetQueueAsync(), id, now?.VideoId);
+            if (at < 0 && now?.VideoId != id)
+            {
+                if (!await PearApi.EnqueueAsync(id, InsertPosition.InsertAfterCurrentVideo)) return false;
+                for (int i = 0; i < 12 && at < 0; i++) { await Task.Delay(250); at = PearApi.FindPendingQueueIndex(await PearApi.GetQueueAsync(), id, now?.VideoId); }
+            }
+            if (at >= 0) await PearApi.SetQueueIndexAsync(at); else if (now?.VideoId == id) await PearApi.SeekTo(0); else await PearApi.Next();
+            for (int i = 0; i < 24; i++)
+            {
+                await Task.Delay(300); now = await PearApi.GetNowPlayingAsync(); if (now?.VideoId != id) continue;
+                if (now.IsPaused) await PearApi.Play(); _dur = now.SongDuration * 1000; return true;
+            }
+            return false;
+        }
+
+        private static async Task AskPear(string mine)
+        {
+            PearResponse p = await PearApi.GetNowPlayingAsync(); if (mine != _ref || _on == null || _busy) return;
+            if (p == null) { if (++_failedAsks > 5) { _failedAsks = 0; await LookForPear(); if (!_pearUp) await Settle(() => BadAsync("pear")); } return; } _failedAsks = 0;
+            if (p.VideoId != _on.Trackid) { if (DateTime.UtcNow - _began > TimeSpan.FromSeconds(4)) await Settle(async () => { await PearApi.Pause(); await EndAsync(back: true); }); return; }
+            int at = p.ElapsedSeconds * 1000; if (p.SongDuration > 0) _dur = p.SongDuration * 1000;
+            // Pear counts in whole seconds, so the clock here only moves when the two really disagree
+            if (Math.Abs(at - At) > 1500 || _playing == p.IsPaused) { _pos = at; _posAt = DateTime.UtcNow; } _playing = !p.IsPaused;
+        }
+        private static int _failedAsks;
+        private static Task HushAsync() => _kind == RequestPlayerType.Spotify ? SpotifyApiHandler.PlayPause(PlaybackAction.Pause) : _kind == RequestPlayerType.YouTube ? PearApi.Pause() : Task.CompletedTask;
+
+        // ----- turns -----
+
+        private static bool _lastVideo;
+        /// <summary>Videos and songs take turns when both are waiting.</summary>
+        private static RequestObject Pick(RequestObject song, RequestObject not = null) => Videos.Next(not) is { } v && (!_lastVideo || song == null) ? v : song;
+        /// <summary>The streamer pressed Play now on a video.</summary>
+        public static void VideoNow() { if (_busy) return; if (_on != null) { _lastVideo = false; _ = SkipAsync(); } else if (CanHost && Videos.Next() is { } v) _ = BeginAsync(v, nearEnd: false, mainPlayed: GlobalObjects.CurrentSong?.IsPlaying == true); }
+
+        // one whose app was closed waits without holding up the others
+        private static bool Can(RequestObject r) => string.IsNullOrEmpty(r.PlayerType) || Home?.ToString().Equals(r.PlayerType, StringComparison.OrdinalIgnoreCase) == true || Takes(r.PlayerType);
+        private static RequestObject Next() => GlobalObjects.ReqList.FirstOrDefault(r => r.Played == 0 && Can(r) && r != _on && !(_on == null && r.Trackid == GlobalObjects.CurrentSong?.SongId) && r != SoundCloudPlayer.PlayingRequest);
 
         private static void Tick()
         {
@@ -135,10 +200,12 @@ namespace Streamify.Util.Core
             if (_on != null) { Watch(); return; }
             if (DateTime.UtcNow < _quiet) return;
             TrackInfo cur = GlobalObjects.CurrentSong; string key = cur?.SongId ?? cur?.Title; bool changed = _mainKey != null && key != _mainKey, plays = cur?.IsPlaying == true && !Closed(); string was = _mainKey; _mainKey = key;
-            RequestObject next = Next(); if (next == null) { Seen.Clear(); return; }
+            if (changed) _lastVideo = false; if (DateTime.UtcNow - _pearAt > TimeSpan.FromSeconds(15) && Current.On && Current.YouTube && Home != RequestPlayerType.YouTube) _ = LookForPear();
+            RequestObject next = Pick(Next()); if (next == null) { Seen.Clear(); return; }
             if (!Takes(next.PlayerType)) return;
             // when the music is off, only a request that comes in then starts by itself. One that was waiting stays until the streamer plays again
             if (!plays) { if (cur == null || !Seen.Contains(next)) _ = BeginAsync(next, nearEnd: false, mainPlayed: false); return; }
+            if (Videos.Data.Now && next.PlayerType == nameof(RequestPlayerType.Video)) { _ = BeginAsync(next, nearEnd: false, mainPlayed: true); return; }
             Seen.Add(next);
             int left = cur.DurationTotal - LyricsService.PositionMs(), lead = Settings.Player == PlayerType.SoundCloud ? Math.Max(1500, SoundCloudPlayer.CrossfadeSeconds * 1000 + 900) : Settings.Player == PlayerType.Spotify ? 1800 : 1500;
             if (cur.DurationTotal > 0 && left <= lead) _ = BeginAsync(next, nearEnd: true, mainPlayed: true);
@@ -169,14 +236,15 @@ namespace Streamify.Util.Core
 
         private static async Task LoadAsync(RequestObject r)
         {
-            Enum.TryParse(r.PlayerType, true, out RequestPlayerType t); _on = r; _kind = t; _ref = Guid.NewGuid().ToString("N")[..10]; _playing = _out = _held = false; _pos = _dur = 0; _began = _posAt = _asked = DateTime.UtcNow; Problem = "";
+            Enum.TryParse(r.PlayerType, true, out RequestPlayerType t); _lastVideo = t == RequestPlayerType.Video; _on = r; _kind = t; _ref = Guid.NewGuid().ToString("N")[..10]; _playing = _out = _held = false; _pos = _dur = 0; _began = _posAt = _asked = DateTime.UtcNow; Problem = "";
             Logger.Info(LogSource.Songrequest, $"Guest from {t}: {r.Artist} - {r.Title}, for {r.Requester}.");
             if (t == RequestPlayerType.Spotify) { _win?.Run("window.gStop()"); _win?.Place(false); if (!await SpotifyApiHandler.PlayTrack(r.Trackid)) { await BadAsync("spotify"); return; } _playing = true; _dur = Length(r.Length); }
+            else if (t == RequestPlayerType.YouTube) { _win?.Run("window.gStop()"); _win?.Place(false); if (!await PlayInPearAsync(r.Trackid)) { await BadAsync("pear"); return; } _playing = true; _pos = 0; _posAt = _began = DateTime.UtcNow; }
             else
             {
                 if (_win == null) { _win = new GuestWindow(); _win.Show(); }
-                _win.Place(t == RequestPlayerType.YouTube, $"{r.Title}, for {r.Requester}");
-                _win.Run($"window.gVolume({Loud}); window.gLoad({Js(t.ToString())}, {Js(r.Trackid)}, {Js(_ref)})");
+                _win.Place(t == RequestPlayerType.Video, $"{r.Title}, for {r.Requester}");
+                _win.Run($"window.gVolume({Loud}); window.gLoad({Js(t == RequestPlayerType.Video ? "YouTube" : "SoundCloud")}, {Js(r.Trackid)}, {Js(_ref)})");
             }
             await GlobalObjects.QueueUpdateQueueWindow(); Changed?.Invoke();
         }
@@ -192,8 +260,8 @@ namespace Streamify.Util.Core
             if (!InWindow)
             {
                 bool soon = _dur > 0 && _dur - At < 3500;
-                if (_dur > 0 && _playing && _dur - At <= 900) { _ = Settle(async () => { await SpotifyApiHandler.PlayPause(PlaybackAction.Pause); await EndAsync(back: true); }); return; }
-                if (DateTime.UtcNow - _asked > TimeSpan.FromSeconds(soon ? 1 : 5)) { _asked = DateTime.UtcNow; _ = AskSpotify(_ref); }
+                if (_dur > 0 && _playing && _dur - At <= (_kind == RequestPlayerType.YouTube ? 1300 : 900)) { _ = Settle(async () => { await HushAsync(); await EndAsync(back: true); }); return; }
+                if (DateTime.UtcNow - _asked > TimeSpan.FromSeconds(soon || _kind == RequestPlayerType.YouTube ? 1 : 5)) { _asked = DateTime.UtcNow; _ = _kind == RequestPlayerType.YouTube ? AskPear(_ref) : AskSpotify(_ref); }
             }
             // the overlays hear about it once it really plays
             if (!_out && !_playing) return; _out = true;
@@ -221,7 +289,7 @@ namespace Streamify.Util.Core
                 {
                     case "state":
                         _pos = (int)(m["position"] ?? 0); _playing = (bool)(m["playing"] ?? false); _posAt = DateTime.UtcNow; int d = (int)(m["duration"] ?? 0); if (_playing) _failed = 0;
-                        if (d > 0 && _dur == 0 && Settings.MaxSongLength > 0 && d >= Settings.MaxSongLength * 60_000 && !string.Equals(_on.Requester, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)) { _dur = d; _ = Settle(() => BadAsync("long")); return; }
+                        int most = _kind == RequestPlayerType.Video ? Videos.Data.Minutes : Settings.MaxSongLength; if (d > 0 && _dur == 0 && most > 0 && d >= most * 60_000 + 5000 && !string.Equals(_on.Requester, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)) { _dur = d; _ = Settle(() => BadAsync("long")); return; }
                         _dur = d; break;
                     case "end": _ = Settle(() => EndAsync(back: true)); break;
                     case "bad": _ = Settle(() => BadAsync((string)m["reason"] ?? "error")); break;
@@ -233,7 +301,7 @@ namespace Streamify.Util.Core
         /// <summary>The browser inside gave up. A new one starts with the next guest.</summary>
         public static void OnBroken(string why = "")
         {
-            if (why.Length > 0) { Problem = why; Current.YouTube = Current.SoundCloud = false; Save(); }
+            if (why.Length > 0) { Problem = why; Current.SoundCloud = false; Save(); }
             GuestWindow w = _win; _win = null; w?.Shut(); if (_on != null && InWindow) _ = Settle(() => BadAsync("error")); Changed?.Invoke();
         }
 
@@ -243,7 +311,7 @@ namespace Streamify.Util.Core
             string why = reason switch
             {
                 "preview" => "is only a 30-second preview on SoundCloud, so it was skipped", "blocked" => "is blocked in this region, so it was skipped", "missing" => "isn't there anymore, so it was skipped",
-                "noembed" => "can't be played outside YouTube, so it was skipped. Another upload might work", "long" => $"is longer than {Settings.MaxSongLength} minutes, so it was skipped", "spotify" => "couldn't be played, because Spotify isn't open", _ => "couldn't be played, so it was skipped"
+                "noembed" => "can't be played outside YouTube, so it was skipped. Another upload might work", "long" => $"is longer than {(_kind == RequestPlayerType.Video ? Videos.Data.Minutes : Settings.MaxSongLength)} minutes, so it was skipped", "spotify" => "couldn't be played, because Spotify isn't open", "pear" => "couldn't be played in YouTube Music, so it was skipped", _ => "couldn't be played, so it was skipped"
             };
             Logger.Warning(LogSource.Songrequest, $"Guest {r.Artist} - {r.Title} didn't play ({reason})."); Problem = $"\"{r.Title}\" {why}.";
             if (Settings.TwitchUser != null && !string.IsNullOrWhiteSpace(r.Requester)) _ = TwitchHandler.SayInChatAsync($"@{r.Requester} \"{r.Title}\" {why}.");
@@ -256,7 +324,7 @@ namespace Streamify.Util.Core
             RequestObject r = _on; if (r == null) return;
             _ref = ""; _playing = false; if (InWindow) _win?.Run("window.gStop()");
             if (done) await ForgetAsync(r);
-            RequestObject next = back ? GlobalObjects.ReqList.FirstOrDefault(x => x.Played == 0 && x != r) : null;
+            RequestObject next = back ? Pick(GlobalObjects.ReqList.FirstOrDefault(x => x.Played == 0 && Can(x) && x != r), r) : null;
             if (next != null && Takes(next.PlayerType) && _failed < 4) { await LoadAsync(next); return; }
             _on = null; _failed = 0; _win?.Place(false); _mainKey = null; _quiet = DateTime.UtcNow.AddSeconds(back && _mainPlayed ? 2.5 : 0.5); Changed?.Invoke();
             if (back && (_mainPlayed || next != null)) await WebServer.HomePlayerAsync(_nearEnd ? "next" : "play");
@@ -266,6 +334,7 @@ namespace Streamify.Util.Core
 
         private static async Task ForgetAsync(RequestObject r)
         {
+            if (r.PlayerType == nameof(RequestPlayerType.Video)) { Videos.Done(r.Trackid); return; }
             r.Played = 1; GlobalObjects.ReqList.Remove(r);
             try { if (r.Queueid > 0) await StreamifyApi.PatchQueueItemAsync(r.Queueid); } catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Couldn't clear a finished request: {ex.Message}"); }
         }
@@ -273,15 +342,15 @@ namespace Streamify.Util.Core
         // ----- controls, from any thread -----
 
         private static Task OnUi(Func<Task> work) { Dispatcher d = Application.Current?.Dispatcher; return d == null || d.CheckAccess() ? work() : d.InvokeAsync(work).Task.Unwrap(); }
-        public static async Task<bool> SkipAsync() { if (_on == null) return false; await OnUi(() => Settle(async () => { if (!InWindow) await SpotifyApiHandler.PlayPause(PlaybackAction.Pause); await EndAsync(back: true); })); return true; }
+        public static async Task<bool> SkipAsync() { if (_on == null) return false; await OnUi(() => Settle(async () => { await HushAsync(); await EndAsync(back: true); })); return true; }
         public static Task PlayAsync(bool play) => OnUi(async () =>
         {
             if (_on == null) return; _held = !play;
-            if (InWindow) _win?.Run(play ? "window.g_play()" : "window.g_pause()"); else { _pos = At; _posAt = DateTime.UtcNow; _playing = play; await SpotifyApiHandler.PlayPause(play ? PlaybackAction.Play : PlaybackAction.Pause); }
+            if (InWindow) _win?.Run(play ? "window.g_play()" : "window.g_pause()"); else { _pos = At; _posAt = DateTime.UtcNow; _playing = play; if (_kind == RequestPlayerType.Spotify) await SpotifyApiHandler.PlayPause(play ? PlaybackAction.Play : PlaybackAction.Pause); else if (play) await PearApi.Play(); else await PearApi.Pause(); }
         });
-        public static Task RestartAsync() => OnUi(async () => { if (_on == null) return; if (InWindow) _win?.Run("window.g_seek(0)"); else { await SpotifyApiHandler.PlayTrack(_on.Trackid); _pos = 0; _posAt = DateTime.UtcNow; } });
-        public static Task SetVolumeAsync(int v) => OnUi(async () => { if (_on != null && !InWindow) { await SpotifyApiHandler.SetVolume(Math.Clamp(v, 0, 100)); return; } Current.Volume = Math.Clamp(v, 0, 100); Save(); _win?.Run($"window.gVolume({Loud})"); });
-        public static async Task<int> GetVolumeAsync() => _on != null && !InWindow ? (await SpotifyApiHandler.GetPlayback())?.Device?.VolumePercent ?? Current.Volume : Current.Volume;
+        public static Task RestartAsync() => OnUi(async () => { if (_on == null) return; if (InWindow) _win?.Run("window.g_seek(0)"); else { if (_kind == RequestPlayerType.Spotify) await SpotifyApiHandler.PlayTrack(_on.Trackid); else await PearApi.SeekTo(0); _pos = 0; _posAt = DateTime.UtcNow; } });
+        public static Task SetVolumeAsync(int v) => OnUi(async () => { if (_on != null && !InWindow) { if (_kind == RequestPlayerType.Spotify) await SpotifyApiHandler.SetVolume(Math.Clamp(v, 0, 100)); else await PearApi.SetVolumeAsync(Math.Clamp(v, 0, 100)); return; } Current.Volume = Math.Clamp(v, 0, 100); Save(); _win?.Run($"window.gVolume({Loud})"); });
+        public static async Task<int> GetVolumeAsync() => _on != null && _kind == RequestPlayerType.YouTube ? Math.Max(0, await PearApi.GetVolumeAsync()) : _on != null && !InWindow ? (await SpotifyApiHandler.GetPlayback())?.Device?.VolumePercent ?? Current.Volume : Current.Volume;
         /// <summary>Turned down for a moment, because somebody talks or it fades.</summary>
         public static void SetGain(double g) => Application.Current?.Dispatcher.BeginInvoke(() => { int was = Loud; _gain = Math.Clamp(g, 0, 1); if (Loud != was) _win?.Run($"window.gVolume({Loud})"); });
         /// <summary>Takes a guest out of the queue. The one that's on gets skipped. False when it isn't a guest.</summary>

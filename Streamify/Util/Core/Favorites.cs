@@ -116,7 +116,7 @@ namespace Streamify.Util.Core
     {
         public static bool Supported => Guests.Home != null || Guests.Any;
 
-        public static string Hint => Guests.Any ? (Guests.Home is null or Enums.RequestPlayerType.SoundCloud && !Guests.Takes(Enums.RequestPlayerType.Spotify) ? "Paste a link" : "Type a song, or paste a link") + $" from {Names(Guests.All.Append(Guests.Home ?? Enums.RequestPlayerType.Other))}" : Settings.Player switch
+        public static string Hint => Guests.Any ? (Guests.Home is null or Enums.RequestPlayerType.SoundCloud && !Guests.Takes(Enums.RequestPlayerType.Spotify) && !Guests.Takes(Enums.RequestPlayerType.YouTube) ? "Paste a link" : "Type a song, or paste a link") + $" from {Names(Guests.All.Append(Guests.Home ?? Enums.RequestPlayerType.Other))}" : Settings.Player switch
         {
             Enums.PlayerType.SoundCloud => "Paste a SoundCloud track link",
             Enums.PlayerType.Pear => "Type a song, or paste a YouTube link",
@@ -124,7 +124,7 @@ namespace Streamify.Util.Core
             _ => "Adding songs needs Spotify, YouTube Music or SoundCloud"
         };
 
-        private static string Names(IEnumerable<Enums.RequestPlayerType> t) { List<string> l = t.Where(x => x != Enums.RequestPlayerType.Other).OrderBy(x => x).Select(x => x.ToString()).ToList(); return l.Count < 2 ? string.Concat(l) : string.Join(", ", l.Take(l.Count - 1)) + " or " + l[^1]; }
+        private static string Names(IEnumerable<Enums.RequestPlayerType> t) { List<string> l = t.Where(x => x != Enums.RequestPlayerType.Other).OrderBy(x => x).Select(x => x == Enums.RequestPlayerType.YouTube ? "YouTube Music" : x.ToString()).ToList(); return l.Count < 2 ? string.Concat(l) : string.Join(", ", l.Take(l.Count - 1)) + " or " + l[^1]; }
 
         public static async Task<string> AddAsync(string text)
         {
@@ -146,7 +146,7 @@ namespace Streamify.Util.Core
         }
 
         /// <summary>SoundCloud can only be given its own links. The others can look a song up by name.</summary>
-        public static bool CanAdd(SavedSong song) => Supported && (Fits(song) || Guests.Home is Enums.RequestPlayerType.Spotify or Enums.RequestPlayerType.YouTube || Guests.Takes(Enums.RequestPlayerType.Spotify));
+        public static bool CanAdd(SavedSong song) => Supported && (Fits(song) || Guests.Home is Enums.RequestPlayerType.Spotify or Enums.RequestPlayerType.YouTube || Guests.Takes(Enums.RequestPlayerType.Spotify) || Guests.Takes(Enums.RequestPlayerType.YouTube));
         private static bool Fits(SavedSong song) => song.Source.Length > 0 && (Guests.Home?.ToString() == song.Source || Guests.Takes(song.Source));
 
         /// <summary>A song from favorites or history. Its link is used when it fits the player, otherwise the name is looked up.</summary>

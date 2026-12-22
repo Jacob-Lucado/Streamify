@@ -216,7 +216,8 @@ public partial class WindowSetupWizard
         }
         Streamify.Util.Core.CoHostSettings h = Streamify.Util.Core.CoHost.Current; Streamify.Util.Core.MusicToolsSettings m = Streamify.Util.Core.MusicTools.Current;
         Streamify.Util.Core.GuestSettings g = Streamify.Util.Core.Guests.Current;
-        Add("Take songs from every source", "Viewers can send Spotify, YouTube or SoundCloud links, whichever player you use. Yours pauses for them and carries on after.", g.On, v => { g.On = v; Streamify.Util.Core.Guests.Save(); });
+        Add("Take songs from every source", "Viewers can send Spotify, YouTube Music or SoundCloud links, whichever player you use. Yours pauses for them and carries on after.", g.On, v => { g.On = v; Streamify.Util.Core.Guests.Save(); });
+        Add("Take video requests", "Viewers type !video and a YouTube link. Nothing goes on screen before you say yes.", Streamify.Util.Core.Videos.Data.On, v => { Streamify.Util.Core.Videos.Data.On = v; Streamify.Util.Core.Videos.Save(); });
         Add("Do things by voice", "\"Streamify, skip this song.\" Windows listens on this PC without the internet, and nothing is recorded. English only.", h.Voice, v => { h.Voice = v; Streamify.Util.Core.CoHost.Save(); });
         Add("Keep the best moments", "Marks the highlights of every stream by itself, ready to paste as YouTube chapters.", h.AutoMark, v => { h.AutoMark = v; Streamify.Util.Core.CoHost.Save(); });
         Add("Turn the music down while I talk", "Only how loud your microphone is gets measured.", m.Duck, v => { m.Duck = v; Streamify.Util.Core.MusicTools.Save(); });

@@ -126,7 +126,9 @@ public static class Enums
         Spotify,
         YouTube,
         Other,
-        SoundCloud
+        SoundCloud,
+        /// <summary>A YouTube video that's watched, not a song. YouTube above is YouTube Music.</summary>
+        Video
     }
 
     public enum TwitchAccount

@@ -18,7 +18,8 @@ namespace Streamify.Util.General
 
         public static readonly IReadOnlyList<Tip> All =
         [
-            new("sources", "Songs from every source", "Viewers can send Spotify, YouTube and SoundCloud links, and they all play in one queue.", typeof(QueuePage), "every-source", () => Session.Get("sources.seen") == "1", true),
+            new("sources", "Songs from every source", "Viewers can send Spotify, YouTube Music and SoundCloud links, and they all play in one queue.", typeof(QueuePage), "every-source", () => Session.Get("sources.seen") == "1", true),
+            new("videos", "Video requests", "Viewers send a YouTube video with !video, you say yes, and it goes up on your stream.", typeof(VideosPage), "videos", () => Videos.Data.On || Videos.Data.Music, true),
             new("soundboard", "Soundboard", "Sound effects on a click, a shortcut, your voice or chat. Search for sounds right in the app, or record your own.", typeof(SoundboardPage), "soundboard", () => Soundboard.Data.Pads.Count > 0, true),
             new("counters", "Counters and timers", "Count deaths or wins and run a \"Starting in 4:59\", right in OBS.", typeof(CountersPage), "counters", () => Counters.Data.Counters.Count + Counters.Data.Clocks.Count > 0, true),
             new("voice", "Do it by voice", "Say \"Streamify, skip this song\" and keep your hands on the game. It works offline and never records you.", typeof(CoHostPage), "co-host", () => CoHost.Current.Voice, true),

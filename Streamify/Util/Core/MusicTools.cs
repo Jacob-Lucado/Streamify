@@ -355,7 +355,7 @@ namespace Streamify.Util.Core
 
         private static void Hold()
         {
-            _soundCloud = Settings.Player == Enums.PlayerType.SoundCloud;
+            _soundCloud = Settings.Player == Enums.PlayerType.SoundCloud && Guests.OtherApp == null;
             if (_soundCloud) return;
             _held = [];
             string aumid = WindowsMediaControl.PlayerNameAsync().GetAwaiter().GetResult();

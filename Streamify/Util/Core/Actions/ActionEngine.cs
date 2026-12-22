@@ -256,6 +256,7 @@ namespace Streamify.Util.Core.Actions
                 case "timeout": await Timeout(A.Length > 0 ? A : a.GetValueOrDefault("user", ""), Math.Clamp(N(B, 60), 1, 1209600), C); break;
                 case "sound": await Sound(A, N(B, 80)); break;
                 case "pad": Soundboard.PlayByName(A); break;
+                case "video": { (_, string said) = await await OnUi(() => Videos.AddAsync(a.GetValueOrDefault("user") is { Length: > 0 } u ? u : "You", A, own: !a.ContainsKey("user"))); AddFeed("📺", said); break; }
                 case "tts": await Speak(A, N(B, 80)); break;
                 case "skip": await WebServer.RunCommandAsync("skip"); break;
                 case "playpause": await WebServer.RunCommandAsync("play_pause"); break;

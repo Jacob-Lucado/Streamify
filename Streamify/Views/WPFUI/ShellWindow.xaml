@@ -543,6 +543,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Videos"
+                    TargetPageTag="videos"
+                    TargetPageType="{x:Type pages:VideosPage}"
+                    ToolTip="YouTube videos viewers want to see on your stream">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Video24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Counters"
                     TargetPageTag="counters"
                     TargetPageType="{x:Type pages:CountersPage}"
