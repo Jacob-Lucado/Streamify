@@ -25,7 +25,7 @@ public partial class SoundboardPage : Page
     public SoundboardPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => { Soundboard.Changed += OnChanged; Fill(); Draw(); };
+        Loaded += (_, _) => { Soundboard.Changed += OnChanged; Fill(); Draw(); Focus(); };
         Unloaded += (_, _) => Soundboard.Changed -= OnChanged;
     }
 
@@ -91,6 +91,7 @@ public partial class SoundboardPage : Page
             p.Key = combo; Soundboard.Save(keys: true);
             Note(combo.Length == 0 ? "" : Hotkeys.IsActive(combo) ? $"{p.Name} plays on {KeyWindow.Nice(combo)}." : $"Another program is already using {KeyWindow.Nice(combo)}. Pick a different one.");
         });
+        Item(m, "Trim", () => new TrimWindow(p) { Owner = Window.GetWindow(this) }.ShowDialog());
         MenuItem volume = Item(m, "Volume", null);
         foreach (int v in new[] { 100, 80, 60, 40, 20 }) Item(volume, $"{v}%", () => { p.Volume = v; Soundboard.Save(); }, p.Volume == v);
         MenuItem color = Item(m, "Color", null);
@@ -98,7 +99,7 @@ public partial class SoundboardPage : Page
         Item(m, "Use a different sound", () =>
         {
             string file = Pick(false).FirstOrDefault(); if (file == null) return;
-            try { p.File = Soundboard.CopyIn(file); Soundboard.Save(); Note(""); } catch (Exception ex) { Note(ex.Message); }
+            try { p.File = Soundboard.CopyIn(file); p.Start = p.End = 0; Soundboard.Save(); Note(""); } catch (Exception ex) { Note(ex.Message); }
         });
         int at = Soundboard.Data.Pads.IndexOf(p);
         if (at > 0) Item(m, "Move left", () => { Soundboard.Data.Pads.Remove(p); Soundboard.Data.Pads.Insert(at - 1, p); Soundboard.Save(); });
@@ -121,8 +122,7 @@ public partial class SoundboardPage : Page
         {
             try
             {
-                string name = System.IO.Path.GetFileNameWithoutExtension(f).Replace('_', ' ').Trim();
-                Soundboard.Data.Pads.Add(new SoundPad { File = Soundboard.CopyIn(f), Name = name.Length > 40 ? name[..40] : name, Color = Colors[n++ % Colors.Length].Hex });
+                Soundboard.Add(f, System.IO.Path.GetFileNameWithoutExtension(f), Colors[n++ % Colors.Length].Hex);
             }
             catch (Exception ex) { wrong.Add(ex.Message); }
         }
@@ -130,10 +130,33 @@ public partial class SoundboardPage : Page
         Note(string.Join(Environment.NewLine, wrong));
     }
 
-    private void Add_Click(object sender, RoutedEventArgs e) => AddFiles(Pick(true));
+    /// <summary>The next pad's color, so a new board isn't all one shade.</summary>
+    internal static string NextColor => Colors[Soundboard.Data.Pads.Count % Colors.Length].Hex;
+
+    private void Add_Click(object sender, RoutedEventArgs e)
+    {
+        ContextMenu m = new() { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        void Item(string text, Action go) { MenuItem i = new() { Header = text }; i.Click += (_, _) => go(); m.Items.Add(i); }
+        Item("Upload from this PC", () => AddFiles(Pick(true)));
+        Item("Find sounds online, or paste a link", () => FindSoundsWindow.Open());
+        Item("Record one", () => new RecordWindow { Owner = Window.GetWindow(this) }.ShowDialog());
+        m.IsOpen = true;
+    }
+
+    // Ctrl+V takes copied files, or a link
+    private void Page_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.V || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.Control) return;
+        try
+        {
+            if (Clipboard.ContainsFileDropList()) { AddFiles(Clipboard.GetFileDropList().Cast<string>().Where(System.IO.File.Exists).ToList()); e.Handled = true; }
+            else if (Clipboard.ContainsText() && SoundFinder.IsLink(Clipboard.GetText())) { FindSoundsWindow.Open(Clipboard.GetText().Trim()); e.Handled = true; }
+        }
+        catch (Exception ex) { Logger.Warning(LogSource.Core, $"Paste on the soundboard: {ex.Message}"); }
+    }
     private void StopAll_Click(object sender, RoutedEventArgs e) => Soundboard.Stop();
-    private void Page_DragOver(object sender, DragEventArgs e) { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
-    private void Page_Drop(object sender, DragEventArgs e) { if (e.Data.GetData(DataFormats.FileDrop) is string[] files) AddFiles(files.Where(System.IO.File.Exists)); }
+    private void Page_DragOver(object sender, DragEventArgs e) { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.UnicodeText) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
+    private void Page_Drop(object sender, DragEventArgs e) { if (e.Data.GetData(DataFormats.FileDrop) is string[] files) AddFiles(files.Where(System.IO.File.Exists).ToList()); else if (e.Data.GetData(DataFormats.UnicodeText) is string link && SoundFinder.IsLink(link)) FindSoundsWindow.Open(link.Trim()); }
     private void Quiet_Click(object sender, RoutedEventArgs e) { Soundboard.Data.QuietMusic = TglQuiet.IsChecked == true; Soundboard.Save(); }
 
     private void Device_Changed(object sender, SelectionChangedEventArgs e)

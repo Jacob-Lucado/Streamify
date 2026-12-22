@@ -1,0 +1,56 @@
+<ui:FluentWindow
+    x:Class="Streamify.Views.WPFUI.FindSoundsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Find sounds"
+    Width="620"
+    Height="620"
+    ExtendsContentIntoTitleBar="True"
+    Icon="pack://application:,,,/Resources/streamify.ico"
+    ShowInTaskbar="False"
+    WindowBackdropType="None"
+    WindowStartupLocation="CenterOwner">
+    <DockPanel TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+        <ui:TitleBar Title="Find sounds" DockPanel.Dock="Top" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel DockPanel.Dock="Top" Margin="24,10,24,10">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <ui:TextBox x:Name="Box" AutomationProperties.Name="Find sounds box" Icon="{ui:SymbolIcon Search24}" KeyDown="Box_KeyDown" PlaceholderText="Search, or paste a link to a sound or a page" />
+                <ComboBox x:Name="CbWhere" Grid.Column="1" Width="140" Margin="8,0,0,0" AutomationProperties.Name="Where to search" SelectedIndex="0" ToolTip="Free to use only has sounds their makers let everyone use">
+                    <ComboBoxItem Content="MyInstants" /><ComboBoxItem Content="Free to use" />
+                </ComboBox>
+                <ui:Button x:Name="BtnGo" Grid.Column="2" Margin="8,0,0,0" Appearance="Primary" Click="Go_Click" Content="Find" />
+            </Grid>
+            <TextBlock x:Name="TxtNote" Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="Links work from MyInstants, Voicemod Tuna, SoundBible and most pages with sounds on them." />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Margin="24,8,24,16" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="People upload these. Clips from songs, shows and movies can get a stream muted, so pick with care." TextWrapping="Wrap" />
+        <ListBox x:Name="List" Margin="24,0,10,0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Margin="0,0,14,6" Padding="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="9"><ContentPresenter /></Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ui:Button Width="38" Height="34" Padding="0" AutomationProperties.Name="Listen" Click="Listen_Click" Icon="{ui:SymbolIcon Play24}" Tag="{Binding}" ToolTip="Listen. Click again to stop" />
+                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding From}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <ui:Button Grid.Column="2" VerticalAlignment="Center" Click="Add_Click" Content="Add" Tag="{Binding}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</ui:FluentWindow>

@@ -20,6 +20,9 @@ namespace Streamify.Util.Core
         public int Volume { get; set; } = 80;
         public string Key { get; set; } = "";
         public string Color { get; set; } = "#3B82F6";
+        /// <summary>The part that plays, in seconds. An end of 0 is the end of the file.</summary>
+        public double Start { get; set; }
+        public double End { get; set; }
     }
 
     internal sealed class SoundboardFile
@@ -38,7 +41,7 @@ namespace Streamify.Util.Core
     /// </summary>
     internal static class Soundboard
     {
-        public static readonly string[] Types = [".mp3", ".wav", ".m4a", ".aac", ".wma", ".flac"];
+        public static readonly string[] Types = [".mp3", ".wav", ".m4a", ".aac", ".wma", ".flac", ".ogg", ".opus", ".mp4"];
         public static string Folder => Path.Combine(AppPaths.GetDataDirectory(), "sounds");
         private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "soundboard.json");
         private static SoundboardFile _data;
@@ -79,13 +82,37 @@ namespace Streamify.Util.Core
             Changed?.Invoke();
         }
 
-        /// <summary>Copies a sound in and returns the name it got. Throws with a message for the streamer when it can't be used.</summary>
-        public static string CopyIn(string path)
+        /// <summary>How long a sound is in seconds, or null when Windows can't play it.</summary>
+        public static double? LengthOf(string path)
         {
-            if (!Types.Contains(Path.GetExtension(path).ToLowerInvariant())) throw new InvalidOperationException($"{Path.GetFileName(path)} isn't a sound Streamify can play. Use mp3, wav, m4a, aac, wma or flac.");
+            try { using MediaFoundationReader r = new(path); return r.TotalTime.TotalSeconds; }
+            catch { return null; }
+        }
+
+        /// <summary>Makes a pad from a sound file. Throws with a message for the streamer when it can't be used.</summary>
+        public static SoundPad Add(string path, string name, string color)
+        {
+            string file = CopyIn(path, name);
+            if (LengthOf(Path.Combine(Folder, file)) is null or <= 0)
+            {
+                try { File.Delete(Path.Combine(Folder, file)); } catch { }
+                throw new InvalidOperationException($"Windows can't play {name}. Try it as an mp3 or wav.");
+            }
+            name = (name ?? "").Replace('_', ' ').Trim(); if (name.Length == 0) name = "Sound";
+            SoundPad p = new() { File = file, Name = name.Length > 40 ? name[..40].Trim() : name, Color = color };
+            Data.Pads.Add(p);
+            return p;
+        }
+
+        /// <summary>Copies a sound in and returns the name it got. Throws with a message for the streamer when it can't be used.</summary>
+        public static string CopyIn(string path, string called = null)
+        {
+            if (!Types.Contains(Path.GetExtension(path).ToLowerInvariant())) throw new InvalidOperationException($"{Path.GetFileName(path)} isn't a sound Streamify can play. Use mp3, wav, m4a, aac, wma, flac, ogg or mp4.");
             if (new FileInfo(path).Length > 60_000_000) throw new InvalidOperationException($"{Path.GetFileName(path)} is too big for a pad (over 60 MB).");
             Directory.CreateDirectory(Folder);
-            string stem = Path.GetFileNameWithoutExtension(path), ext = Path.GetExtension(path), name = stem + ext;
+            string stem = string.Concat((called ?? Path.GetFileNameWithoutExtension(path)).Split(Path.GetInvalidFileNameChars())).Trim(' ', '.'), ext = Path.GetExtension(path);
+            if (stem.Length == 0) stem = "sound"; if (stem.Length > 60) stem = stem[..60].Trim();
+            string name = stem + ext;
             for (int i = 2; File.Exists(Path.Combine(Folder, name)); i++) name = $"{stem} {i}{ext}";
             File.Copy(path, Path.Combine(Folder, name));
             return name;
@@ -118,12 +145,17 @@ namespace Streamify.Util.Core
 
         public static string LastError { get; private set; } = "";
 
-        public static Task Play(SoundPad pad) => Task.Run(() =>
+        public static Task Play(SoundPad pad) => PlayFile(pad.Id, pad.Name, Path.Combine(Folder, pad.File), pad.Volume, pad.Start, pad.End);
+
+        /// <summary>The id for listening to something that isn't a pad.</summary>
+        public const string Preview = "preview";
+
+        public static Task PlayFile(string padId, string name, string path, int volume, double start = 0, double end = 0) => Task.Run(() =>
         {
             LastError = "";
-            Stop(pad.Id);
+            Stop(padId);
             HashSet<string> places = [Data.Device ?? ""];
-            if (!string.IsNullOrEmpty(Data.Also)) places.Add(Data.Also);
+            if (!string.IsNullOrEmpty(Data.Also) && padId != Preview) places.Add(Data.Also);
             foreach (string id in places)
             {
                 MMDevice device = null; MediaFoundationReader reader = null; WasapiOut player = null;
@@ -133,10 +165,16 @@ namespace Streamify.Util.Core
                     if (id.Length > 0) try { device = all.GetDevice(id); if (device.State != DeviceState.Active) { device.Dispose(); device = null; } } catch { }
                     if (device == null && id.Length > 0 && id == Data.Also) continue; // the extra one is unplugged: play it on the main one only
                     device ??= all.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
-                    reader = new MediaFoundationReader(Path.Combine(Folder, pad.File));
+                    reader = new MediaFoundationReader(path);
                     player = new WasapiOut(device, AudioClientShareMode.Shared, true, 120);
-                    player.Init(new VolumeSampleProvider(reader.ToSampleProvider()) { Volume = (float)Math.Pow(Math.Clamp(pad.Volume, 0, 100) / 100.0, 1.6) });
-                    Playing p = new(pad.Id, player, reader, device);
+                    ISampleProvider sound = reader.ToSampleProvider();
+                    if (start > 0 || end > 0)
+                    {
+                        if (start > 0) reader.CurrentTime = TimeSpan.FromSeconds(Math.Min(start, reader.TotalTime.TotalSeconds));
+                        if (end > start) sound = new OffsetSampleProvider(sound) { Take = TimeSpan.FromSeconds(end - start) };
+                    }
+                    player.Init(new VolumeSampleProvider(sound) { Volume = (float)Math.Pow(Math.Clamp(volume, 0, 100) / 100.0, 1.6) });
+                    Playing p = new(padId, player, reader, device);
                     player.PlaybackStopped += (_, _) => Task.Run(() => { bool mine; lock (Gate) mine = Now.Remove(p); if (mine) { p.Close(); Changed?.Invoke(); } });
                     lock (Gate) Now.Add(p);
                     player.Play();
@@ -145,8 +183,8 @@ namespace Streamify.Util.Core
                 {
                     lock (Gate) Now.RemoveAll(x => ReferenceEquals(x.Player, player));
                     try { player?.Dispose(); reader?.Dispose(); device?.Dispose(); } catch { }
-                    LastError = File.Exists(Path.Combine(Folder, pad.File)) ? $"{pad.Name} couldn't be played. The file may be damaged, or there's no speaker connected." : $"The sound for {pad.Name} is missing. Pick it again.";
-                    Logger.Warning(LogSource.Core, $"Soundboard, {pad.Name}: {ex.Message}");
+                    LastError = File.Exists(path) ? $"{name} couldn't be played. The file may be damaged, or there's no speaker connected." : $"The sound for {name} is missing. Pick it again.";
+                    Logger.Warning(LogSource.Core, $"Soundboard, {name}: {ex.Message}");
                 }
             }
             Changed?.Invoke();

@@ -7,6 +7,8 @@
     AllowDrop="True"
     Background="Transparent"
     DragOver="Page_DragOver"
+    PreviewKeyDown="Page_PreviewKeyDown"
+    Focusable="True"
     Drop="Page_Drop"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ScrollViewer.CanContentScroll="False"
@@ -38,7 +40,7 @@
             </ScrollViewer>
             <StackPanel x:Name="PnlEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                 <ui:SymbolIcon HorizontalAlignment="Center" FontSize="38" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Symbol="Speaker224" />
-                <TextBlock MaxWidth="360" Margin="0,10,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="No sounds yet. Drag some in here, or press Add sounds." TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock MaxWidth="360" Margin="0,10,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="No sounds yet. Drag some in here, paste a link with Ctrl+V, or press Add sounds to find some." TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
         </Grid>
     </DockPanel>

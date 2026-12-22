@@ -28,7 +28,7 @@ namespace Streamify.Views.WPFUI
             TextBlock note = new() { Text = $"Press the keys for \"{what}\". Backspace for none, Esc to leave it as it is.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24, 14, 24, 28), FontSize = 14 };
             note.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
             Content = new StackPanel { Children = { new TitleBar { Title = "Shortcut", ShowMaximize = false, ShowMinimize = false }, note } };
-            ThemeHandler.ApplyTheme();
+            ThemeHandler.ApplyTheme(); Snug(this, false);
             PreviewKeyDown += (_, e) =>
             {
                 e.Handled = true;
@@ -38,6 +38,13 @@ namespace Streamify.Views.WPFUI
                 if (combo == null) return;
                 Combo = combo; DialogResult = true;
             };
+        }
+
+        /// <summary>Fits a small window to what's in it once it's on screen, and lets Esc close it. Measured before that, it comes out too tall.</summary>
+        public static void Snug(Window w, bool escape = true)
+        {
+            w.ContentRendered += (_, _) => { w.SizeToContent = SizeToContent.Manual; w.SizeToContent = SizeToContent.Height; };
+            if (escape) w.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) w.Close(); };
         }
 
         /// <summary>What was pressed: a combo, "" for clearing it, or null with a reason (or nothing yet, while only Ctrl is down).</summary>
