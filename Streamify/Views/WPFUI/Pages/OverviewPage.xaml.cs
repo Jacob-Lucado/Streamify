@@ -360,6 +360,7 @@ public partial class OverviewPage
 
         // Force refresh visuals (cover might change source semantics).
         _lastCoverUrl = null;
+        _volumeReadAt = DateTime.MinValue;
         _lastUpNextFingerprint = null;
         ResetProgressAnchor();
         RefreshTestModeControls();
@@ -372,6 +373,7 @@ public partial class OverviewPage
         if (TxtNowPlaying == null) return;
 
         UpdateFetchPausedBanner();
+        UpdateControls();
 
         TrackInfo current = GlobalObjects.CurrentSong;
         SpotifyLink.SetUrl(GrdCover, current?.Url);
@@ -448,6 +450,66 @@ public partial class OverviewPage
         }
 
         UpdateUpNext();
+    }
+
+    // ----- playback buttons, volume, requests and lyrics -----
+    private bool _settingVolume, _changingRequests;
+    private DateTime _volumeReadAt = DateTime.MinValue, _volumeMovedAt = DateTime.MinValue;
+    private DispatcherTimer _volumeSend;
+
+    private void UpdateControls()
+    {
+        IcPlayPause.Symbol = PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
+        if (!_changingRequests && TglRequests.IsChecked != PlayerControls.RequestsOpen) TglRequests.IsChecked = PlayerControls.RequestsOpen;
+        (string before, string now, string next, string note) = LyricsService.Current();
+        SetLine(TxtLyricBefore, before); SetLine(TxtLyricNow, note ?? now); SetLine(TxtLyricNext, next);
+        double size = note == null ? 21 : 15;
+        if (TxtLyricNow.FontSize != size) TxtLyricNow.FontSize = size;
+        // someone may turn it in the player itself, so look again now and then (Spotify counts every question, so less often there)
+        TimeSpan every = TimeSpan.FromSeconds(Settings.Player == PlayerType.Spotify ? 60 : 5);
+        if (DateTime.UtcNow - _volumeReadAt > every) { _volumeReadAt = DateTime.UtcNow; _ = ReadVolumeAsync(); }
+    }
+
+    private static void SetLine(TextBlock t, string text) { if (t.Text != text) t.Text = text; }
+
+    private async System.Threading.Tasks.Task ReadVolumeAsync()
+    {
+        int? v = await PlayerControls.GetVolumeAsync();
+        PnlVolume.Visibility = v == null ? Visibility.Hidden : Visibility.Visible;
+        if (v == null || DateTime.UtcNow - _volumeMovedAt < TimeSpan.FromSeconds(3)) return;
+        _settingVolume = true; SlVolume.Value = v.Value; _settingVolume = false;
+    }
+
+    private void SlVolume_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_settingVolume || !IsLoaded) return;
+        _volumeMovedAt = DateTime.UtcNow;
+        // while it's being dragged, only send where it stops for a moment
+        if (_volumeSend == null)
+        {
+            _volumeSend = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+            _volumeSend.Tick += (_, _) => { _volumeSend.Stop(); _ = PlayerControls.SetVolumeAsync((int)Math.Round(SlVolume.Value)); };
+        }
+        _volumeSend.Stop(); _volumeSend.Start();
+    }
+
+    private void BtnPlayPause_Click(object sender, RoutedEventArgs e) { _ = PlayerControls.PlayPauseAsync(); UpdateControls(); }
+    private void BtnSkip_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.SkipAsync();
+    private void BtnPrevious_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PreviousAsync();
+    private void BtnPostSong_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PostSongAsync();
+    private void BtnMini_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
+
+    private void BtnCopySong_Click(object sender, RoutedEventArgs e)
+    {
+        string text = PlayerControls.SongText();
+        if (text.Length == 0) return;
+        try { Clipboard.SetDataObject(text, true); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't copy the song: {ex.Message}"); } // another program has the clipboard open
+    }
+
+    private async void TglRequests_Click(object sender, RoutedEventArgs e)
+    {
+        _changingRequests = true;
+        try { await PlayerControls.ToggleRequestsAsync(); } finally { _changingRequests = false; }
     }
 
     private void UpdateUpNext()

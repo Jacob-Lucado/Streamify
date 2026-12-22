@@ -90,6 +90,22 @@
                             Visibility="Visible">
                             <ui:DropDownButton.Flyout>
                                 <ContextMenu>
+                                    <MenuItem Click="MenuQuickSearch_OnClick" Header="Quick search (Ctrl+K)">
+                                        <MenuItem.Icon>
+                                            <ui:SymbolIcon FontSize="16" Symbol="Search24" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Click="MenuMiniPlayer_OnClick" Header="Mini player">
+                                        <MenuItem.Icon>
+                                            <ui:SymbolIcon FontSize="16" Symbol="PictureInPicture24" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Click="MenuShortcuts_OnClick" Header="Keyboard shortcuts">
+                                        <MenuItem.Icon>
+                                            <ui:SymbolIcon FontSize="16" Symbol="Keyboard24" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator />
                                     <MenuItem Header="{DynamicResource menu_file_widget}">
                                         <MenuItem.Icon>
                                             <ui:SymbolIcon FontSize="16" Symbol="Window24" />
@@ -1011,6 +1027,11 @@
                                 <ui:SymbolIcon FontSize="16" Symbol="PlugDisconnected24" />
                             </MenuItem.Icon>
                         </MenuItem>
+                    </MenuItem>
+                    <MenuItem Click="MenuMiniPlayer_OnClick" Header="Mini player">
+                        <MenuItem.Icon>
+                            <ui:SymbolIcon FontSize="16" Symbol="PictureInPicture24" />
+                        </MenuItem.Icon>
                     </MenuItem>
                     <MenuItem Click="TrayShow_OnClick" Header="{DynamicResource common_show}">
                         <MenuItem.Icon>

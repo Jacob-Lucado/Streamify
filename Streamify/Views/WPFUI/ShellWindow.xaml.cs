@@ -62,7 +62,18 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         UiScaleHandler.ApplyToWindow(this, Settings.UiScale);
         ApplyMinSizeOverride();
         ApplyPaneOpenAndToggle(InitialPaneDisplayMode, InitialPaneOpen);
+        PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.K && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control) { e.Handled = true; QuickSearchWindow.Open(this); } };
     }
+
+    /// <summary>Opens a page from quick search.</summary>
+    public void Go(Type page) => RootNavigationView.Navigate(page);
+
+    /// <summary>Brings the main window back from the tray or behind other windows.</summary>
+    public void BringBack() { RestoreFromTray(); Activate(); }
+
+    private void MenuQuickSearch_OnClick(object sender, RoutedEventArgs e) => QuickSearchWindow.Open(this);
+    private void MenuMiniPlayer_OnClick(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
+    private void MenuShortcuts_OnClick(object sender, RoutedEventArgs e) => ShortcutsWindow.Open();
 
     /// <summary>Designed minimum size when "overrule min size" is off.</summary>
     public const double DefaultMinWidth = 900;
@@ -471,6 +482,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         AppFetchService.PlayerSourceChanged += SyncSoundCloudNav;
         SyncSoundCloudNav();
         Util.Core.Actions.ActionEngine.Start();
+        MiniPlayerWindow.Restore();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();
@@ -548,6 +560,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         Settings.PosY = Top;
         PersistPaneOpenState();
         QueueWindow.CloseIfOpen();
+        MiniPlayerWindow.CloseWithApp();
         Util.Core.AppFetchService.Stop();
         try
         {

@@ -1,0 +1,111 @@
+using Streamify.Util.Configuration;
+using Streamify.Util.Core;
+using Streamify.Util.Core.Actions;
+using Streamify.Util.General;
+using Streamify.Views.WPFUI.Pages;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Wpf.Ui.Controls;
+
+namespace Streamify.Views.WPFUI
+{
+    /// <summary>Ctrl+K: type a few letters to open a page or setting, control the music or run one of your Actions.</summary>
+    public partial class QuickSearchWindow
+    {
+        public sealed record Entry(string Name, string Kind, SymbolRegular Icon, string Words, Action Run);
+
+        private static QuickSearchWindow _open;
+        private readonly List<Entry> _all;
+        private bool _closing;
+
+        private QuickSearchWindow(ShellWindow shell)
+        {
+            InitializeComponent();
+            Owner = shell; _all = Build(shell);
+            Loaded += (_, _) =>
+            {
+                Point at = shell.PointToScreen(new Point(0, 0)); System.Windows.Media.CompositionTarget t = PresentationSource.FromVisual(shell)?.CompositionTarget;
+                if (t != null) at = t.TransformFromDevice.Transform(at);
+                Left = at.X + (shell.ActualWidth - ActualWidth) / 2; Top = at.Y + 80;
+                Filter(); Activate(); Box.Focus();
+            };
+            Closed += (_, _) => _open = null;
+        }
+
+        public static void Open(ShellWindow shell)
+        {
+            if (_open != null) { _open.Finish(null); return; }
+            _open = new QuickSearchWindow(shell); _open.Show();
+        }
+
+        private static List<Entry> Build(ShellWindow shell)
+        {
+            List<Entry> l =
+            [
+                new(PlayerControls.LooksPlaying ? "Pause the music" : "Play the music", "Music", PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24, "play pause resume stop", () => _ = PlayerControls.PlayPauseAsync()),
+                new("Skip this song", "Music", SymbolRegular.Next24, "next", () => _ = PlayerControls.SkipAsync()),
+                new("Back to the last song", "Music", SymbolRegular.Previous24, "previous", () => _ = PlayerControls.PreviousAsync()),
+                new("Mini player", "Window", SymbolRegular.PictureInPicture24, "small overlay always on top", MiniPlayerWindow.Toggle),
+                new(PlayerControls.RequestsOpen ? "Close song requests" : "Open song requests", "Requests", SymbolRegular.MusicNote224, "sr enable disable stop start", () => _ = PlayerControls.ToggleRequestsAsync()),
+                new("Post the song in chat", "Chat", SymbolRegular.Chat24, "send twitch now playing", () => _ = PlayerControls.PostSongAsync()),
+                new("Keyboard shortcuts", "Window", SymbolRegular.Keyboard24, "hotkeys keys", ShortcutsWindow.Open)
+            ];
+            void Page(string name, SymbolRegular icon, Type type, string words = "") => l.Add(new(name, "Page", icon, words, () => shell.Go(type)));
+            Page("Home", SymbolRegular.Home24, typeof(OverviewPage), "overview now playing lyrics"); Page("Queue", SymbolRegular.List24, typeof(QueuePage), "requests up next");
+            Page("Blocklist", SymbolRegular.ShieldDismiss24, typeof(BlacklistPage), "ban blacklist"); Page("History", SymbolRegular.History24, typeof(HistoryPage), "played songs");
+            Page("Viewer list", SymbolRegular.People24, typeof(UserListPage), "users"); Page("Actions", SymbolRegular.Flash24, typeof(ActionsPage), "automation obs commands triggers");
+            if (Settings.Player == Enums.PlayerType.SoundCloud) Page("SoundCloud", SymbolRegular.MusicNote224, typeof(SoundCloudPage), "player likes playlist");
+            Page("Studio", SymbolRegular.Grid24, typeof(StudioPage), "overlays visualizer pet stats setlist song requests"); Page("Help", SymbolRegular.QuestionCircle24, typeof(HelpPage), "faq support"); Page("About", SymbolRegular.Info24, typeof(AboutPage), "version update credits");
+            foreach ((string name, string tag, string words) in new[] { ("System", "System", "startup tray autostart"), ("Appearance", "Appearance", "theme color dark light language size"), ("Output files", "Output", "text format cover obs"), ("Account and backup", "Config", "token sign in export import"), ("Spotify", "Spotify", ""), ("YouTube", "Youtube", "pear"), ("Twitch", "Twitch", "login bot account"), ("Song request rules", "TwitchSongRequest", "limits cooldown length"), ("Channel point rewards", "TwitchRewards", "redeem"), ("Chat commands", "TwitchCommands", "sr song skip"), ("Chat responses", "TwitchResponses", "messages wording"), ("Polls", "TwitchPolls", "vote skip"), ("Web server", "WebServer", "port stream deck websocket") })
+                l.Add(new(name, "Setting", SymbolRegular.Settings24, words + " settings", () => _ = shell.OpenSettingsTabAsync(tag)));
+            foreach (StreamAction a in ActionEngine.Data.Actions.Where(a => !string.IsNullOrWhiteSpace(a.Name))) l.Add(new(a.Name, "Run action", SymbolRegular.Flash24, "", () => ActionEngine.RunByName(a.Name, null, "Quick search")));
+            l.Add(new("Open the queue in its own window", "Window", SymbolRegular.Open24, "pop out", () => QueueWindow.ShowOrActivate()));
+            l.Add(new("Check for updates", "Streamify", SymbolRegular.ArrowSync24, "version new", () => AppActions.CheckForUpdates(notifyIfCurrent: true)));
+            return l;
+        }
+
+        private void Filter()
+        {
+            string[] words = Box.Text.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int Score(Entry e)
+            {
+                int total = 0;
+                foreach (string w in words)
+                {
+                    if (e.Name.StartsWith(w, StringComparison.OrdinalIgnoreCase)) total += 4;
+                    else if (e.Name.Contains(" " + w, StringComparison.OrdinalIgnoreCase)) total += 3;
+                    else if (e.Name.Contains(w, StringComparison.OrdinalIgnoreCase)) total += 2;
+                    else if (e.Words.Contains(w, StringComparison.OrdinalIgnoreCase) || e.Kind.Contains(w, StringComparison.OrdinalIgnoreCase)) total += 1;
+                    else return 0;
+                }
+                return total;
+            }
+            List<Entry> show = words.Length == 0 ? _all : _all.Select(e => (e, s: Score(e))).Where(x => x.s > 0).OrderByDescending(x => x.s).Select(x => x.e).ToList();
+            List.ItemsSource = show; if (show.Count > 0) List.SelectedIndex = 0;
+            TxtNone.Visibility = show.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Finish(Entry e)
+        {
+            if (_closing) return;
+            _closing = true; Close();
+            if (e != null) Dispatcher.BeginInvoke(e.Run);
+        }
+
+        private void Box_TextChanged(object sender, TextChangedEventArgs e) { if (IsLoaded) Filter(); }
+        private void Window_Deactivated(object sender, EventArgs e) => Finish(null);
+        private void List_MouseLeftButtonUp(object sender, MouseButtonEventArgs e) { if (List.SelectedItem is Entry x) Finish(x); }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            int n = List.Items.Count;
+            if (e.Key == Key.Escape || (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; Finish(null); }
+            else if (e.Key == Key.Enter) { e.Handled = true; if (List.SelectedItem is Entry x) Finish(x); }
+            else if (n > 0 && e.Key is Key.Down or Key.Up) { e.Handled = true; if (n == 0) return; List.SelectedIndex = (List.SelectedIndex + (e.Key == Key.Down ? 1 : -1) + n) % n; List.ScrollIntoView(List.SelectedItem); }
+        }
+    }
+}

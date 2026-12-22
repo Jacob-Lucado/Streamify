@@ -416,6 +416,9 @@ namespace Streamify.Util.Core.Actions
             return string.Join("+", mods.Append(key.ToUpperInvariant()));
         }
 
+        /// <summary>Whether Windows gave us this combo. It says no when another program already has it.</summary>
+        public static bool IsActive(string combo) => Ids.ContainsValue(Normalize(combo));
+
         public static void Register()
         {
             try
@@ -425,19 +428,20 @@ namespace Streamify.Util.Core.Actions
                     _src = new HwndSource(new HwndSourceParameters("StreamifyHotkeys") { Width = 0, Height = 0, WindowStyle = 0 });
                     _src.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
                     {
-                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
+                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); Shortcuts.Press(combo); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
                         return IntPtr.Zero;
                     });
                 }
                 foreach (int id in Ids.Keys) UnregisterHotKey(_src.Handle, id);
                 Ids.Clear();
                 int next = 0x5300;
-                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Distinct())
+                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Concat(Shortcuts.Combos).Distinct())
                 {
                     uint mods = 0x4000; // MOD_NOREPEAT
                     if (combo.Contains("Ctrl+")) mods |= 2; if (combo.Contains("Alt+")) mods |= 1; if (combo.Contains("Shift+")) mods |= 4; if (combo.Contains("Win+")) mods |= 8;
                     string key = combo.Split('+').Last();
-                    if (!Enum.TryParse<System.Windows.Input.Key>(key, true, out var k) && !Enum.TryParse("D" + key, true, out k)) continue;
+                    if (key.Length == 1 && char.IsDigit(key[0])) key = "D" + key; // the number row; on its own "5" would be read as key number five
+                    if (!Enum.TryParse<System.Windows.Input.Key>(key, true, out var k)) continue;
                     uint vk = (uint)System.Windows.Input.KeyInterop.VirtualKeyFromKey(k);
                     if (RegisterHotKey(_src.Handle, next, mods, vk)) Ids[next++] = combo;
                     else ActionEngine.AddFeed("⚠", $"Shortcut {combo} is already taken by another program");

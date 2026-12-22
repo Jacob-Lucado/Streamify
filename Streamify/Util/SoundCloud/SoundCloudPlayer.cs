@@ -374,6 +374,7 @@ namespace Streamify.Util.SoundCloud
         public static Task<bool> SkipFromAnyThreadAsync() => OnUi(SkipAsync);
         public static Task PlayFromAnyThreadAsync() => OnUi(Play);
         public static Task PauseFromAnyThreadAsync() => OnUi(Pause);
+        public static Task PreviousFromAnyThreadAsync() => OnUi(Previous);
         public static Task SetVolumeFromAnyThreadAsync(int volume) => OnUi(() => SetVolume(volume));
         public static Task RequestAddedFromAnyThreadAsync() => OnUi(OnRequestAdded);
 

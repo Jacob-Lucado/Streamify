@@ -23,6 +23,8 @@ namespace Streamify.Util.Core
         // The overlay's clock: a frame every 1024 samples at 48 kHz (about 21 ms), whatever rate the sound card really uses.
         private const int Bands = 24, Fft = 2048;
         public const string LocalChannel = "/ws/levels";
+        /// <summary>Every frame as it's measured, on the sound thread, for visualizers inside the app. Listening keeps the measuring on.</summary>
+        public static event Action<byte[]> Frame;
         private const double FrameMs = 1024.0 / 48000.0 * 1000.0;
         private static readonly object Gate = new();
         private static readonly List<byte> Pending = new();
@@ -58,7 +60,7 @@ namespace Streamify.Util.Core
                 try
                 {
                     // an overlay in OBS on this PC listens on the local server and gets every frame the moment it's measured
-                    bool local = Settings.SoundLevels && GlobalObjects.WebServer.ClientCount(LocalChannel) > 0;
+                    bool local = Settings.SoundLevels && (Frame != null || GlobalObjects.WebServer.ClientCount(LocalChannel) > 0);
                     if (!Settings.SoundLevels || string.IsNullOrEmpty(Settings.StreamifyApiKey))
                     {
                         if (local && !_watching) StartCapture();
@@ -152,6 +154,7 @@ namespace Streamify.Util.Core
                 double v = mag / Math.Max(Peak[b], 0.02);
                 frame[b] = (byte)Math.Clamp((int)(Math.Pow(v, 0.8) * 255), 0, 255);
             }
+            Frame?.Invoke(frame);
             GlobalObjects.WebServer.BroadcastBytesNoWait(LocalChannel, frame); // straight to overlays on this PC, no waiting
             lock (Gate)
             {

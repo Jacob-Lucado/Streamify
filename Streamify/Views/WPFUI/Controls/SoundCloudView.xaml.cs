@@ -35,7 +35,12 @@ namespace Streamify.Views.WPFUI.Controls
             InitializeComponent();
             SoundCloudPlayer.QueueChanged += RefreshQueue;
             GlobalObjects.ReqList.CollectionChanged += ReqListChanged;
-            _tick.Tick += (_, _) => RefreshProgress();
+            _tick.Tick += (_, _) =>
+            {
+                RefreshProgress();
+                // Home, a shortcut or chat may have changed the volume
+                if (Math.Abs(SlVolume.Value - SoundCloudPlayer.Volume) >= 1) { _settingVolume = true; SlVolume.Value = SoundCloudPlayer.Volume; _settingVolume = false; }
+            };
         }
 
         /// <summary>Stops the music and lets go of the browser. After this the view can't be used again.</summary>

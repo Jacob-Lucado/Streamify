@@ -314,7 +314,80 @@ namespace Streamify.Util.General
             }
         }
 
+        /// <summary>SoundCloud plays inside Streamify, so these go straight to its player.</summary>
+        private sealed class SoundCloudOps : IPlayerOps
+        {
+            public Task<string> QueueAddAsync(QueueAddData data) => TwitchHandler.AddSongFromWebsocket(data.Track ?? "", data.Requester ?? "");
+
+            public async Task<string> SetVolumeAsync(int value)
+            {
+                int volume = MathUtils.Clamp(value, 0, 100);
+                await Streamify.Util.SoundCloud.SoundCloudPlayer.SetVolumeFromAnyThreadAsync(volume);
+                return $"Volume set to {volume}%";
+            }
+
+            public Task<string> VolumeStepAsync(int change) => SetVolumeAsync(Streamify.Util.SoundCloud.SoundCloudPlayer.Volume + change);
+
+            public async Task<string> SkipAsync() => await Streamify.Util.SoundCloud.SoundCloudPlayer.SkipFromAnyThreadAsync() ? "Song skipped." : "The SoundCloud player isn't ready yet.";
+
+            public async Task<string> PreviousAsync()
+            {
+                await Streamify.Util.SoundCloud.SoundCloudPlayer.PreviousFromAnyThreadAsync();
+                return "Playing previous song.";
+            }
+
+            public async Task<string> TogglePlayPauseAsync(string action)
+            {
+                bool playing = Streamify.Util.SoundCloud.SoundCloudPlayer.IsPlaying;
+                if (string.Equals(action, "pause", StringComparison.OrdinalIgnoreCase) || (string.Equals(action, "play_pause", StringComparison.OrdinalIgnoreCase) && playing))
+                {
+                    await Streamify.Util.SoundCloud.SoundCloudPlayer.PauseFromAnyThreadAsync();
+                    return "Playback paused.";
+                }
+                await Streamify.Util.SoundCloud.SoundCloudPlayer.PlayFromAnyThreadAsync();
+                return "Playback resumed.";
+            }
+
+            public Task<string> SendToChatAsync()
+            {
+                TwitchHandler.SendCurrSong();
+                return Task.FromResult("Current song sent to chat.");
+            }
+        }
+
+        /// <summary>Everything Streamify only reads from Windows: a browser, VLC, foobar2000, Qobuz. Uses the system's media controls.</summary>
+        private sealed class WindowsOps : IPlayerOps
+        {
+            private const string NoAnswer = "The player didn't answer. Make sure it's open and playing.";
+
+            public Task<string> QueueAddAsync(QueueAddData data) => Spotify.QueueAddAsync(data);
+
+            public async Task<string> SetVolumeAsync(int value)
+            {
+                int volume = MathUtils.Clamp(value, 0, 100);
+                return await Streamify.Util.Core.WindowsMediaControl.SetVolumeAsync(volume) ? $"Volume set to {volume}%" : "Streamify couldn't find that app in the volume mixer.";
+            }
+
+            public async Task<string> VolumeStepAsync(int change)
+                => await Streamify.Util.Core.WindowsMediaControl.GetVolumeAsync() is int current ? await SetVolumeAsync(current + change) : "Streamify couldn't find that app in the volume mixer.";
+
+            public async Task<string> SkipAsync() => await Streamify.Util.Core.WindowsMediaControl.SkipAsync() ? "Song skipped." : NoAnswer;
+
+            public async Task<string> PreviousAsync() => await Streamify.Util.Core.WindowsMediaControl.PreviousAsync() ? "Playing previous song." : NoAnswer;
+
+            public async Task<string> TogglePlayPauseAsync(string action)
+                => await Streamify.Util.Core.WindowsMediaControl.ToggleAsync(action ?? "play_pause") switch { true => "Playback resumed.", false => "Playback paused.", _ => NoAnswer };
+
+            public Task<string> SendToChatAsync()
+            {
+                TwitchHandler.SendCurrSong();
+                return Task.FromResult("Current song sent to chat.");
+            }
+        }
+
         private static readonly IPlayerOps Spotify = new SpotifyOps();
+        private static readonly IPlayerOps SoundCloudPlayerOps = new SoundCloudOps();
+        private static readonly IPlayerOps WindowsPlayerOps = new WindowsOps();
         private static readonly IPlayerOps Ytm = new PearOps();
 
         /// <summary>A song request sent from the Steam Value Checker request page. Same path as any other queue add, so the same rules apply.</summary>
@@ -331,8 +404,11 @@ namespace Streamify.Util.General
                 case Enums.PlayerType.Pear:
                     return Ytm;
 
+                case Enums.PlayerType.SoundCloud:
+                    return SoundCloudPlayerOps;
+
                 default:
-                    return Spotify; // default to Spotify behavior
+                    return WindowsPlayerOps;
             }
         }
 
@@ -835,7 +911,18 @@ namespace Streamify.Util.General
 
         private static async void BlockSong()
         {
-            FullTrack result = await SpotifyApiHandler.GetTrack(GlobalObjects.CurrentSong.SongId);
+            Streamify.Models.Spotify.TrackInfo song = GlobalObjects.CurrentSong;
+            if (string.IsNullOrEmpty(song?.SongId)) return;
+            if (Settings.Player != Enums.PlayerType.Spotify)
+            {
+                // not a Spotify track, so block it with what the player told us
+                Settings.SongBlacklist.Add(new BlockedSong { Id = song.SongId, Artist = song.Artists ?? "", Title = song.Title ?? "" });
+                Settings.SongBlacklist = Settings.SongBlacklist;
+                await GetPlayerOps().SkipAsync();
+                await BlocklistUi.RefreshArtistsAsync();
+                return;
+            }
+            FullTrack result = await SpotifyApiHandler.GetTrack(song.SongId);
             if (result != null)
                 Settings.SongBlacklist.Add(new BlockedSong()
                 {
