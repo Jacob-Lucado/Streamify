@@ -77,7 +77,7 @@ namespace Streamify.Util.Core
         {
             try { File.WriteAllText(FilePath, JsonConvert.SerializeObject(Current, Formatting.Indented)); }
             catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't save musictools.json: {ex.Message}"); }
-            Mic.Apply();
+            Mic.Apply(); if (CoHost.Current.Voice) Voice.Apply(); // it uses the same microphone
         }
 
         public static void Start()
@@ -111,6 +111,7 @@ namespace Streamify.Util.Core
                 bool first = _songKey == null; // what was already on when Streamify started isn't news
                 _songKey = key;
                 Session.Note($"Song: {s.Artists} - {s.Title}");
+                Moments.OnSong(s);
                 if (!first && Current.PopSongs)
                 {
                     RequestObject r = GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId);

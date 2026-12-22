@@ -366,10 +366,10 @@ namespace Streamify
             // Register global unhandled exception handler
             AppDomain currentDomain = AppDomain.CurrentDomain;
             currentDomain.UnhandledException += MyHandler;
-            base.OnStartup(e);
-
-            // Settings live in Documents\Streamify now, not beside the exe. Bring over anything an older build left there.
+            // Settings live in Documents\Streamify now, not beside the exe. Bring over anything an older build left there,
+            // and put a restored backup in place, before any window opens and reads them.
             AppPaths.MoveOldDataIfNeeded();
+            base.OnStartup(e);
 
             string exePath = AppPaths.GetExecutablePath();
 

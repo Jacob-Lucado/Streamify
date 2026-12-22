@@ -28,6 +28,9 @@ namespace Streamify.Util.Core
             return RunAsync(_asked ? "play" : "pause");
         }
 
+        /// <summary>One or the other, whatever it's doing now.</summary>
+        public static Task PlayAsync(bool play) { _asked = play; _askedAt = DateTime.UtcNow; return RunAsync(play ? "play" : "pause"); }
+
         public static Task SkipAsync() => RunAsync("skip");
         public static Task PreviousAsync() => RunAsync("previous");
         public static Task VolumeUpAsync() => RunAsync("vol_up");

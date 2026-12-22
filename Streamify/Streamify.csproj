@@ -160,6 +160,8 @@
     </PackageReference>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="System.Management" Version="11.0.0" />
+    <PackageReference Include="System.Speech" Version="10.0.0" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
     <PackageReference Include="TwitchLib.Api">
       <Version>3.11.0</Version>
     </PackageReference>
@@ -174,7 +176,7 @@
     </PackageReference>
     <PackageReference Include="WPF-UI.Tray" Version="4.3.0" />
     <PackageReference Include="YamlDotNet">
-      <Version>18.1.0</Version>
+      <Version>18.1.2</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>

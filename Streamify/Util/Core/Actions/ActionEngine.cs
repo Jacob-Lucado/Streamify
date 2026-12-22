@@ -99,10 +99,12 @@ namespace Streamify.Util.Core.Actions
             if (message.StartsWith("!")) Fire("command", args);
             Soundboard.OnChat(user, message, sub, vip, mod, broadcaster);
             Counters.OnChat(user, message, mod, broadcaster);
+            Room.OnChat(user, message);
+            Moments.OnChat(user, message, mod, broadcaster);
         }
 
-        public static void OnStreamOnline() { _live = true; lock (ChattedThisStream) ChattedThisStream.Clear(); AddFeed("🔴", "Stream went live"); Counters.OnLive(); Fire("online", new()); }
-        public static void OnStreamOffline() { _live = false; AddFeed("⚫", "Stream ended"); Fire("offline", new()); }
+        public static void OnStreamOnline() { _live = true; lock (ChattedThisStream) ChattedThisStream.Clear(); AddFeed("🔴", "Stream went live"); Counters.OnLive(); Application.Current?.Dispatcher.BeginInvoke(Moments.Begin); Fire("online", new()); }
+        public static void OnStreamOffline() { _live = false; AddFeed("⚫", "Stream ended"); Application.Current?.Dispatcher.BeginInvoke(Moments.End); Fire("offline", new()); }
         public static void OnSongChanged() => Fire("song", new());
 
         // ---------- matching ----------
@@ -137,6 +139,7 @@ namespace Streamify.Util.Core.Actions
                 case "raid": return int.TryParse(a.GetValueOrDefault("viewers"), out int v) && v >= Min();
                 case "giftsub": return int.TryParse(a.GetValueOrDefault("count"), out int c) && c >= Min();
                 case "resub": return int.TryParse(a.GetValueOrDefault("months"), out int m) && m >= Min();
+                case "mood": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("mood"), StringComparison.OrdinalIgnoreCase);
                 case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
                 case "hotkey": return string.Equals(Hotkeys.Normalize(t.Value), a.GetValueOrDefault("hotkey"), StringComparison.OrdinalIgnoreCase);
@@ -148,6 +151,7 @@ namespace Streamify.Util.Core.Actions
         /// <summary>Something happened: run every enabled action with a trigger that matches it.</summary>
         public static void Fire(string kind, Dictionary<string, string> args)
         {
+            Room.OnEvent(kind, args);
             foreach (var action in Data.Actions.Where(x => x.Enabled).ToList())
             {
                 var copy = new Dictionary<string, string>(args, StringComparer.OrdinalIgnoreCase);
@@ -196,7 +200,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {
@@ -212,6 +216,7 @@ namespace Streamify.Util.Core.Actions
                     case "requester": return GlobalObjects.Requester ?? "";
                     case "time": return DateTime.Now.ToString("h:mm tt");
                     case "date": return DateTime.Now.ToString("MMMM d");
+                    case "mood": return Room.Mood;
                     case "channel": return Settings.TwitchUser?.DisplayName ?? "";
                     case "random":
                         var r = Regex.Match(arg, @"^(-?\d+)-(-?\d+)$");
@@ -262,6 +267,7 @@ namespace Streamify.Util.Core.Actions
                 case "requests": { string how = A.Trim().ToLowerInvariant(); await WebServer.RunCommandAsync(how is "open" or "on" || (how is not ("close" or "off") && !PlayerControls.RequestsOpen) ? "sr_enable" : "sr_disable"); break; }
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
+                case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
                 case "stopsounds": await OnUi(() => { Soundboard.Stop(); return true; }); break;
                 case "popup": await OnUi(() => { Views.WPFUI.PopUpWindow.Show("Streamify", A, B ?? "", null); return true; }); break;
                 case "obsscene": await Obs.Scene(A); break;

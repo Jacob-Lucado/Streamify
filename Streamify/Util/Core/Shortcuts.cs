@@ -29,6 +29,7 @@ namespace Streamify.Util.Core
             new("requests", "Open or close song requests", "Ctrl+Alt+R", () => _ = PlayerControls.ToggleRequestsAsync()),
             new("approve", "Approve the oldest waiting request", "Ctrl+Alt+Y", () => _ = Approvals.ApproveAsync(Approvals.Waiting.FirstOrDefault())),
             new("decline", "Decline the oldest waiting request", "Ctrl+Alt+N", () => _ = Approvals.DeclineAsync(Approvals.Waiting.FirstOrDefault())),
+            new("moment", "Mark this moment of the stream", "Ctrl+Alt+J", () => Moments.Mark("Marked by hand")),
             new("stopsounds", "Stop every soundboard sound", "Ctrl+Alt+S", () => Soundboard.Stop()),
             new("postsong", "Post the song in chat", "Ctrl+Alt+P", () => _ = PlayerControls.PostSongAsync())
         ];

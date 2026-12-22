@@ -525,6 +525,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Co-host"
+                    TargetPageTag="cohost"
+                    TargetPageType="{x:Type pages:CoHostPage}"
+                    ToolTip="Voice control, a DJ that reads the room, and the best moments of your stream">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Headset24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Counters"
                     TargetPageTag="counters"
                     TargetPageType="{x:Type pages:CountersPage}"
