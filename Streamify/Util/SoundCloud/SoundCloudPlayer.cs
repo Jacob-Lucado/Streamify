@@ -502,6 +502,14 @@ namespace Streamify.Util.SoundCloud
             return null;
         }
 
+        /// <summary>The queue changed order. A request that was loaded early and isn't next any more gives its player back.</summary>
+        public static void Reordered()
+        {
+            if (_view == null) return; RequestObject next = NextRequest();
+            foreach (string slot in SlotRequest.Where(kv => kv.Value != next && kv.Value != _playingRequest).Select(kv => kv.Key).ToList()) { SlotRequest.Remove(slot); SlotRef.Remove(slot); SlotReady.Remove(slot); }
+            EnsurePreload(); Notify();
+        }
+
         /// <summary>Moves a waiting request to the front, so it plays after the song that's on.</summary>
         public static async Task PlayNextAsync(RequestObject req)
         {

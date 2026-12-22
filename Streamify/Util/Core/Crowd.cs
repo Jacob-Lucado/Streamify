@@ -53,6 +53,9 @@ namespace Streamify.Util.Core
         /// <summary>A favorites list, "" for all favorites, "*loved" for what chat loves or "*own" for all the streamer's music.</summary>
         public string CupFrom { get; set; } = "";
         public Dictionary<string, int> CupWins { get; set; } = [];
+        public bool HitMiss { get; set; }
+        /// <summary>The best karaoke score for each song.</summary>
+        public Dictionary<string, int> Sang { get; set; } = [];
 
         public Dictionary<string, LovedSong> Songs { get; set; } = [];
     }
@@ -90,13 +93,13 @@ namespace Streamify.Util.Core
             Boss.OnChat(user ?? "", message ?? "");
             Videos.OnChat(user ?? "", message ?? "", sub, vip, mod || broadcaster);
             Bingo.OnChat(user ?? "", message ?? "", mod || broadcaster);
-            NextVote.OnChat(user ?? "", message ?? ""); Cup.OnChat(user ?? "", message ?? ""); Aux.OnChat(user ?? "", message ?? "", mod || broadcaster, IsBot(user)); Themes.OnChat(message ?? ""); _ = SongFacts.OnChatAsync(message ?? "");
+            NextVote.OnChat(user ?? "", message ?? ""); Cup.OnChat(user ?? "", message ?? ""); Karaoke.OnChat(user ?? "", message ?? ""); HitOrMiss.OnChat(user ?? "", message ?? "", IsBot(user)); Taste.OnChat(user ?? "", message ?? ""); Memories.OnChat(message ?? ""); Aux.OnChat(user ?? "", message ?? "", mod || broadcaster, IsBot(user)); Themes.OnChat(message ?? ""); _ = SongFacts.OnChatAsync(message ?? "");
             Fans.OnChat(user, message ?? "", broadcaster || IsBot(user));
             SongLove.OnChat(message ?? "");
         });
         private static readonly HashSet<string> Bots = new(["nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "sery_bot", "soundalerts", "kofistreambot", "botrixoficial", "streamstickers", "tangiabot"], StringComparer.OrdinalIgnoreCase);
         private static bool IsBot(string user) => Bots.Contains(user ?? "") || string.Equals(user, Configuration.Settings.TwitchBotUser?.DisplayName, StringComparison.OrdinalIgnoreCase);
-        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); Bingo.EverySecond(); Videos.Tick(); SongLove.Tick(); Cup.Tick(); Aux.Tick(); Themes.Tick(); Dedications.Tick(); }
+        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); Bingo.EverySecond(); Videos.Tick(); SongLove.Tick(); Cup.Tick(); Aux.Tick(); Themes.Tick(); Dedications.Tick(); HitOrMiss.Tick(); }
         internal static string KeyOf(TrackInfo s) => string.IsNullOrWhiteSpace(s?.Title) ? "" : $"{s.Artists}|{s.Title}";
     }
 
@@ -335,8 +338,9 @@ namespace Streamify.Util.Core
             TrackInfo now = GlobalObjects.CurrentSong; string k = Crowd.KeyOf(now);
             if (k != _key)
             {
-                if (_key.Length > 0) Finish();
+                if (_key.Length > 0) { double? score = Finish(); HitOrMiss.End(_key, score); }
                 _key = k; _s = now; _sum = 0; _n = _good = _bad = _msgs = 0; _before = Room.History.Count > 0 ? Room.History.TakeLast(180).Average() : 0;
+                HitOrMiss.Begin(k, now?.Title, now?.Albums?.FirstOrDefault()?.Url);
             }
             if (k.Length > 0 && PlayerControls.LooksPlaying) { _sum += Room.Energy; _n++; }
         }
@@ -344,14 +348,14 @@ namespace Streamify.Util.Core
         /// <summary>50 is a song that changes nothing. Livelier chat and kind words push it up, the opposite pulls it down.</summary>
         internal static double Score(double during, double before, int good, int bad) => Math.Clamp(50 + (during - before) * 0.6 + Math.Min(40, good * 5) - Math.Min(45, bad * 7), 0, 100);
 
-        private static void Finish()
+        private static double? Finish()
         {
-            if (_n < 45 || _msgs < 3) return; // too short, or nobody was there to say
+            if (_n < 45 || _msgs < 3) return null; // too short, or nobody was there to say
             double score = Score(_sum / _n, _before, _good, _bad); Dictionary<string, LovedSong> all = Crowd.Data.Songs;
             if (!all.TryGetValue(_key, out LovedSong l)) all[_key] = l = new LovedSong { Title = _s.Title, Artist = _s.Artists ?? "" };
             l.Url = _s.Url ?? l.Url; l.Cover = _s.Albums?.FirstOrDefault()?.Url ?? l.Cover; l.Score = (l.Score * (l.Plays + 1) + score) / (l.Plays + 2); l.Plays++; l.Last = DateTime.Now; // one play never decides it
             if (all.Count > 1500) foreach (string old in all.OrderBy(x => x.Value.Last).Take(200).Select(x => x.Key).ToList()) all.Remove(old);
-            Crowd.Save(); Logger.Info(LogSource.Core, $"Chat and \"{_s.Title}\": {score:0} (now {l.Score:0})");
+            Crowd.Save(); Logger.Info(LogSource.Core, $"Chat and \"{_s.Title}\": {score:0} (now {l.Score:0})"); return score;
         }
 
         public static double Of(string artist, string title) => Crowd.Data.Songs.TryGetValue($"{artist}|{title}", out LovedSong l) ? l.Score : 50;

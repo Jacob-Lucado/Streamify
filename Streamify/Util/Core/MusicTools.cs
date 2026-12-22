@@ -124,7 +124,7 @@ namespace Streamify.Util.Core
         private static void OnRequests(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != null)
-                foreach (RequestObject r in e.NewItems.OfType<RequestObject>()) { Session.Note($"Request added: {r.Artist} - {r.Title}"); if (!string.IsNullOrWhiteSpace(r.Requester) && !string.Equals(r.Requester, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)) Fans.Did(r.Requester, f => f.Requests++); }
+                foreach (RequestObject r in e.NewItems.OfType<RequestObject>()) { Session.Note($"Request added: {r.Artist} - {r.Title}"); if (!string.IsNullOrWhiteSpace(r.Requester) && !string.Equals(r.Requester, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)) { Fans.Did(r.Requester, f => f.Requests++); Taste.Remember(r); } }
             if (!Current.PopRequests || e.Action != NotifyCollectionChangedAction.Add || e.NewItems == null) return;
             foreach (RequestObject r in e.NewItems.OfType<RequestObject>().Take(3))
                 if (!string.IsNullOrWhiteSpace(r.Title)) PopUpWindow.Show(string.IsNullOrWhiteSpace(r.Requester) ? "Added to the queue" : $"{r.Requester} requested", r.Title, r.Artist ?? "", r.Albumcover);
@@ -199,10 +199,13 @@ namespace Streamify.Util.Core
             /// <summary>0 to 100, for the meter.</summary>
             public static volatile int Level;
             public static string Error { get; private set; } = "";
-            public static bool Talking => Current.Duck && Environment.TickCount64 < Interlocked.Read(ref _loudUntil);
+            public static bool Talking => Current.Duck && !_sing && Environment.TickCount64 < Interlocked.Read(ref _loudUntil);
 
             /// <summary>Keeps the mic open while the window with the meter is, even when turning down is off.</summary>
             public static void Preview(bool on) { _preview = on; Apply(); }
+            private static bool _sing;
+            /// <summary>Keeps it open for karaoke.</summary>
+            public static void Sing(bool on) { _sing = on; Apply(); }
 
             public static List<(string Id, string Name)> Devices()
             {
@@ -221,7 +224,7 @@ namespace Streamify.Util.Core
             {
                 lock (Gate)
                 {
-                    bool want = Current.Duck || _preview;
+                    bool want = Current.Duck || _preview || _sing;
                     string id = Current.Mic ?? "";
                     if (_capture != null && want && _openId == id) return;
                     Close();

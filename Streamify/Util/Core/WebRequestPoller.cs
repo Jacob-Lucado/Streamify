@@ -36,6 +36,12 @@ namespace Streamify.Util.Core
                 string raw = await StreamifyApi.TakeWebRequestsAsync();
                 if (string.IsNullOrWhiteSpace(raw)) return;
                 using JsonDocument doc = JsonDocument.Parse(raw);
+                bool Is(string name) => doc.RootElement.TryGetProperty(name, out JsonElement e) && e.ValueKind == JsonValueKind.True;
+                // someone has the page open: look more often, so a tap counts right away
+                TimeSpan every = TimeSpan.FromSeconds(Is("soon") ? 2 : 8); if (_timer.Interval != every) _timer.Interval = every;
+                if (doc.RootElement.TryGetProperty("taps", out JsonElement taps) && taps.ValueKind == JsonValueKind.Array) MusicPage.Taps(taps);
+                MusicPage.Heard(Is("page"), doc.RootElement.TryGetProperty("path", out JsonElement path) ? path.GetString() : null);
+                if (Is("page")) _ = MusicPage.ShareAsync();
                 if (!doc.RootElement.TryGetProperty("requests", out JsonElement list) || list.ValueKind != JsonValueKind.Array) return;
                 foreach (JsonElement r in list.EnumerateArray())
                 {

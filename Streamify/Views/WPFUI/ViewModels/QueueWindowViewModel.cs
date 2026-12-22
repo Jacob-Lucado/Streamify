@@ -74,7 +74,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
         ClearQueueCommand = new RelayCommand(async () => await ClearQueueAsync(), () => QueueTracks?.Count > 0);
         SkipCommand = new RelayCommand(async (p) => await SkipAsync(p as RequestObject), p => p is RequestObject req && CanSkip(req));
         AddToFavoritesCommand = new RelayCommand(async (p) => await AddToFavoritesAsync(p as RequestObject), p => p is RequestObject req && CanAddToFavorites(req));
-        PlayNextCommand = new RelayCommand(async (p) => await Streamify.Util.SoundCloud.SoundCloudPlayer.PlayNextAsync(p as RequestObject), p => CanPlayNext(p as RequestObject));
+        PlayNextCommand = new RelayCommand(async (p) => await QueueRules.MoveFirstAsync(p as RequestObject), p => CanPlayNext(p as RequestObject));
         RemoveFromReqListCommand = new RelayCommand(RemoveFromReqList, p => p is RequestObject || SelectedReqListItem != null);
         FontSizeDownCommand = new RelayCommand(FontSizeDown);
         FontSizeUpCommand = new RelayCommand(FontSizeUp);
@@ -178,7 +178,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
     public ICommand AddToFavoritesCommand { get; }
     public ICommand PlayNextCommand { get; }
 
-    /// <summary>"5 songs coming up, about 18 minutes". The time is only there when every song's length is known.</summary>
+    /// <summary>"5 songs coming up, about 18 minutes". A song without a known length counts as an average one.</summary>
     public string Summary
     {
         get
@@ -190,7 +190,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
             foreach (RequestObject t in waiting)
             {
                 string[] p = (t.Length ?? "").Split(':');
-                if (p.Length != 2 || !int.TryParse(p[0], out int m) || !int.TryParse(p[1], out int s)) return songs + ".";
+                if (p.Length != 2 || !int.TryParse(p[0], out int m) || !int.TryParse(p[1], out int s)) { seconds += 210; continue; } // most songs are about this long
                 seconds += m * 60 + s;
             }
             int min = Math.Max(1, (int)Math.Round(seconds / 60.0));
@@ -198,12 +198,10 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
         }
     }
 
-    // Spotify and YouTube Music keep their own order, so only Streamify's SoundCloud queue can be moved around
+    // Spotify keeps its own order, so its songs can't be moved around
     private static bool CanPlayNext(RequestObject req)
     {
-        if (Settings.Player != PlayerType.SoundCloud || req == null) return false;
-        List<RequestObject> waiting = Streamify.Util.SoundCloud.SoundCloudPlayer.Waiting();
-        return waiting.IndexOf(req) > 0;
+        return QueueRules.CanMove(req) && !QueueRules.IsFirst(req);
     }
     public ICommand RemoveFromReqListCommand { get; }
     public ICommand FontSizeDownCommand { get; }

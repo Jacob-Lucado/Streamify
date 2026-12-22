@@ -78,6 +78,7 @@ namespace Streamify.Util.Core
 
         public static string Search(string artist, string title) { (string a, string t) = Split(artist, title); return $"{t} {a}".Trim(); }
 
+        public static string ArtistOf(string artist, string title) => Split(artist, title).Artist;
         public static string TitleOf(string artist, string title) => Split(artist, title).Title;
 
         internal static string Letters(string s) => new((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
@@ -132,19 +133,32 @@ namespace Streamify.Util.Core
         /// <summary>The same for the request page and the Queue page. The streamer can always add what they like.</summary>
         public static async Task<string> RefuseFromAsync(string who, string id, string artist, string title) => string.IsNullOrEmpty(who) || string.Equals(who, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase) ? null : await CheckAsync(id, artist, title) is { } no ? char.ToUpperInvariant(no[0]) + no[1..] : null;
 
+        // ----- moving songs around -----
+
+        private static bool Waits(RequestObject x) => x is { Played: 0 } && x != Guests.Playing && x != SoundCloudPlayer.PlayingRequest && x.Trackid != GlobalObjects.CurrentSong?.SongId;
+        /// <summary>Whether the streamer can move this one. Spotify's own queue is fixed, and a song the player picked itself isn't a request.</summary>
+        public static bool CanMove(RequestObject r) => r != null && GlobalObjects.ReqList.Contains(r) && Waits(r) && !(Guests.Home == Enums.RequestPlayerType.Spotify && !Guests.Takes(r.PlayerType));
+        public static bool IsFirst(RequestObject r) => GlobalObjects.ReqList.FirstOrDefault(Waits) == r;
+
+        /// <summary>Puts a request where another one is. On the UI thread.</summary>
+        public static async Task MoveAsync(RequestObject r, RequestObject to)
+        {
+            var q = GlobalObjects.ReqList; int a = q.IndexOf(r), b = q.IndexOf(to); if (r == to || a < 0 || b < 0 || !CanMove(r) || !Waits(to)) return;
+            q.Move(a, b); SoundCloudPlayer.Reordered(); if (Guests.Home == Enums.RequestPlayerType.YouTube) await Twitch.TwitchHandler.EnsureOrderAsync(); await GlobalObjects.QueueUpdateQueueWindow();
+        }
+        public static Task MoveByAsync(RequestObject r, int by) { List<RequestObject> l = GlobalObjects.ReqList.Where(Waits).ToList(); int i = l.IndexOf(r) + by; return i >= 0 && i < l.Count ? MoveAsync(r, l[i]) : Task.CompletedTask; }
+        public static Task MoveFirstAsync(RequestObject r) => GlobalObjects.ReqList.FirstOrDefault(Waits) is { } f ? MoveAsync(r, f) : Task.CompletedTask;
+
         // ----- skipping the line -----
 
         /// <summary>Moves a viewer's next song to the front. Says how it went. On the UI thread.</summary>
         public static async Task<(bool Ok, string Said)> FrontAsync(string user)
         {
-            var q = GlobalObjects.ReqList; bool Waits(RequestObject x) => x.Played == 0 && x != Guests.Playing && x != SoundCloudPlayer.PlayingRequest && x.Trackid != GlobalObjects.CurrentSong?.SongId;
+            var q = GlobalObjects.ReqList;
             RequestObject r = q.FirstOrDefault(x => Waits(x) && string.Equals(x.Requester, user, StringComparison.OrdinalIgnoreCase)), first = q.FirstOrDefault(Waits);
             if (r == null) return (false, "you don't have a song waiting."); if (r == first) return (true, $"{r.Title} is already up next.");
             if (Guests.Home == Enums.RequestPlayerType.Spotify && !Guests.Takes(r.PlayerType)) return (false, "Spotify's own queue can't be rearranged.");
-            if (Guests.Home == Enums.RequestPlayerType.SoundCloud && r.PlayerType == nameof(Enums.RequestPlayerType.SoundCloud)) await SoundCloudPlayer.PlayNextAsync(r);
-            int from = q.IndexOf(r), to = q.IndexOf(first); if (from > to && to >= 0) q.Move(from, to);
-            if (Guests.Home == Enums.RequestPlayerType.YouTube) await Twitch.TwitchHandler.EnsureOrderAsync();
-            await GlobalObjects.QueueUpdateQueueWindow(); return (true, $"{r.Title} is up next!");
+            await MoveAsync(r, first); return (true, $"{r.Title} is up next!");
         }
 
         /// <summary>Bits from a viewer, from Twitch's own thread.</summary>
@@ -162,7 +176,7 @@ namespace Streamify.Util.Core
         /// </summary>
         public static void Place(RequestObject r)
         {
-            var q = GlobalObjects.ReqList; int at = q.Count;
+            var q = GlobalObjects.ReqList; int at = q.Count; if (string.IsNullOrEmpty(r.Length) && r.PlayerType == nameof(Enums.RequestPlayerType.SoundCloud)) r.Length = SongLibrary.LengthOf(r.Trackid);
             if (Data.Turns)
             {
                 static string Who(RequestObject x) => (x.Requester ?? "").Trim().ToLowerInvariant();

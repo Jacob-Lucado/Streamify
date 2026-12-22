@@ -32,7 +32,8 @@ namespace Streamify.Util.Core
     /// </summary>
     internal static class SongLibrary
     {
-        private sealed class Entry { public string T { get; set; } = ""; public string A { get; set; } = ""; public string C { get; set; } }
+        private sealed class Entry { public string T { get; set; } = ""; public string A { get; set; } = ""; public string C { get; set; } /// <summary>Its length in seconds, when the player said.</summary>
+            public int L { get; set; } }
         private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "songlibrary.json");
         private const int Most = 3000;
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(12) };
@@ -70,7 +71,7 @@ namespace Streamify.Util.Core
                     long id = (long?)s["id"] ?? 0; string title = (string)s["title"] ?? "", policy = (string)s["policy"] ?? "";
                     if (id <= 0 || Known.Count >= Most && !Known.ContainsKey(id)) continue;
                     // a preview or a blocked song can't be played as a request
-                    if (title.Length > 0) { Known[id] = policy is "SNIP" or "BLOCK" ? new Entry() : new Entry { T = title, A = (string)s["user"] ?? "", C = (string)s["artwork"] }; more = true; }
+                    if (title.Length > 0) { Known[id] = policy is "SNIP" or "BLOCK" ? new Entry() : new Entry { T = title, A = (string)s["user"] ?? "", C = (string)s["artwork"], L = (int)(((long?)s["duration"] ?? 0) / 1000) }; more = true; }
                     else if (!Known.ContainsKey(id) && Known.Count + Todo.Count < Most && Queued.Add(id)) { Todo.Enqueue(id); more = true; }
                 }
             if (!more) return;
@@ -111,6 +112,16 @@ namespace Streamify.Util.Core
 
         /// <summary>The cover of one of the SoundCloud songs, by its key. Empty when it isn't there.</summary>
         public static string CoverOf(string key) { lock (Gate) return key.Length == 0 ? "" : Known.Values.FirstOrDefault(e => e.T.Length > 0 && !string.IsNullOrEmpty(e.C) && QueueRules.Key(e.A, e.T) == key)?.C ?? ""; }
+
+        /// <summary>"3:42" for one of the SoundCloud songs, or empty.</summary>
+        public static string LengthOf(string url)
+        {
+            Match m = Regex.Match(url ?? "", @"tracks/(?:soundcloud(?:%3A|:)tracks(?:%3A|:))?(\d+)"); if (!m.Success || !long.TryParse(m.Groups[1].Value, out long id)) return "";
+            lock (Gate) return Known.TryGetValue(id, out Entry e) && e.L is > 0 and < 36_000 ? $"{e.L / 60}:{e.L % 60:00}" : "";
+        }
+
+        /// <summary>The streamer's songs that viewers can pick from, favorites first.</summary>
+        public static async Task<List<FoundSong>> ShareableAsync(int most) => (await OwnAsync().ConfigureAwait(true)).Where(s => Plays(s.Source) && s.Title.Length > 0).DistinctBy(s => QueueRules.Key(s.Artist, s.Title) is { Length: > 0 } k ? k : s.Url).Take(most).ToList();
 
         private static string Address(long id) => "https://api.soundcloud.com/tracks/" + id;
 
@@ -159,6 +170,7 @@ namespace Streamify.Util.Core
                 .DistinctBy(x => QueueRules.Key(x.Song.Artist, x.Song.Title) is { Length: > 0 } k ? k : x.Song.Url).Take(most).Select(x => x.Song).ToList()).ConfigureAwait(false);
         }
 
+        public static Task<List<FoundSong>> EverythingAsync() => OwnAsync();
         /// <summary>Some of the streamer's own songs that can play now, at random.</summary>
         public static async Task<List<FoundSong>> AnyAsync(int most) => (await OwnAsync().ConfigureAwait(true)).Where(s => Plays(s.Source)).DistinctBy(x => x.Url).OrderBy(_ => Random.Shared.Next()).Take(most).ToList();
 

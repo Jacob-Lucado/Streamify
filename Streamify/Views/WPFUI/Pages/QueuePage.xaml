@@ -106,6 +106,7 @@
                 <ui:Button x:Name="BtnFind" Margin="0,0,6,0" Click="Find_Click" Content="Find a song" Icon="{ui:SymbolIcon Search24}" ToolTip="Search your own music, YouTube Music and Spotify at once" />
                 <ui:Button x:Name="BtnSources" Margin="0,0,0,0" Click="Sources_Click" Content="Request sources" Icon="{ui:SymbolIcon MusicNote2Play20}" ToolTip="Where viewers can request songs from" />
                 <ui:Button x:Name="BtnRules" Margin="6,0,0,0" Click="Rules_Click" Content="Queue rules" Icon="{ui:SymbolIcon ArrowSort20}" ToolTip="Take turns, and how soon a song can come back" />
+                <ui:Button x:Name="BtnPage" Margin="6,0,0,0" Click="Page_Click" Content="Viewers' page" Icon="{ui:SymbolIcon Globe24}" ToolTip="A page where viewers find songs, see the queue and vote from their phone" />
             </WrapPanel>
             <TextBlock x:Name="TxtApproveNote" Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
             <StackPanel x:Name="PnlWaiting" Margin="0,8,0,0" Visibility="Collapsed">
@@ -279,8 +280,14 @@
                 x:Name="QueueListBox"
                 Padding="0"
                 Background="Transparent"
+                AllowDrop="True"
                 BorderThickness="0"
+                DragOver="Queue_DragOver"
+                Drop="Queue_Drop"
                 ItemsSource="{Binding PendingQueueTracks}"
+                PreviewMouseLeftButtonDown="Queue_Down"
+                PreviewMouseMove="Queue_Move"
+                PreviewMouseRightButtonUp="Queue_Menu"
                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                 SelectedItem="{Binding SelectedQueueItem, Mode=TwoWay}"
                 VirtualizingPanel.IsVirtualizing="False">

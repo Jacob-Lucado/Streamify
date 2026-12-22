@@ -146,6 +146,7 @@ namespace Streamify.Util.Core.Actions
                 case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
                 case "hotkey": return string.Equals(Hotkeys.Normalize(t.Value), a.GetValueOrDefault("hotkey"), StringComparison.OrdinalIgnoreCase);
+                case "planpart": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("part"), StringComparison.OrdinalIgnoreCase);
                 case "websocket": return true;
                 default: return true;
             }
@@ -275,6 +276,9 @@ namespace Streamify.Util.Core.Actions
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
                 case "bingo": await OnUi(() => { if (A.Trim().Length == 0) return Bingo.Start(); Bingo.Tick(int.TryParse(A.Trim(), out int sq) ? sq - 1 : Bingo.Data.Now?.Cells.FindIndex(c => c.Text.Equals(A.Trim(), StringComparison.OrdinalIgnoreCase)) ?? -1, true); return true; }); break;
+                case "karaoke": await OnUi(() => { if (Karaoke.On || A.Equals("stop", StringComparison.OrdinalIgnoreCase)) { Karaoke.Stop(); return false; } return Karaoke.Start(); }); break;
+                case "hitmiss": await OnUi(() => { HitOrMiss.Set(A.Equals("on", StringComparison.OrdinalIgnoreCase) || !A.Equals("off", StringComparison.OrdinalIgnoreCase) && !HitOrMiss.On); return true; }); break;
+                case "plan": await await OnUi(() => Plan.Do(A)); break;
                 case "aux": await OnUi(() => { if (!A.Equals("stop", StringComparison.OrdinalIgnoreCase)) return Aux.Start(); Aux.Stop(); return true; }); break;
                 case "cup": await await OnUi(() => Cup.StartAsync()); break;
                 case "front": { (_, string said) = await await OnUi(() => QueueRules.FrontAsync(A.Length > 0 ? A.TrimStart('@') : a.GetValueOrDefault("user", ""))); if (a.GetValueOrDefault("user") is { Length: > 0 } u) await TwitchHandler.SayInChatAsync($"@{u} {said}"); break; }

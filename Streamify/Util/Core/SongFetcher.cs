@@ -870,6 +870,7 @@ namespace Streamify.Util.Core
             {
                 GlobalObjects.CurrentSong = tr;
                 await WriteSongInfo(tr, Enums.RequestPlayerType.SoundCloud);
+                await GlobalObjects.QueueUpdateQueueWindow(); // the song on air goes to the top, and leaves the waiting list
                 return;
             }
             SyncSameSong(tr);
