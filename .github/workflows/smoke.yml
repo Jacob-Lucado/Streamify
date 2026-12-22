@@ -56,7 +56,13 @@ jobs:
           Set-Content out\soundcloud.json '{"BaseUrl":"https://soundcloud.com/forss/flickermood","BaseLink":"https://soundcloud.com/forss/flickermood","Volume":10}'
           foreach ($page in "soundcloud", "studio") { $p = Start-Process out\Streamify.exe "--open $page" -PassThru; Start-Sleep 25
             if ($page -eq "soundcloud") { Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, "Play now"); $b = [Windows.Automation.AutomationElement]::RootElement.FindFirst("Descendants", $c); if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Write-Output "pressed Play now" } }
-            Start-Sleep 20; Check $p $page; Stop-Process -Id $p.Id -Force; Start-Sleep 4 }
+            Start-Sleep 12; Check $p $page
+            if ($page -eq "soundcloud") {
+              # the music has to carry on from another page: the time on Home should have moved between these two pictures
+              function Press($name) { $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name); foreach ($e in [Windows.Automation.AutomationElement]::RootElement.FindAll("Descendants", $c)) { $x = $null; if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$x)) { $x.Invoke(); Write-Output "pressed $name"; return } }; Write-Output "couldn't find $name" }
+              Press "No"; Start-Sleep 2; Press "Home"; Start-Sleep 4; Shot "home1"; Start-Sleep 14; Shot "home2"
+            }
+            Stop-Process -Id $p.Id -Force; Start-Sleep 4 }
           Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 40 }
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-6) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
           exit $bad
