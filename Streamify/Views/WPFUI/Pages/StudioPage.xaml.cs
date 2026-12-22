@@ -63,6 +63,8 @@ public partial class StudioPage : Page
             var core = Web.CoreWebView2;
             core.Settings.UserAgent += $" StreamifyApp/{GlobalObjects.AppVersion}"; // the site switches to its in-app look when it sees this
             core.Settings.IsStatusBarEnabled = false;
+            // the site follows this unless you've picked a theme on it yourself, so Studio matches the app
+            core.Profile.PreferredColorScheme = (Streamify.Util.Configuration.Settings.Theme ?? "").Contains("Light", StringComparison.OrdinalIgnoreCase) ? CoreWebView2PreferredColorScheme.Light : CoreWebView2PreferredColorScheme.Dark;
             core.WebMessageReceived += OnWebMessage; // "Add to OBS" buttons on the overlay pages
             core.Settings.AreDefaultContextMenusEnabled = true;
             core.NavigationStarting += (_, e) =>
