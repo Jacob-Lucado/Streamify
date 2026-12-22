@@ -15,14 +15,6 @@ jobs:
         run: bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify "Streamify" com.lucado.streamify public.app-category.music "smoke test" mac/packaging/icon.png 9.9.9 arm64 out.dmg
       - name: Install from the dmg
         run: hdiutil attach out.dmg -mountpoint /tmp/m && cp -R "/tmp/m/Streamify.app" /Applications/ && codesign --verify --deep --strict "/Applications/Streamify.app" && echo signature ok
-      - name: Read a song from a browser
-        run: |
-          for b in "Google Chrome" Safari; do
-            open -a "$b" "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; sleep 14
-            echo "== $b"; /Applications/Streamify.app/Contents/MacOS/Streamify --probe
-            osascript -e "tell application \"$b\" to quit" || true; sleep 2
-          done
-          cat ~/Library/Application\ Support/Streamify/streamify.log || true
       - name: Open the app
         run: |
           open -a "/Applications/Streamify.app"; sleep 15
@@ -32,6 +24,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac, path: "*.png" }
+      # macOS asks before one app may read another, and nobody is here to click Allow, so this part has a time limit and never fails the run
+      - name: Read a song from a browser
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          for b in "Google Chrome" Safari; do
+            open -a "$b" "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; sleep 14
+            echo "== $b"; /Applications/Streamify.app/Contents/MacOS/Streamify --probe
+            pkill -x "$b" || true; sleep 2
+          done
+          cat ~/Library/Application\ Support/Streamify/streamify.log || true
   windows:
     runs-on: windows-latest
     timeout-minutes: 25
