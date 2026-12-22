@@ -97,6 +97,86 @@ public partial class HistoryPage : Page
         AccountLinking.OpenRecap();
     }
 
+    // ----- search, top lists, and what you can do with a song -----
+    private DispatcherTimer _searchSoon;
+
+    private void BoxSearch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        if (_searchSoon == null)
+        {
+            _searchSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+            _searchSoon.Tick += (_, _) => { _searchSoon.Stop(); _viewModel.Search = BoxSearch.Text; ShowParts(); };
+        }
+        _searchSoon.Stop(); _searchSoon.Start();
+    }
+
+    private void View_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Wpf.Ui.Controls.Button { Tag: string view }) return;
+        BoxSearch.Text = ""; _viewModel.Search = "";
+        _viewModel.View = view;
+        foreach (Wpf.Ui.Controls.Button b in Views.Children) b.Appearance = (string)b.Tag == view ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
+        ShowParts();
+    }
+
+    // the calendar only means something for a single day
+    private void ShowParts()
+    {
+        bool searching = _viewModel.Search.Length > 0;
+        CardCalendar.Visibility = searching || _viewModel.View != "day" ? Visibility.Collapsed : Visibility.Visible;
+        CbDays.Visibility = !searching && _viewModel.View != "day" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void CbDays_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && CbDays.SelectedItem is ComboBoxItem { Tag: string days }) _viewModel.Days = int.Parse(days, CultureInfo.InvariantCulture);
+    }
+
+    // a right-click picks the song under the mouse, so the menu is about that one
+    private void Songs_RightDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        for (DependencyObject d = e.OriginalSource as DependencyObject; d is Visual; d = VisualTreeHelper.GetParent(d))
+            if (d is ListBoxItem item) { item.IsSelected = true; return; }
+    }
+
+    private static Util.Core.SavedSong Saved(HistorySongItem s) => new() { Title = s.Title, Artist = s.Artist ?? "", Url = s.Url ?? "" };
+
+    private async System.Threading.Tasks.Task QueueAsync(HistorySongItem s)
+    {
+        if (s is not { IsSong: true }) return;
+        TxtHeading.Text = $"Adding {s.Title}…";
+        Say(await Util.Core.QueueAdd.AddAsync(Saved(s)));
+    }
+
+    // shows an answer above the list for a few seconds, then what the list is again
+    private int _said;
+    private async void Say(string text)
+    {
+        int mine = ++_said;
+        TxtHeading.Text = text;
+        await System.Threading.Tasks.Task.Delay(5000);
+        if (mine == _said) TxtHeading.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(HistoryViewModel.Heading)));
+    }
+
+    private void RowQueue_Click(object sender, RoutedEventArgs e) => _ = QueueAsync((sender as FrameworkElement)?.Tag as HistorySongItem);
+    private void Queue_Click(object sender, RoutedEventArgs e) => _ = QueueAsync(_viewModel.SelectedSong);
+    private void Favorite_Click(object sender, RoutedEventArgs e) { if (_viewModel.SelectedSong is { IsSong: true } s) Util.Core.Favorites.Add(Saved(s)); }
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.SelectedSong is not { } s) return;
+        try { Clipboard.SetDataObject(s.FullName, true); } catch (Exception ex) { Logger.LogExc(ex); }
+    }
+
+    private void BtnExport_Click(object sender, RoutedEventArgs e)
+    {
+        Microsoft.Win32.SaveFileDialog save = new() { FileName = $"Song history {DateTime.Now:yyyy-MM-dd}.csv", Filter = "Spreadsheet (*.csv)|*.csv" };
+        if (save.ShowDialog(Window.GetWindow(this)) != true) return;
+        try { HistoryViewModel.Export(save.FileName); Say("Saved."); }
+        catch (Exception ex) { Logger.LogExc(ex); Say("Couldn't save there. If the file is open in Excel, close it and try again."); }
+    }
+
     private void OnDatesLoaded()
     {
         RefreshBlackoutDates(_viewModel.DisplayDate);

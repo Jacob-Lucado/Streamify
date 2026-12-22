@@ -22,6 +22,12 @@ namespace Streamify.Mac
         public string TwitchToken { get; set; } = "";
         public string TwitchLogin { get; set; } = "";
 
+        // the mini player: where it was, whether it was open and whether it shows lyrics
+        public bool MiniOpen { get; set; }
+        public bool MiniLyrics { get; set; } = true;
+        public int? MiniX { get; set; }
+        public int? MiniY { get; set; }
+
         // song requests
         public bool ChatRequests { get; set; } = true;
         public bool WebRequests { get; set; } = true;

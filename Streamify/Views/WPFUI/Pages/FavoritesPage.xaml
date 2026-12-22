@@ -1,0 +1,74 @@
+<Page
+    x:Class="Streamify.Views.WPFUI.Pages.FavoritesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:util="clr-namespace:Streamify.Util"
+    Title="Favorites"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    ScrollViewer.CanContentScroll="False"
+    ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <Page.Resources>
+        <util:UrlToImageSourceConverter x:Key="UrlToImageSourceConverter" />
+    </Page.Resources>
+    <DockPanel Margin="24,16,24,16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock FontSize="28" FontWeight="SemiBold" Text="Favorites" />
+            <TextBlock x:Name="TxtCount" Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <ui:TextBox x:Name="Box" AutomationProperties.Name="Search favorites" Icon="{ui:SymbolIcon Search24}" PlaceholderText="Search your favorites" TextChanged="Box_TextChanged" />
+                <ui:Button Grid.Column="1" Margin="8,0,0,0" Click="Keep_Click" Content="Keep this song" Icon="{ui:SymbolIcon Heart24}" ToolTip="Adds the song that's playing" />
+                <ui:Button x:Name="BtnShuffle" Grid.Column="2" Margin="8,0,0,0" Click="Shuffle_Click" Content="Queue 5 at random" Icon="{ui:SymbolIcon ArrowShuffle24}" />
+            </Grid>
+            <TextBlock x:Name="TxtNote" Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+        </StackPanel>
+        <Grid>
+            <ListBox x:Name="List" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Row" Margin="0,0,14,6" Padding="10" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="9">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" /></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Border Width="46" Height="46" Background="{DynamicResource StreamifyOpaqueSecondaryBrush}" CornerRadius="7">
+                                <Grid>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="♪" />
+                                    <ui:Image CornerRadius="7" RenderOptions.BitmapScalingMode="HighQuality" Source="{Binding CoverOrNull, Converter={StaticResource UrlToImageSourceConverter}}" Stretch="UniformToFill" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Artist, Mode=OneWay}" /><Run Text="  " /><Run Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding Source, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+                                <ui:Button Click="Queue_Click" Content="Add to queue" Icon="{ui:SymbolIcon Add24}" Tag="{Binding}" />
+                                <ui:Button Width="36" Margin="6,0,0,0" Padding="0" Click="Open_Click" Icon="{ui:SymbolIcon Open24}" Tag="{Binding}" ToolTip="Open the song's page" />
+                                <ui:Button Width="36" Margin="6,0,0,0" Padding="0" Click="Remove_Click" Icon="{ui:SymbolIcon Dismiss24}" Tag="{Binding}" ToolTip="Take it out of your favorites" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel x:Name="PnlEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                <ui:SymbolIcon HorizontalAlignment="Center" FontSize="38" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Symbol="Heart24" />
+                <TextBlock x:Name="TxtEmpty" MaxWidth="380" Margin="0,10,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Page>

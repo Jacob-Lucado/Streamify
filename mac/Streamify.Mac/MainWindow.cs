@@ -17,14 +17,15 @@ namespace Streamify.Mac
     public sealed class MainWindow : Window
     {
         private readonly Engine _e;
+        private readonly Lyrics _lyrics;
         private readonly ContentControl _page = new();
         private readonly List<(Button btn, Func<Control> make)> _nav = new();
-        private Action _refresh = () => { };
+        private Action _refresh = () => { }, _lines = () => { };
         private readonly Border _updateBar = new() { IsVisible = false, Background = Ui.Brush("#1B2B45"), Padding = new Thickness(14, 8), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 0, 14) };
 
-        public MainWindow(Engine engine)
+        public MainWindow(Engine engine, Lyrics lyrics)
         {
-            _e = engine;
+            _e = engine; _lyrics = lyrics;
             Title = "Streamify";
             Width = 1000; Height = 680; MinWidth = 820; MinHeight = 560;
             Background = Ui.Bg;
@@ -50,6 +51,7 @@ namespace Streamify.Mac
             Content = grid;
 
             Show(0);
+            DispatcherTimer.Run(() => { if (IsVisible) _lines(); return true; }, TimeSpan.FromMilliseconds(250));
             _e.Changed += () => Dispatcher.UIThread.Post(() => _refresh());
             _e.QueueChanged += () => Dispatcher.UIThread.Post(() => _refresh());
             _ = CheckUpdatesAsync();
@@ -86,7 +88,7 @@ namespace Streamify.Mac
                 _nav[k].btn.Background = k == i ? Ui.Track : Brushes.Transparent;
                 _nav[k].btn.Foreground = k == i ? Ui.Text : Ui.Muted;
             }
-            _refresh = () => { };
+            _refresh = () => { }; _lines = () => { };
             _page.Content = _nav[i].make();
             _refresh();
         }
@@ -154,7 +156,21 @@ namespace Streamify.Mac
             }
             var prev = ctl("⏮", "Previous song", "previous"); var pp = ctl("⏯", "Play or pause", "playpause"); var nxt = ctl("⏭", "Next song", "next");
             var controls = Ui.Row(prev, pp, nxt);
-            var info = Ui.Stack(6, srcPill, title, artist, bar, times, controls);
+            var mini = Ui.Btn("Mini player"); mini.Padding = new Thickness(12, 5); ToolTip.SetTip(mini, "A small player that stays on top of other windows");
+            mini.Click += (_, _) => MiniPlayer.Toggle(_e, _lyrics);
+
+            // lyrics
+            TextBlock line(double size, IBrush color) => new() { FontSize = size, Foreground = color, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            var before = line(13, Ui.Muted); before.Opacity = .6;
+            var sung = line(20, Ui.Text); sung.FontWeight = FontWeight.SemiBold;
+            var after = line(13, Ui.Muted);
+            _lines = () =>
+            {
+                var (b, n, a, note) = _lyrics.Current();
+                before.Text = b; sung.Text = note ?? n; after.Text = a; sung.FontSize = note == null ? 20 : 14;
+                before.IsVisible = after.IsVisible = note == null;
+            };
+            var info = Ui.Stack(6, srcPill, title, artist, bar, times, Ui.Row(controls, mini));
             info.VerticalAlignment = VerticalAlignment.Center;
             var np = new Grid { ColumnDefinitions = new ColumnDefinitions("132,*"), ColumnSpacing = 20 };
             np.Children.Add(coverBox);
@@ -192,12 +208,13 @@ namespace Streamify.Mac
                 Ui.H1("Overview"),
                 Ui.P("Streamify shows what you're playing on your stream, takes song requests and keeps every overlay in sync.").With(m: new Thickness(0, 0, 0, 18)),
                 Ui.Card(Ui.Stack(6, np, status.With(m: new Thickness(0, 12, 0, 0)))),
+                Ui.Card(Ui.Stack(4, Ui.H2("Lyrics"), before, sung, after)),
                 Ui.Card(Ui.Stack(8, who, whoSub, code, Ui.Row(signIn, signOut, again, cancel))),
                 Ui.Card(Ui.Stack(8, Ui.H2("Where the song comes from"), Ui.P("Streamify only looks at apps that are already open. The first time, macOS asks to let Streamify see Spotify, Music or your browser. Click OK so it can read the song."), source)));
         }
 
         private static readonly HttpClient Img = new() { Timeout = TimeSpan.FromSeconds(10) };
-        private static async Task LoadCoverAsync(Image target, string url)
+        internal static async Task LoadCoverAsync(Image target, string url)
         {
             Bitmap bmp = null;
             if (!string.IsNullOrEmpty(url) && url.StartsWith("https://", StringComparison.Ordinal))

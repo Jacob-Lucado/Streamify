@@ -41,6 +41,7 @@
         VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" MinHeight="0" />
             <RowDefinition Height="*" MinHeight="0" />
         </Grid.RowDefinitions>
@@ -90,10 +91,20 @@
                     Icon="{ui:SymbolIcon Delete24}" />
             </Grid>
         </Grid>
+        <!--  Add a song  -->
+        <StackPanel x:Name="PnlAdd" Grid.Row="1" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <ui:TextBox x:Name="BoxAdd" AutomationProperties.Name="Add a song" Icon="{ui:SymbolIcon MusicNote224}" KeyDown="BoxAdd_KeyDown" />
+                <ui:Button x:Name="BtnAdd" Grid.Column="1" Margin="8,0,0,0" Appearance="Primary" Click="BtnAdd_Click" Content="Add to queue" Icon="{ui:SymbolIcon Add24}" />
+            </Grid>
+            <TextBlock x:Name="TxtAdd" Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+            <TextBlock Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding Summary}" />
+        </StackPanel>
         <!--  Fixed row: currently playing (compact; Border avoids Card Content-set-twice designer issue)  -->
         <Border
             x:Name="NowPlayingBorder"
-            Grid.Row="1"
+            Grid.Row="2"
             Margin="0,0,0,12"
             Padding="0,0,0,10"
             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
@@ -220,7 +231,7 @@
         <!--  Our ScrollViewer so we control wheel scroll speed; right padding so scrollbar does not overlay actions  -->
         <ScrollViewer
             x:Name="QueueScrollViewer"
-            Grid.Row="2"
+            Grid.Row="3"
             Padding="0,0,14,0"
             HorizontalScrollBarVisibility="Disabled"
             PreviewMouseWheel="QueueScrollViewer_PreviewMouseWheel"
@@ -414,6 +425,21 @@
                                         VerticalAlignment="Center"
                                         Url="{Binding Converter={StaticResource SpotifyLinkConverter}}" />
                                     <ui:Button
+                                        Margin="0,0,8,0"
+                                        Appearance="Secondary"
+                                        Command="{Binding DataContext.PlayNextCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        CommandParameter="{Binding}"
+                                        Content="Play next"
+                                        Icon="{ui:SymbolIcon ArrowUp24}">
+                                        <ui:Button.Style>
+                                            <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <ui:Button
                                         Appearance="Secondary"
                                         Command="{Binding DataContext.SkipCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         CommandParameter="{Binding}"
@@ -435,7 +461,7 @@
         </ScrollViewer>
         <ui:Card
             x:Name="CardDetached"
-            Grid.Row="1"
+            Grid.Row="2"
             Grid.RowSpan="2"
             Padding="16"
             VerticalAlignment="Top"

@@ -111,6 +111,7 @@ namespace Streamify.Views.WPFUI
             RequestObject req = on ? GlobalObjects.ReqList.FirstOrDefault(r => r.Trackid == s.SongId) : null;
             TxtArtist.Text = !on ? "" : string.IsNullOrWhiteSpace(req?.Requester) ? s.Artists ?? "" : $"{s.Artists} · for {req.Requester}";
             IcPlay.Symbol = PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
+            Pages.OverviewPage.PaintHeart(IcHeart);
             int total = on ? s.DurationTotal : 0;
             Fill.Width = total > 0 ? Math.Clamp((double)LyricsService.PositionMs() / total, 0, 1) * ((FrameworkElement)Fill.Parent).ActualWidth : 0;
             RequestObject next = GlobalObjects.QueueTracks?.FirstOrDefault(t => t != null && t.Played != -1 && t.Trackid != s?.SongId);
@@ -134,6 +135,7 @@ namespace Streamify.Views.WPFUI
         private void PlayPause_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PlayPauseAsync();
         private void Skip_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.SkipAsync();
         private void Previous_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PreviousAsync();
+        private void Favorite_Click(object sender, RoutedEventArgs e) { Favorites.ToggleCurrent(); Pages.OverviewPage.PaintHeart(IcHeart); }
         private void Close_Click(object sender, RoutedEventArgs e) => Toggle();
 
         private void Menu_Click(object sender, RoutedEventArgs e)

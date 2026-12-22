@@ -112,6 +112,7 @@
     <Grid Margin="20,16" VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" MinHeight="120" />
         </Grid.RowDefinitions>
 
@@ -144,6 +145,14 @@
                     Icon="{ui:SymbolIcon Open24}"
                     ToolTip="{DynamicResource window_history_open_recap_tooltip}" />
                 <ui:Button
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Appearance="Secondary"
+                    Click="BtnExport_Click"
+                    Content="Export"
+                    Icon="{ui:SymbolIcon ArrowDownload24}"
+                    ToolTip="Save your whole history as a file for Excel or Google Sheets" />
+                <ui:Button
                     VerticalAlignment="Center"
                     Appearance="Secondary"
                     Command="{Binding RefreshCommand}"
@@ -153,14 +162,32 @@
             </StackPanel>
         </Grid>
 
+        <!--  Search, and what to list  -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <ui:TextBox x:Name="BoxSearch" AutomationProperties.Name="Search history" Icon="{ui:SymbolIcon Search24}" PlaceholderText="Search every song you've played" TextChanged="BoxSearch_TextChanged" />
+            <StackPanel x:Name="Views" Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal">
+                <ui:Button Margin="0,0,4,0" Appearance="Primary" Click="View_Click" Content="By day" Tag="day" />
+                <ui:Button Margin="0,0,4,0" Appearance="Transparent" Click="View_Click" Content="Top songs" Tag="songs" />
+                <ui:Button Appearance="Transparent" Click="View_Click" Content="Top artists" Tag="artists" />
+            </StackPanel>
+            <ComboBox x:Name="CbDays" Grid.Column="2" Width="136" Margin="8,0,0,0" AutomationProperties.Name="How far back" SelectedIndex="1" SelectionChanged="CbDays_SelectionChanged" Visibility="Collapsed">
+                <ComboBoxItem Content="Last 7 days" Tag="7" />
+                <ComboBoxItem Content="Last 30 days" Tag="30" />
+                <ComboBoxItem Content="Last year" Tag="365" />
+                <ComboBoxItem Content="All time" Tag="0" />
+            </ComboBox>
+        </Grid>
+
         <!--  Calendar | songs  -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" MinWidth="280" />
             </Grid.ColumnDefinitions>
 
             <ui:Card
+                x:Name="CardCalendar"
                 Grid.Column="0"
                 Width="312"
                 Margin="0,0,12,0"
@@ -235,8 +262,12 @@
                 VerticalAlignment="Stretch"
                 VerticalContentAlignment="Stretch">
                 <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <TextBlock x:Name="TxtHeading" Margin="2,0,0,10" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Heading}" TextWrapping="Wrap" />
                     <ListBox
                         x:Name="DgvHistorySongs"
+                        Grid.Row="1"
+                        PreviewMouseRightButtonDown="Songs_RightDown"
                         Background="Transparent"
                         BorderThickness="0"
                         ItemContainerStyle="{StaticResource HistorySongItemStyle}"
@@ -246,6 +277,10 @@
                         Visibility="{Binding HasSongs, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <ListBox.ContextMenu>
                             <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <MenuItem Click="Queue_Click" Header="Add to queue"><MenuItem.Icon><ui:SymbolIcon FontSize="16" Symbol="Add24" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Click="Favorite_Click" Header="Add to favorites"><MenuItem.Icon><ui:SymbolIcon FontSize="16" Symbol="Heart24" /></MenuItem.Icon></MenuItem>
+                                <MenuItem Click="Copy_Click" Header="Copy the name"><MenuItem.Icon><ui:SymbolIcon FontSize="16" Symbol="Copy24" /></MenuItem.Icon></MenuItem>
+                                <Separator />
                                 <MenuItem Command="{Binding DeleteSongCommand}" Header="{DynamicResource window_history_delete_song}">
                                     <MenuItem.Icon>
                                         <ui:SymbolIcon FontSize="16" Symbol="Delete24" />
@@ -257,8 +292,9 @@
                             <DataTemplate>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="92" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock
                                         VerticalAlignment="Center"
@@ -266,6 +302,7 @@
                                         FontSize="12"
                                         Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                         Text="{Binding Time}" />
+                                    <ui:Button Grid.Column="2" Width="34" Height="30" Margin="8,0,0,0" Padding="0" VerticalAlignment="Center" Appearance="Transparent" AutomationProperties.Name="Add to queue" Click="RowQueue_Click" Icon="{ui:SymbolIcon Add24}" Tag="{Binding}" ToolTip="Add to queue" Visibility="{Binding IsSong, Converter={StaticResource BooleanToVisibilityConverter}}" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock
                                             FontSize="14"
@@ -286,6 +323,7 @@
                     </ListBox>
 
                     <TextBlock
+                        Grid.Row="1"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         FontSize="13"

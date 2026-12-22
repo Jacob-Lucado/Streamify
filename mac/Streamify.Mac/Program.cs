@@ -47,7 +47,8 @@ namespace Streamify.Mac
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
             {
                 var engine = new Engine();
-                var window = new MainWindow(engine);
+                var lyrics = new Lyrics(engine);
+                var window = new MainWindow(engine, lyrics);
                 bool quitting = false;
                 d.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
                 d.ShutdownRequested += (_, _) => { quitting = true; engine.Shutdown(); };
@@ -56,21 +57,22 @@ namespace Streamify.Mac
                 void show() { window.Show(); window.WindowState = Avalonia.Controls.WindowState.Normal; window.Activate(); }
                 if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime act)
                     act.Activated += (_, e) => { if (e.Kind == ActivationKind.Reopen) show(); }; // a click on the Dock icon
-                Tray(engine, show, () => { quitting = true; d.Shutdown(); });
+                Tray(engine, lyrics, show, () => { quitting = true; d.Shutdown(); });
                 if (!(d.Args ?? []).Contains("--hidden")) d.MainWindow = window;
                 engine.Start();
+                if (engine.Cfg.MiniOpen) MiniPlayer.Toggle(engine, lyrics);
             }
             base.OnFrameworkInitializationCompleted();
         }
 
         /// <summary>The menu bar icon: what's playing, playback, open and quit.</summary>
-        private void Tray(Engine engine, Action show, Action quit)
+        private void Tray(Engine engine, Lyrics lyrics, Action show, Action quit)
         {
             var now = new Avalonia.Controls.NativeMenuItem("Nothing playing") { IsEnabled = false };
             Avalonia.Controls.NativeMenuItem item(string text, Action go) { var m = new Avalonia.Controls.NativeMenuItem(text); m.Click += (_, _) => go(); return m; }
             var play = item("Play or pause", () => _ = NowPlaying.ControlAsync(engine.Current?.Source, "playpause"));
             var next = item("Next song", () => _ = NowPlaying.ControlAsync(engine.Current?.Source, "next"));
-            var menu = new Avalonia.Controls.NativeMenu { now, new Avalonia.Controls.NativeMenuItemSeparator(), play, next, new Avalonia.Controls.NativeMenuItemSeparator(), item("Open Streamify", show), item("Quit Streamify", quit) };
+            var menu = new Avalonia.Controls.NativeMenu { now, new Avalonia.Controls.NativeMenuItemSeparator(), play, next, new Avalonia.Controls.NativeMenuItemSeparator(), item("Mini player", () => MiniPlayer.Toggle(engine, lyrics)), item("Open Streamify", show), item("Quit Streamify", quit) };
             var icon = new Avalonia.Controls.TrayIcon { ToolTipText = "Streamify", Menu = menu };
             try { icon.Icon = new Avalonia.Controls.WindowIcon(typeof(App).Assembly.GetManifestResourceStream("icon.png")!); } catch { }
             Avalonia.Controls.TrayIcon.SetIcons(this, [icon]);

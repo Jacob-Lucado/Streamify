@@ -42,6 +42,8 @@ public partial class QueuePage : Page
         UpdateDetachedUi();
         GlobalObjects.QueueUpdateQueueWindow();
         _viewModel.RefreshPlayPauseState();
+        BoxAdd.PlaceholderText = Util.Core.QueueAdd.Hint;
+        BoxAdd.IsEnabled = BtnAdd.IsEnabled = Util.Core.QueueAdd.Supported;
     }
 
     private void QueuePage_Unloaded(object sender, RoutedEventArgs e)
@@ -106,6 +108,19 @@ public partial class QueuePage : Page
         Settings.QueueWindowAlwaysOnTop = on;
         if (Window.GetWindow(this) is QueueWindow queueWindow)
             queueWindow.Topmost = on;
+    }
+
+    private void BoxAdd_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter && BtnAdd.IsEnabled) BtnAdd_Click(sender, e); }
+
+    private async void BtnAdd_Click(object sender, RoutedEventArgs e)
+    {
+        string text = BoxAdd.Text.Trim();
+        if (text.Length == 0) return;
+        BtnAdd.IsEnabled = false; TxtAdd.Text = "Looking for it…"; TxtAdd.Visibility = Visibility.Visible;
+        int before = GlobalObjects.ReqList.Count;
+        try { TxtAdd.Text = await Util.Core.QueueAdd.AddAsync(text); }
+        finally { BtnAdd.IsEnabled = Util.Core.QueueAdd.Supported; }
+        if (GlobalObjects.ReqList.Count > before) BoxAdd.Text = ""; // keep what they typed when it didn't work
     }
 
     private void BtnDetachQueue_Click(object sender, RoutedEventArgs e)

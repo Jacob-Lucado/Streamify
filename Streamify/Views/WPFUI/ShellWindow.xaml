@@ -465,6 +465,15 @@
                 </ui:NavigationViewItem>
 
                 <ui:NavigationViewItem
+                    Content="Favorites"
+                    TargetPageTag="favorites"
+                    TargetPageType="{x:Type pages:FavoritesPage}"
+                    ToolTip="Songs you kept with the heart button">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Heart24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="{DynamicResource window_blocklist_title}"
                     TargetPageTag="blacklist"
                     TargetPageType="{x:Type pages:BlacklistPage}"

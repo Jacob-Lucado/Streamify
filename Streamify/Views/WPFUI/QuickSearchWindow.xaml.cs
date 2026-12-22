@@ -49,6 +49,7 @@ namespace Streamify.Views.WPFUI
                 new(PlayerControls.LooksPlaying ? "Pause the music" : "Play the music", "Music", PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24, "play pause resume stop", () => _ = PlayerControls.PlayPauseAsync()),
                 new("Skip this song", "Music", SymbolRegular.Next24, "next", () => _ = PlayerControls.SkipAsync()),
                 new("Back to the last song", "Music", SymbolRegular.Previous24, "previous", () => _ = PlayerControls.PreviousAsync()),
+                new(Favorites.HasCurrent ? "Take this song out of your favorites" : "Add this song to your favorites", "Music", SymbolRegular.Heart24, "like heart keep love", Favorites.ToggleCurrent),
                 new("Mini player", "Window", SymbolRegular.PictureInPicture24, "small overlay always on top", MiniPlayerWindow.Toggle),
                 new(PlayerControls.RequestsOpen ? "Close song requests" : "Open song requests", "Requests", SymbolRegular.MusicNote224, "sr enable disable stop start", () => _ = PlayerControls.ToggleRequestsAsync()),
                 new("Post the song in chat", "Chat", SymbolRegular.Chat24, "send twitch now playing", () => _ = PlayerControls.PostSongAsync()),
@@ -56,6 +57,7 @@ namespace Streamify.Views.WPFUI
             ];
             void Page(string name, SymbolRegular icon, Type type, string words = "") => l.Add(new(name, "Page", icon, words, () => shell.Go(type)));
             Page("Home", SymbolRegular.Home24, typeof(OverviewPage), "overview now playing lyrics"); Page("Queue", SymbolRegular.List24, typeof(QueuePage), "requests up next");
+            Page("Favorites", SymbolRegular.Heart24, typeof(FavoritesPage), "liked songs heart kept");
             Page("Blocklist", SymbolRegular.ShieldDismiss24, typeof(BlacklistPage), "ban blacklist"); Page("History", SymbolRegular.History24, typeof(HistoryPage), "played songs");
             Page("Viewer list", SymbolRegular.People24, typeof(UserListPage), "users"); Page("Actions", SymbolRegular.Flash24, typeof(ActionsPage), "automation obs commands triggers");
             if (Settings.Player == Enums.PlayerType.SoundCloud) Page("SoundCloud", SymbolRegular.MusicNote224, typeof(SoundCloudPage), "player likes playlist");

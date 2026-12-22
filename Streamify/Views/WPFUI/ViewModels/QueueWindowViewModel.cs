@@ -68,12 +68,13 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
         _pendingQueueSource.Filter += (_, e) =>
             e.Accepted = e.Item is RequestObject req && req.Played != -1;
 
-        QueueTracks.CollectionChanged += (_, _) => UpdateCurrentQueueItem();
+        QueueTracks.CollectionChanged += (_, _) => { UpdateCurrentQueueItem(); OnPropertyChanged(nameof(Summary)); };
         UpdateCurrentQueueItem();
 
         ClearQueueCommand = new RelayCommand(async () => await ClearQueueAsync(), () => QueueTracks?.Count > 0);
         SkipCommand = new RelayCommand(async (p) => await SkipAsync(p as RequestObject), p => p is RequestObject req && CanSkip(req));
         AddToFavoritesCommand = new RelayCommand(async (p) => await AddToFavoritesAsync(p as RequestObject), p => p is RequestObject req && CanAddToFavorites(req));
+        PlayNextCommand = new RelayCommand(async (p) => await Streamify.Util.SoundCloud.SoundCloudPlayer.PlayNextAsync(p as RequestObject), p => CanPlayNext(p as RequestObject));
         RemoveFromReqListCommand = new RelayCommand(RemoveFromReqList, p => p is RequestObject || SelectedReqListItem != null);
         FontSizeDownCommand = new RelayCommand(FontSizeDown);
         FontSizeUpCommand = new RelayCommand(FontSizeUp);
@@ -175,6 +176,35 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
     public ICommand ClearQueueCommand { get; }
     public ICommand SkipCommand { get; }
     public ICommand AddToFavoritesCommand { get; }
+    public ICommand PlayNextCommand { get; }
+
+    /// <summary>"5 songs coming up, about 18 minutes". The time is only there when every song's length is known.</summary>
+    public string Summary
+    {
+        get
+        {
+            List<RequestObject> waiting = QueueTracks?.Where(t => t != null && t.Played != -1).ToList() ?? [];
+            if (waiting.Count == 0) return "Nothing's waiting.";
+            string songs = waiting.Count == 1 ? "1 song coming up" : $"{waiting.Count} songs coming up";
+            int seconds = 0;
+            foreach (RequestObject t in waiting)
+            {
+                string[] p = (t.Length ?? "").Split(':');
+                if (p.Length != 2 || !int.TryParse(p[0], out int m) || !int.TryParse(p[1], out int s)) return songs + ".";
+                seconds += m * 60 + s;
+            }
+            int min = Math.Max(1, (int)Math.Round(seconds / 60.0));
+            return min >= 60 ? $"{songs}, about {min / 60} h {min % 60} min." : $"{songs}, about {min} min.";
+        }
+    }
+
+    // Spotify and YouTube Music keep their own order, so only Streamify's SoundCloud queue can be moved around
+    private static bool CanPlayNext(RequestObject req)
+    {
+        if (Settings.Player != PlayerType.SoundCloud || req == null) return false;
+        List<RequestObject> waiting = Streamify.Util.SoundCloud.SoundCloudPlayer.Waiting();
+        return waiting.IndexOf(req) > 0;
+    }
     public ICommand RemoveFromReqListCommand { get; }
     public ICommand FontSizeDownCommand { get; }
     public ICommand FontSizeUpCommand { get; }
@@ -222,14 +252,13 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
             || string.Equals(req.PlayerType, "YouTube", StringComparison.OrdinalIgnoreCase))
             return true;
 
-        return Settings.Player is PlayerType.Spotify or PlayerType.Pear;
+        return Settings.Player is PlayerType.Spotify or PlayerType.Pear or PlayerType.SoundCloud;
     }
 
     private static bool CanAddToFavorites(RequestObject req)
     {
         if (req == null) return false;
-        return string.Equals(req.PlayerType, "Spotify", StringComparison.OrdinalIgnoreCase)
-               && !string.Equals(req.Requester, "Skipping...", StringComparison.OrdinalIgnoreCase);
+        return !string.Equals(req.Requester, "Skipping...", StringComparison.OrdinalIgnoreCase);
     }
 
     private void FontSizeDown()
@@ -269,6 +298,12 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
     private async Task SkipAsync(RequestObject req)
     {
         if (req == null) return;
+
+        if (Settings.Player == PlayerType.SoundCloud)
+        {
+            await Streamify.Util.SoundCloud.SoundCloudPlayer.RemoveAsync(req);
+            return;
+        }
 
         if (Settings.Player == PlayerType.Pear
             || string.Equals(req.PlayerType, "YouTube", StringComparison.OrdinalIgnoreCase))
@@ -332,6 +367,14 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
         if (req == null) return;
         try
         {
+            bool spotify = string.Equals(req.PlayerType, "Spotify", StringComparison.OrdinalIgnoreCase);
+            string id = req.Trackid ?? "";
+            Favorites.Add(new SavedSong
+            {
+                Title = req.Title, Artist = req.Artist, Cover = req.Albumcover,
+                Url = spotify ? $"https://open.spotify.com/track/{id}" : id.StartsWith("https://", StringComparison.Ordinal) ? id : $"https://www.youtube.com/watch?v={id}"
+            });
+            if (!spotify) return;
             await SpotifyApiHandler.AddToPlaylist(req.Trackid);
             await GlobalObjects.QueueUpdateQueueWindow();
         }

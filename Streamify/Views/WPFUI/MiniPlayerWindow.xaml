@@ -46,9 +46,10 @@
                             <ui:Button Width="32" Height="28" Padding="0" Appearance="Transparent" AutomationProperties.Name="Mini previous" Click="Previous_Click" Icon="{ui:SymbolIcon Previous24}" ToolTip="Back" />
                             <ui:Button Width="32" Height="28" Padding="0" Appearance="Transparent" AutomationProperties.Name="Mini play or pause" Click="PlayPause_Click" ToolTip="Play or pause"><ui:SymbolIcon x:Name="IcPlay" Symbol="Play24" /></ui:Button>
                             <ui:Button Width="32" Height="28" Padding="0" Appearance="Transparent" AutomationProperties.Name="Mini skip" Click="Skip_Click" Icon="{ui:SymbolIcon Next24}" ToolTip="Skip" />
+                            <ui:Button Width="32" Height="28" Padding="0" Appearance="Transparent" AutomationProperties.Name="Mini favorite" Click="Favorite_Click" ToolTip="Keep this song"><ui:SymbolIcon x:Name="IcHeart" Symbol="Heart24" /></ui:Button>
                         </StackPanel>
                         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                            <TextBlock x:Name="TxtNext" MaxWidth="118" Margin="0,0,4,0" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="TxtNext" MaxWidth="86" Margin="0,0,4,0" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                             <ui:Button Width="26" Height="26" Padding="0" Appearance="Transparent" Click="Menu_Click" Icon="{ui:SymbolIcon MoreHorizontal24}" ToolTip="Mini player options" />
                             <ui:Button Width="26" Height="26" Padding="0" Appearance="Transparent" AutomationProperties.Name="Close mini player" Click="Close_Click" Icon="{ui:SymbolIcon Dismiss24}" ToolTip="Close" />
                         </StackPanel>

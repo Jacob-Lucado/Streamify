@@ -460,6 +460,7 @@ public partial class OverviewPage
     private void UpdateControls()
     {
         IcPlayPause.Symbol = PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
+        PaintHeart(IcFavorite);
         if (!_changingRequests && TglRequests.IsChecked != PlayerControls.RequestsOpen) TglRequests.IsChecked = PlayerControls.RequestsOpen;
         (string before, string now, string next, string note) = LyricsService.Current();
         SetLine(TxtLyricBefore, before); SetLine(TxtLyricNow, note ?? now); SetLine(TxtLyricNext, next);
@@ -469,6 +470,17 @@ public partial class OverviewPage
         TimeSpan every = TimeSpan.FromSeconds(Settings.Player == PlayerType.Spotify ? 60 : 5);
         if (DateTime.UtcNow - _volumeReadAt > every) { _volumeReadAt = DateTime.UtcNow; _ = ReadVolumeAsync(); }
     }
+
+    /// <summary>A filled heart when the song that's on is a favorite.</summary>
+    internal static void PaintHeart(SymbolIcon icon)
+    {
+        bool on = Favorites.HasCurrent;
+        if (icon.Filled == on) return;
+        icon.Filled = on;
+        if (on) icon.SetResourceReference(ForegroundProperty, "AccentFillColorDefaultBrush"); else icon.ClearValue(ForegroundProperty);
+    }
+
+    private void BtnFavorite_Click(object sender, RoutedEventArgs e) { Favorites.ToggleCurrent(); PaintHeart(IcFavorite); }
 
     private static void SetLine(TextBlock t, string text) { if (t.Text != text) t.Text = text; }
 

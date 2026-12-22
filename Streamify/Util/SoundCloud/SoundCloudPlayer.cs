@@ -490,6 +490,21 @@ namespace Streamify.Util.SoundCloud
             return null;
         }
 
+        /// <summary>Moves a waiting request to the front, so it plays after the song that's on.</summary>
+        public static async Task PlayNextAsync(RequestObject req)
+        {
+            int from = GlobalObjects.ReqList.IndexOf(req);
+            RequestObject first = NextRequest();
+            if (from < 0 || first == null || first == req || req == _playingRequest) return;
+            GlobalObjects.ReqList.Move(from, GlobalObjects.ReqList.IndexOf(first));
+            // the one that was loaded early gives its player to this one
+            string slot = SlotOf(first);
+            if (slot != null) { SlotRequest.Remove(slot); SlotRef.Remove(slot); SlotReady.Remove(slot); }
+            EnsurePreload();
+            await GlobalObjects.QueueUpdateQueueWindow();
+            Notify();
+        }
+
         /// <summary>Takes a request out of the queue. Removing the one on air skips it.</summary>
         public static async Task RemoveAsync(RequestObject req)
         {

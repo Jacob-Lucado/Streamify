@@ -117,18 +117,25 @@ namespace Streamify.Mac
         public Task MarkPlayedAsync(int queueId) => queueId > 0 ? SendAsync(new HttpMethod("PATCH"), "/queue", new { uuid = Uuid, queueid = queueId }) : Task.CompletedTask;
 
         /// <summary>Synced lyrics for the song the site thinks is on: (ms, line) pairs, empty when there are none.</summary>
-        public async Task<List<(int ms, string text)>> LyricsAsync()
+        public async Task<List<(int ms, string text)>> LyricsAsync() => (await LyricsForAsync(null)).lines;
+
+        /// <summary>The same, but says whether the site already has this song (it can be a moment behind) and whether it has no words at all.</summary>
+        public async Task<(List<(int ms, string text)> lines, bool current, bool instrumental)> LyricsForAsync(string title)
         {
             var lines = new List<(int, string)>();
-            if (Uuid.Length == 0) return lines;
+            bool current = false, instrumental = false;
+            if (Uuid.Length == 0) return (lines, false, false);
             try
             {
                 string s = await Http.GetStringAsync($"{Site}/streamify/lyrics?sid={Uri.EscapeDataString(Uuid)}");
-                if (JsonNode.Parse(s)?["lines"] is JsonArray a)
+                var j = JsonNode.Parse(s);
+                current = title == null || ((string)j?["id"] ?? "").StartsWith(title, StringComparison.OrdinalIgnoreCase);
+                instrumental = (bool?)j?["instrumental"] == true;
+                if (current && j?["lines"] is JsonArray a)
                     foreach (var l in a) if (l is JsonArray p && p.Count >= 2) lines.Add(((int?)p[0] ?? 0, (string)p[1] ?? ""));
             }
             catch { /* no lyrics */ }
-            return lines;
+            return (lines, current, instrumental);
         }
 
         /// <summary>The newest Mac release, for the update check: (version, download link for this Mac).</summary>

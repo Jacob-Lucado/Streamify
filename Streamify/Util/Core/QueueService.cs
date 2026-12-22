@@ -81,27 +81,25 @@ namespace Streamify.Util.Core
         {
             if (string.IsNullOrEmpty(payload)) return;
 
+            // Some callers send "Title" and some "title", so the names are matched either way
             JObject x = JObject.Parse(payload);
-            string playerType = ResolvePlayerType(
-                (string)x["queueItem"]?["PlayerType"] ?? (string)x["queueItem"]?["playerType"],
-                payload);
+            JObject item = x["queueItem"] as JObject ?? [];
+            string Get(string name) => (string)item.GetValue(name, StringComparison.OrdinalIgnoreCase);
 
             GlobalObjects.ReqList.Add(new RequestObject
             {
                 Queueid = GlobalObjects.ReqList.Count + 1,
                 Uuid = Settings.Uuid,
-                Trackid = (string)x["queueItem"]?["Trackid"],
-                Artist = (string)x["queueItem"]?["Artist"],
-                Title = (string)x["queueItem"]?["Title"],
-                Length = (string)x["queueItem"]?["Length"],
-                Requester = (string)x["queueItem"]?["Requester"],
+                Trackid = Get("trackid"),
+                Artist = Get("artist"),
+                Title = Get("title"),
+                Length = Get("length"),
+                Requester = Get("requester"),
                 Played = 0,
-                Albumcover = (string)x["queueItem"]?["Albumcover"],
-                PlayerType = playerType,
-                StreamId = (string)x["queueItem"]?["StreamId"]
-                           ?? (string)x["queueItem"]?["streamId"]
-                           ?? (string)x["streamId"],
-                FullRequester = x["queueItem"]?["FullRequester"]?.ToObject<SimpleTwitchUser>()
+                Albumcover = Get("albumcover"),
+                PlayerType = ResolvePlayerType(Get("playerType"), payload),
+                StreamId = Get("streamId") ?? (string)x["streamId"],
+                FullRequester = ExtractFullRequester(payload)
             });
 
             // Recalculate Queue IDs

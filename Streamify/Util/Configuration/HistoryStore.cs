@@ -157,12 +157,29 @@ public static class HistoryStore
             return songs
                 .Where(s => s != null && !string.IsNullOrWhiteSpace(s.Song))
                 .OrderByDescending(s => s.Time)
-                .Select(s => new HistorySongRecord { Time = s.Time, Song = s.Song })
+                .Select(s => new HistorySongRecord { Time = s.Time, Song = s.Song, Url = s.Url })
                 .ToList();
         }
     }
 
-    public static void AppendSong(string song, long unixTimestamp)
+    /// <summary>Every song from this day on (or all of them), newest first, with the day it's filed under.</summary>
+    public static List<(string DateKey, HistorySongRecord Song)> GetAll(DateTime? since = null)
+    {
+        lock (Gate)
+        {
+            EnsureReady_NoLock();
+            List<(string, HistorySongRecord)> list = [];
+            foreach (KeyValuePair<string, List<HistorySongRecord>> kv in _cache.Dates)
+            {
+                if (kv.Value == null || !TryParseDateKey(kv.Key, out DateTime day) || day.Date < since) continue;
+                foreach (HistorySongRecord s in kv.Value)
+                    if (!string.IsNullOrWhiteSpace(s?.Song)) list.Add((kv.Key, new HistorySongRecord { Time = s.Time, Song = s.Song, Url = s.Url }));
+            }
+            return list.OrderByDescending(x => x.Item2.Time).ToList();
+        }
+    }
+
+    public static void AppendSong(string song, long unixTimestamp, string url = null)
     {
         if (string.IsNullOrWhiteSpace(song))
             return;
@@ -182,7 +199,7 @@ public static class HistoryStore
             if (last != null && string.Equals(last.Song, song, StringComparison.Ordinal))
                 return;
 
-            day.Add(new HistorySongRecord { Time = unixTimestamp, Song = song });
+            day.Add(new HistorySongRecord { Time = unixTimestamp, Song = song, Url = string.IsNullOrWhiteSpace(url) ? null : url });
             Save_NoLock();
         }
     }
@@ -521,7 +538,7 @@ public static class HistoryStore
         {
             clone.Dates[kv.Key] = (kv.Value ?? [])
                 .Where(s => s != null)
-                .Select(s => new HistorySongRecord { Time = s.Time, Song = s.Song })
+                .Select(s => new HistorySongRecord { Time = s.Time, Song = s.Song, Url = s.Url })
                 .ToList();
         }
 
@@ -539,4 +556,6 @@ public sealed class HistorySongRecord
 {
     public long Time { get; set; }
     public string Song { get; set; }
+    /// <summary>The song's link, so it can be queued again. Older entries don't have one.</summary>
+    public string Url { get; set; }
 }

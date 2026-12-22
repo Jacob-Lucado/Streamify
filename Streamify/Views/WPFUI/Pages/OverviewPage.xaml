@@ -419,6 +419,9 @@
                             <Slider x:Name="SlVolume" Width="130" VerticalAlignment="Center" AutomationProperties.Name="Volume" IsMoveToPointEnabled="True" Maximum="100" ValueChanged="SlVolume_ValueChanged" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" AutomationProperties.Name="Favorite" Click="BtnFavorite_Click" ToolTip="Keep this song in your favorites">
+                                <ui:SymbolIcon x:Name="IcFavorite" Symbol="Heart24" />
+                            </ui:Button>
                             <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnCopySong_Click" Icon="{ui:SymbolIcon Copy24}" ToolTip="Copy the song and its link" AutomationProperties.Name="Copy song" />
                             <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnPostSong_Click" Icon="{ui:SymbolIcon Chat24}" ToolTip="Post the song in Twitch chat" AutomationProperties.Name="Post song in chat" />
                             <ui:Button Height="36" Click="BtnMini_Click" Content="Mini player" Icon="{ui:SymbolIcon PictureInPicture24}" ToolTip="A small player that stays on top of your game" />

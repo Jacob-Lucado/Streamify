@@ -1476,7 +1476,7 @@ namespace Streamify.Util.Core
                 historySongOutput.Trim() != Settings.CustomPauseText)
             {
                 int unixTimestamp = (int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
-                HistoryStore.AppendSong(historySongOutput.Trim(), unixTimestamp);
+                HistoryStore.AppendSong(historySongOutput.Trim(), unixTimestamp, songInfo.Url);
             }
 
             // Update Song Queue, Track has been played. All parameters are optional except track id, playedd and o. o has to be the value "u"

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -32,6 +33,11 @@ public sealed class HistorySongItem
     public string Title { get; init; }
     public string Artist { get; init; }
     public string FullName { get; init; }
+    public string Url { get; init; }
+    public string DateKey { get; init; }
+    /// <summary>False for a line in the top lists, which stands for many plays.</summary>
+    public bool IsPlay => DateKey != null;
+    public bool IsSong { get; init; } = true;
     public long UnixTimeStamp { get; init; }
     public Song Source { get; init; }
 }
@@ -56,7 +62,7 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
 
         RefreshCommand = new RelayCommand(Refresh);
         DeleteDateCommand = new RelayCommand(DeleteSelectedDate, () => SelectedDate != null);
-        DeleteSongCommand = new RelayCommand(DeleteSelectedSong, () => SelectedSong != null);
+        DeleteSongCommand = new RelayCommand(DeleteSelectedSong, () => SelectedSong?.IsPlay == true);
     }
 
     public string HistoryPath { get; }
@@ -74,7 +80,7 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
     }
 
     public bool HasSongs => Songs.Count > 0;
-    public bool HasNoSongs => SelectedDate != null && Songs.Count == 0;
+    public bool HasNoSongs => (SelectedDate != null || _view != "day" || _search.Length > 0) && Songs.Count == 0;
 
     public string SelectedDateTitle => SelectedDate == null
         ? (Application.Current?.TryFindResource("window_history_select_day") as string ?? "Select a day")
@@ -223,6 +229,7 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
             string keepKey = _selectedDate?.DateKey;
             _byDate.Clear();
             Songs.Clear();
+            _selectedDate = null; // so the list is filled again even when the same day comes back
 
             HistoryDateItem firstDay = null;
             HistoryDateItem restore = null;
@@ -299,10 +306,79 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
         }
     }
 
+    // ----- what the list shows: a day, a search over every day, or the most played songs or artists -----
+    private string _view = "day", _search = "", _heading = "";
+    private int _days = 30;
+
+    /// <summary>"day", "songs" or "artists".</summary>
+    public string View { get => _view; set { _view = value; LoadSongsForSelectedDate(); } }
+    /// <summary>How far back the top lists look. 0 is everything.</summary>
+    public int Days { get => _days; set { _days = value; LoadSongsForSelectedDate(); } }
+    public string Search { get => _search; set { _search = (value ?? "").Trim(); LoadSongsForSelectedDate(); } }
+    public string Heading { get => _heading; private set { _heading = value; OnPropertyChanged(); } }
+
+    private static string Plays(int n) => n == 1 ? "1 play" : $"{n} plays";
+
+    private void LoadSearch()
+    {
+        string[] words = _search.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        List<(string DateKey, HistorySongRecord Song)> hits = HistoryStore.GetAll().Where(x => words.All(w => x.Song.Song.Contains(w, StringComparison.CurrentCultureIgnoreCase))).ToList();
+        const int max = 300;
+        foreach ((string day, HistorySongRecord r) in hits.Take(max))
+        {
+            SplitTrackName(r.Song, out string title, out string artist);
+            Songs.Add(new HistorySongItem { Time = UnixTimeStampToDateTime(r.Time).ToString("MMM d", CultureInfo.CurrentCulture), Title = title, Artist = artist, FullName = r.Song, Url = r.Url, DateKey = day, UnixTimeStamp = r.Time });
+        }
+        Heading = hits.Count > max ? $"Found {hits.Count} plays. These are the newest {max}." : hits.Count == 0 ? "" : $"Found {Plays(hits.Count)}, newest first.";
+    }
+
+    private void LoadTop()
+    {
+        List<(string DateKey, HistorySongRecord Song)> all = HistoryStore.GetAll(_days > 0 ? DateTime.Today.AddDays(1 - _days) : null);
+        bool artists = _view == "artists";
+        string ArtistOf(HistorySongRecord r) { SplitTrackName(r.Song, out _, out string a); return a; }
+        var top = all.Where(x => !artists || ArtistOf(x.Song).Length > 0)
+            .GroupBy(x => artists ? ArtistOf(x.Song) : x.Song.Song, StringComparer.CurrentCultureIgnoreCase)
+            .Select(g => (Name: g.Key, Count: g.Count(), Different: artists ? g.Select(x => x.Song.Song).Distinct(StringComparer.CurrentCultureIgnoreCase).Count() : 1, Url: g.Select(x => x.Song.Url).FirstOrDefault(u => !string.IsNullOrEmpty(u))))
+            .OrderByDescending(x => x.Count).ThenBy(x => x.Name).Take(100).ToList();
+        foreach (var t in top)
+        {
+            string title = t.Name, under = t.Different == 1 ? "1 song" : $"{t.Different} songs";
+            if (!artists) SplitTrackName(t.Name, out title, out under);
+            Songs.Add(new HistorySongItem { Time = Plays(t.Count), Title = title, Artist = under, FullName = t.Name, Url = t.Url, IsSong = !artists });
+        }
+        string when = _days switch { 0 => "since you started keeping history", 1 => "today", _ => $"in the last {_days} days" };
+        Heading = top.Count == 0 ? "" : $"{Plays(all.Count)} {when}, {all.Select(x => x.Song.Song).Distinct(StringComparer.CurrentCultureIgnoreCase).Count()} different songs.";
+    }
+
+    /// <summary>The whole history as a spreadsheet file.</summary>
+    public static void Export(string path)
+    {
+        // a leading = + - @ would run as a formula in Excel
+        static string Cell(string t) { t ??= ""; if (t.Length > 0 && "=+-@\t\r".Contains(t[0])) t = "'" + t; return "\"" + t.Replace("\"", "\"\"") + "\""; }
+        List<string> rows = ["Date,Time,Artist,Title,Link"];
+        foreach ((_, HistorySongRecord r) in HistoryStore.GetAll())
+        {
+            DateTime at = UnixTimeStampToDateTime(r.Time); SplitTrackName(r.Song, out string title, out string artist);
+            rows.Add($"{at.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},{at.ToString("HH:mm:ss", CultureInfo.InvariantCulture)},{Cell(artist)},{Cell(title)},{Cell(r.Url)}");
+        }
+        System.IO.File.WriteAllLines(path, rows, new System.Text.UTF8Encoding(true));
+    }
+
     private void LoadSongsForSelectedDate()
     {
         Songs.Clear();
         SelectedSong = null;
+        Heading = "";
+        if (_search.Length > 0 || _view != "day")
+        {
+            try { if (_search.Length > 0) LoadSearch(); else LoadTop(); }
+            catch (Exception ex) { Logger.LogExc(ex); }
+            OnPropertyChanged(nameof(HasSongs));
+            OnPropertyChanged(nameof(HasNoSongs));
+            return;
+        }
+        Heading = SelectedDate == null ? "" : $"{SelectedDateTitle}, {SelectedDate.CountLabel}";
         if (SelectedDate == null)
         {
             OnPropertyChanged(nameof(HasSongs));
@@ -312,6 +388,7 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
 
         foreach (HistorySongRecord record in HistoryStore.GetSongsForDate(SelectedDate.DateKey))
         {
+            string dateKey = SelectedDate.DateKey;
             string fullName = record.Song ?? "";
             SplitTrackName(fullName, out string title, out string artist);
 
@@ -328,6 +405,8 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
                 Title = title,
                 Artist = artist,
                 FullName = fullName,
+                Url = record.Url,
+                DateKey = dateKey,
                 UnixTimeStamp = source.UnixTimeStamp,
                 Source = source
             });
@@ -381,10 +460,10 @@ public sealed class HistoryViewModel : INotifyPropertyChanged
 
     private void DeleteSelectedSong()
     {
-        if (SelectedSong == null || SelectedDate == null) return;
+        if (SelectedSong?.IsPlay != true) return;
         try
         {
-            HistoryStore.DeleteSong(SelectedDate.DateKey, SelectedSong.UnixTimeStamp);
+            HistoryStore.DeleteSong(SelectedSong.DateKey, SelectedSong.UnixTimeStamp);
             LoadFile();
         }
         catch (Exception ex)
