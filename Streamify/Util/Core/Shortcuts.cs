@@ -25,6 +25,7 @@ namespace Streamify.Util.Core
             new("voldown", "Volume down", "Ctrl+Alt+Down", () => _ = PlayerControls.VolumeDownAsync()),
             new("favorite", "Keep the song in your favorites", "Ctrl+Alt+L", Favorites.ToggleCurrent),
             new("mini", "Show or hide the mini player", "Ctrl+Alt+M", MiniPlayerWindow.Toggle),
+            new("fade", "Fade the music out or back in", "Ctrl+Alt+F", () => _ = MusicTools.FadeAsync()),
             new("requests", "Open or close song requests", "Ctrl+Alt+R", () => _ = PlayerControls.ToggleRequestsAsync()),
             new("postsong", "Post the song in chat", "Ctrl+Alt+P", () => _ = PlayerControls.PostSongAsync())
         ];

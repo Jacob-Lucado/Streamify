@@ -135,6 +135,7 @@ public partial class OverviewPage
 
         ImgCover.BeginAnimation(OpacityProperty, null);
         ImgCover.Source = next;
+        CoverGlow.ImageSource = ImgCover.Source;
 
         if (!animate)
         {

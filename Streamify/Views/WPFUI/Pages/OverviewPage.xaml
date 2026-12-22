@@ -247,6 +247,14 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+                    <!--  The cover, blurred, as a soft glow behind the song  -->
+                    <Border Grid.RowSpan="3" Margin="-15" ClipToBounds="True" CornerRadius="6" IsHitTestVisible="False" Visibility="{Binding Visibility, ElementName=ImgCover}">
+                        <Border Margin="-60" Opacity="0.2">
+                            <Border.Background><ImageBrush x:Name="CoverGlow" Stretch="UniformToFill" /></Border.Background>
+                            <Border.CacheMode><BitmapCache RenderAtScale="0.3" /></Border.CacheMode>
+                            <Border.Effect><BlurEffect KernelType="Gaussian" Radius="46" RenderingBias="Performance" /></Border.Effect>
+                        </Border>
+                    </Border>
                     <controls:LevelsView
                         Grid.RowSpan="3"
                         Height="90"
@@ -424,6 +432,7 @@
                             </ui:Button>
                             <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnCopySong_Click" Icon="{ui:SymbolIcon Copy24}" ToolTip="Copy the song and its link" AutomationProperties.Name="Copy song" />
                             <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" Click="BtnPostSong_Click" Icon="{ui:SymbolIcon Chat24}" ToolTip="Post the song in Twitch chat" AutomationProperties.Name="Post song in chat" />
+                            <ui:Button Width="40" Height="36" Margin="0,0,6,0" Padding="0" AutomationProperties.Name="Open music tools" Click="BtnTools_Click" Icon="{ui:SymbolIcon Options24}" ToolTip="Music tools: quieter while you talk, pop-ups, fades and a stop timer" />
                             <ui:Button Height="36" Click="BtnMini_Click" Content="Mini player" Icon="{ui:SymbolIcon PictureInPicture24}" ToolTip="A small player that stays on top of your game" />
                         </StackPanel>
                     </Grid>

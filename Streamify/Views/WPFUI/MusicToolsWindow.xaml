@@ -1,0 +1,83 @@
+<ui:FluentWindow
+    x:Class="Streamify.Views.WPFUI.MusicToolsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Music tools"
+    Width="580"
+    ExtendsContentIntoTitleBar="True"
+    Icon="pack://application:,,,/Resources/streamify.ico"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    WindowBackdropType="None"
+    WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <ui:TitleBar Title="Music tools" DockPanel.Dock="Top" ShowMaximize="False" ShowMinimize="False" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,12,24,24" TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                <ui:Card Padding="16" HorizontalAlignment="Stretch">
+                    <StackPanel>
+                        <ui:ToggleSwitch x:Name="TglDuck" Click="Change" Content="Turn the music down while I talk" FontWeight="SemiBold" />
+                        <TextBlock Margin="0,4,0,10" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Streamify listens to how loud your microphone is, and nothing else. It never records or sends your voice." TextWrapping="Wrap" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock VerticalAlignment="Center" Text="Microphone" />
+                            <ComboBox x:Name="CbMic" Grid.Column="1" Grid.ColumnSpan="2" AutomationProperties.Name="Microphone" DisplayMemberPath="Name" SelectionChanged="Mic_Changed" />
+                            <TextBlock Grid.Row="1" Margin="0,12,0,0" VerticalAlignment="Center" Text="Right now" />
+                            <Grid x:Name="Meter" Grid.Row="1" Grid.Column="1" Height="12" Margin="0,14,0,2">
+                                <Border Background="{DynamicResource ControlFillColorSecondaryBrush}" CornerRadius="6" />
+                                <Border x:Name="MeterFill" Width="0" HorizontalAlignment="Left" Background="{DynamicResource TextFillColorTertiaryBrush}" CornerRadius="6" />
+                                <Border x:Name="MeterMark" Width="3" Margin="0,-3" HorizontalAlignment="Left" Background="{DynamicResource TextFillColorPrimaryBrush}" CornerRadius="1" />
+                            </Grid>
+                            <TextBlock x:Name="TxtTalking" Grid.Row="1" Grid.Column="2" Margin="8,12,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center" Text="Counts as talking" />
+                            <Slider x:Name="SlThreshold" Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" AutomationProperties.Name="Counts as talking" IsMoveToPointEnabled="True" Maximum="95" Minimum="5" ToolTip="Put the line above your room noise and below your voice" ValueChanged="Slide" />
+                            <TextBlock Grid.Row="3" Margin="0,8,0,0" VerticalAlignment="Center" Text="Music while I talk" />
+                            <Slider x:Name="SlDuck" Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" AutomationProperties.Name="Music while I talk" IsMoveToPointEnabled="True" Maximum="90" ValueChanged="Slide" />
+                            <TextBlock x:Name="TxtDuck" Grid.Row="3" Grid.Column="2" Margin="8,8,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Row="4" Margin="0,8,0,0" VerticalAlignment="Center" Text="Comes back after" />
+                            <Slider x:Name="SlHold" Grid.Row="4" Grid.Column="1" Margin="0,8,0,0" AutomationProperties.Name="Comes back after" IsMoveToPointEnabled="True" Maximum="4000" Minimum="300" ValueChanged="Slide" />
+                            <TextBlock x:Name="TxtHold" Grid.Row="4" Grid.Column="2" Margin="8,8,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="TxtMicNote" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Margin="0,12,0,0" Padding="16" HorizontalAlignment="Stretch">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Pop-ups on my screen" />
+                        <TextBlock Margin="0,4,0,10" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="A small card in the corner, over windowed and borderless games. Clicks go right through it." TextWrapping="Wrap" />
+                        <ui:ToggleSwitch x:Name="TglSongs" Click="Change" Content="When a new song starts" />
+                        <ui:ToggleSwitch x:Name="TglRequests" Margin="0,6,0,0" Click="Change" Content="When someone requests a song" />
+                        <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                            <ComboBox x:Name="CbCorner" Width="150" AutomationProperties.Name="Corner" SelectionChanged="Pop_Changed">
+                                <ComboBoxItem Content="Top left" Tag="tl" /><ComboBoxItem Content="Top right" Tag="tr" /><ComboBoxItem Content="Bottom left" Tag="bl" /><ComboBoxItem Content="Bottom right" Tag="br" />
+                            </ComboBox>
+                            <ComboBox x:Name="CbSeconds" Width="130" Margin="8,0,0,0" AutomationProperties.Name="How long" SelectionChanged="Pop_Changed">
+                                <ComboBoxItem Content="3 seconds" Tag="3" /><ComboBoxItem Content="5 seconds" Tag="5" /><ComboBoxItem Content="8 seconds" Tag="8" /><ComboBoxItem Content="12 seconds" Tag="12" />
+                            </ComboBox>
+                            <ui:Button Margin="8,0,0,0" Click="TryPop_Click" Content="Show me one" />
+                        </StackPanel>
+                    </StackPanel>
+                </ui:Card>
+
+                <ui:Card Margin="0,12,0,0" Padding="16" HorizontalAlignment="Stretch">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="Fade and stop" />
+                        <TextBlock x:Name="TxtStop" Margin="0,4,0,10" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        <WrapPanel>
+                            <ui:Button x:Name="BtnFade" Margin="0,0,8,6" Appearance="Primary" Click="Fade_Click" />
+                            <ui:Button Margin="0,0,8,6" Click="AfterSong_Click" Content="Stop after this song" />
+                            <ui:Button Margin="0,0,8,6" Click="StopIn_Click" Content="In 15 min" Tag="15" />
+                            <ui:Button Margin="0,0,8,6" Click="StopIn_Click" Content="30 min" Tag="30" />
+                            <ui:Button Margin="0,0,8,6" Click="StopIn_Click" Content="1 hour" Tag="60" />
+                            <ui:Button x:Name="BtnCancel" Margin="0,0,8,6" Click="Cancel_Click" Content="Keep playing" Visibility="Collapsed" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</ui:FluentWindow>

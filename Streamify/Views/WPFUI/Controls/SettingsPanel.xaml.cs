@@ -939,6 +939,8 @@ namespace Streamify.Views.WPFUI.Controls
                 Loc("window_settings_folder_save_config", "Select a folder to save the config file"));
             if (string.IsNullOrEmpty(folder)) return;
             ConfigHandler.WriteAllConfig(Settings.Export(), folder);
+            try { AppPaths.ExportExtras(folder); }
+            catch (Exception ex) { Logger.LogExc(ex); await ShowMsgAsync(Loc("common_error", "Error"), "Your settings were saved, but some of the extras (Actions, favorites, history) couldn't be copied there. Try another folder."); return; }
             await ShowMsgAsync(Loc("common_success", "Success"), Loc("window_settings_config_saved", "Config file saved successfully"));
         }
 
@@ -949,6 +951,8 @@ namespace Streamify.Views.WPFUI.Controls
                 Loc("window_settings_folder_import_config", "Select the folder containing the config files"),
                 AppPaths.GetDataDirectory());
             if (string.IsNullOrEmpty(selectedFolder)) return;
+            bool extras = AppPaths.HasExtras(selectedFolder);
+            if (extras && !ConfigHandler.HasImportableFiles(selectedFolder)) { await OfferExtrasAsync(selectedFolder); return; }
             if (!ConfigHandler.HasImportableFiles(selectedFolder))
             {
                 await ShowMsgAsync(
@@ -967,7 +971,7 @@ namespace Streamify.Views.WPFUI.Controls
 
             if (preview.DiffCount == 0)
             {
-                preview.ShowDialog();
+                if (extras) await OfferExtrasAsync(selectedFolder); else preview.ShowDialog();
                 return;
             }
 
@@ -983,6 +987,20 @@ namespace Streamify.Views.WPFUI.Controls
             {
                 Logger.Log(LogLevel.Error, LogSource.Core, "Error importing config", ex);
             }
+            if (extras) await OfferExtrasAsync(selectedFolder);
+        }
+
+        // Actions, favorites, shortcuts, history… replace what's here, so ask first
+        private async Task OfferExtrasAsync(string folder)
+        {
+            AppDialogResult yes = await ShowMsgAsync("There's more in this backup",
+                "It also has things like your Actions, favorites, shortcuts, SoundCloud playlists and song history. Bring those in too? They replace what's on this PC, and Streamify restarts.",
+                AppDialogStyle.PrimaryAndSecondary, new AppDialogSettings { PrimaryButtonText = Loc("dialog_yes", "Yes"), NegativeButtonText = Loc("dialog_no", "No") });
+            if (yes != AppDialogResult.Primary) return;
+            try { AppPaths.QueueExtrasImport(folder); }
+            catch (Exception ex) { Logger.LogExc(ex); await ShowMsgAsync(Loc("common_error", "Error"), "Those files couldn't be read. Nothing was changed."); return; }
+            ShellHelper.OpenPath(AppPaths.GetExecutablePath());
+            Application.Current.Shutdown();
         }
 
         private void Btn_OwnAppHelp_Click(object sender, RoutedEventArgs e)

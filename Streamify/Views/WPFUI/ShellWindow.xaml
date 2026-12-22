@@ -100,6 +100,11 @@
                                             <ui:SymbolIcon FontSize="16" Symbol="PictureInPicture24" />
                                         </MenuItem.Icon>
                                     </MenuItem>
+                                    <MenuItem Click="MenuMusicTools_OnClick" Header="Music tools">
+                                        <MenuItem.Icon>
+                                            <ui:SymbolIcon FontSize="16" Symbol="Options24" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                     <MenuItem Click="MenuShortcuts_OnClick" Header="Keyboard shortcuts">
                                         <MenuItem.Icon>
                                             <ui:SymbolIcon FontSize="16" Symbol="Keyboard24" />

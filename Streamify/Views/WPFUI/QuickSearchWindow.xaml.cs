@@ -53,6 +53,9 @@ namespace Streamify.Views.WPFUI
                 new("Mini player", "Window", SymbolRegular.PictureInPicture24, "small overlay always on top", MiniPlayerWindow.Toggle),
                 new(PlayerControls.RequestsOpen ? "Close song requests" : "Open song requests", "Requests", SymbolRegular.MusicNote224, "sr enable disable stop start", () => _ = PlayerControls.ToggleRequestsAsync()),
                 new("Post the song in chat", "Chat", SymbolRegular.Chat24, "send twitch now playing", () => _ = PlayerControls.PostSongAsync()),
+                new(PlayerControls.LooksPlaying ? "Fade the music out" : "Fade the music in", "Music", SymbolRegular.Speaker124, "brb quiet slowly", () => _ = MusicTools.FadeAsync()),
+                new("Stop the music after this song", "Music", SymbolRegular.Timer24, "end sleep timer", MusicTools.StopAfterSong),
+                new("Music tools", "Window", SymbolRegular.Options24, "duck microphone talk quieter popups notifications timer fade", MusicToolsWindow.Open),
                 new("Keyboard shortcuts", "Window", SymbolRegular.Keyboard24, "hotkeys keys", ShortcutsWindow.Open)
             ];
             void Page(string name, SymbolRegular icon, Type type, string words = "") => l.Add(new(name, "Page", icon, words, () => shell.Go(type)));

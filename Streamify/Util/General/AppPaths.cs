@@ -69,12 +69,56 @@ internal static class AppPaths
         }
     }
 
+    /// <summary>What a backup holds besides the config files: everything the streamer made or collected in the app.</summary>
+    private static readonly string[] Extras = ["actions.json", "favorites.json", "shortcuts.json", "soundcloud.json", "miniplayer.json", "musictools.json", "history.yaml"];
+    private static string PendingImport => Path.Combine(GetDataDirectory(), "import-pending");
+
+    public static void ExportExtras(string folder)
+    {
+        foreach (string name in Extras)
+        {
+            string src = Path.Combine(GetDataDirectory(), name), dst = Path.Combine(folder, name);
+            if (File.Exists(src) && !string.Equals(Path.GetFullPath(src), Path.GetFullPath(dst), StringComparison.OrdinalIgnoreCase)) File.Copy(src, dst, true);
+        }
+    }
+
+    public static bool HasExtras(string folder)
+        => !string.Equals(Path.GetFullPath(folder).TrimEnd('\\'), Path.GetFullPath(GetDataDirectory()).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+           && Array.Exists(Extras, name => File.Exists(Path.Combine(folder, name)));
+
+    /// <summary>Sets the files aside. They're put in place at the next start, before anything has them open.</summary>
+    public static void QueueExtrasImport(string folder)
+    {
+        if (Directory.Exists(PendingImport)) Directory.Delete(PendingImport, true);
+        Directory.CreateDirectory(PendingImport);
+        foreach (string name in Extras)
+            if (File.Exists(Path.Combine(folder, name))) File.Copy(Path.Combine(folder, name), Path.Combine(PendingImport, name));
+    }
+
+    private static void FinishExtrasImport()
+    {
+        try
+        {
+            if (!Directory.Exists(PendingImport)) return;
+            foreach (string name in Extras)
+            {
+                string src = Path.Combine(PendingImport, name), dst = Path.Combine(GetDataDirectory(), name);
+                if (!File.Exists(src)) continue;
+                if (File.Exists(dst)) File.Copy(dst, dst + ".before-import", true); // so nothing is lost for good
+                File.Copy(src, dst, true);
+            }
+            Directory.Delete(PendingImport, true);
+        }
+        catch { /* tried again next time */ }
+    }
+
     /// <summary>
     /// Older builds saved everything next to the exe (often the Downloads folder). Moves those files into the data folder once,
     /// without overwriting anything that's already there. Run before any config is read.
     /// </summary>
     public static void MoveOldDataIfNeeded()
     {
+        FinishExtrasImport();
         string from = GetAppDirectory(), to = GetDataDirectory();
         if (string.Equals(Path.GetFullPath(from).TrimEnd('\\'), Path.GetFullPath(to).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
             return;

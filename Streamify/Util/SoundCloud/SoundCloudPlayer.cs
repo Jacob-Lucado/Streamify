@@ -214,7 +214,7 @@ namespace Streamify.Util.SoundCloud
         public static void OnPageReady()
         {
             SlotRequest.Clear(); SlotRef.Clear(); SlotReady.Clear(); EndHandled.Clear(); _active = null; _baseLoaded = false;
-            Run($"window.scVolume({Saved.Volume}); window.scFade({Saved.CrossfadeSeconds * 1000}); window.scShuffle({(Saved.Shuffle ? "true" : "false")})");
+            Run($"window.scVolume({Loudness}); window.scFade({Saved.CrossfadeSeconds * 1000}); window.scShuffle({(Saved.Shuffle ? "true" : "false")})");
             _startupLoad = true;
             if (!string.IsNullOrEmpty(Saved.BaseUrl)) Run($"window.scBase({Js(Saved.BaseUrl)}, false, {Math.Max(0, Saved.BaseIndex)})");
             else IsReady = true;
@@ -304,10 +304,19 @@ namespace Streamify.Util.SoundCloud
             Notify();
         }
 
+        // turned down for a moment (talking, a fade), without changing the volume the streamer picked
+        private static double _gain = 1;
+        private static int Loudness => (int)Math.Round(Saved.Volume * _gain);
+        public static void SetGainFromAnyThread(double gain) => Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            int before = Loudness; _gain = Math.Clamp(gain, 0, 1);
+            if (Loudness != before) Run($"window.scVolume({Loudness})");
+        });
+
         public static void SetVolume(int volume)
         {
             Saved.Volume = Math.Max(0, Math.Min(100, volume)); Save();
-            Run($"window.scVolume({Saved.Volume})");
+            Run($"window.scVolume({Loudness})");
         }
 
         public static void SetCrossfade(int seconds)

@@ -25,6 +25,8 @@ namespace Streamify.Util.Core
                 Enums.PlayerType.Vlc => "vlc",
                 Enums.PlayerType.FooBar2000 => "foobar",
                 Enums.PlayerType.Qobuz => "qobuz",
+                Enums.PlayerType.Spotify => "spotify",
+                Enums.PlayerType.Pear => "youtube",
                 Enums.PlayerType.WindowsPlayback => Settings.WindowsMediaSessionAumid ?? "",
                 _ => ""
             };
@@ -45,16 +47,38 @@ namespace Streamify.Util.Core
             return (play ? await s.TryPlayAsync() : await s.TryPauseAsync()) ? play : null;
         }
 
+        /// <summary>What Windows calls the app that plays the music. Spotify and YouTube Music fall back to their program names, for when they're paused or play on another device.</summary>
+        public static async Task<string> PlayerNameAsync()
+        {
+            string id = "";
+            try { id = (await SessionAsync().ConfigureAwait(false))?.SourceAppUserModelId ?? ""; } catch { }
+            return Settings.Player switch
+            {
+                Enums.PlayerType.Spotify when !id.Contains("spotify", StringComparison.OrdinalIgnoreCase) => "Spotify.exe",
+                Enums.PlayerType.Pear when !id.Contains("youtube", StringComparison.OrdinalIgnoreCase) => "YouTube Music.exe",
+                _ => id
+            };
+        }
+
+        /// <summary>Whether a slider in the volume mixer belongs to that app.</summary>
+        public static bool Matches(AudioSessionControl session, string aumid, out string name)
+        {
+            name = "";
+            try { using Process p = Process.GetProcessById((int)session.GetProcessID); name = p.ProcessName; } catch { return false; }
+            if (name.Length < 3 || name.Equals("Idle", StringComparison.OrdinalIgnoreCase)) return false;
+            return aumid.Contains(name, StringComparison.OrdinalIgnoreCase) || name.Contains(Path.GetFileNameWithoutExtension(aumid), StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>The volume of the app that's playing, 0 to 100, or null when it can't be matched to a slider in the mixer.</summary>
-        public static async Task<int?> GetVolumeAsync() => await WithMixer(v => (int)Math.Round(v.Volume * 100));
+        public static async Task<int?> GetVolumeAsync() => MusicGain.HeldVolume ?? await WithMixer(v => (int)Math.Round(v.Volume * 100));
 
         public static async Task<bool> SetVolumeAsync(int percent) =>
-            await WithMixer(v => { v.Volume = Math.Clamp(percent, 0, 100) / 100f; return percent; }) != null;
+            MusicGain.SetHeldVolume(percent) || await WithMixer(v => { v.Volume = Math.Clamp(percent, 0, 100) / 100f; return percent; }) != null;
 
         private static async Task<int?> WithMixer(Func<SimpleAudioVolume, int> work)
         {
             // "chrome.exe", "Chrome", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify": the process name is in there somewhere
-            string aumid = (await SessionAsync())?.SourceAppUserModelId ?? "";
+            string aumid = await PlayerNameAsync();
             if (aumid.Length == 0) return null;
             return await Task.Run(() =>
             {
@@ -67,10 +91,7 @@ namespace Streamify.Util.Core
                     for (int i = 0; i < sessions.Count; i++)
                     {
                         using AudioSessionControl session = sessions[i];
-                        string name;
-                        try { using Process p = Process.GetProcessById((int)session.GetProcessID); name = p.ProcessName; } catch { continue; }
-                        if (name.Length < 3 || name.Equals("Idle", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (!aumid.Contains(name, StringComparison.OrdinalIgnoreCase) && !name.Contains(Path.GetFileNameWithoutExtension(aumid), StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!Matches(session, aumid, out _)) continue;
                         result = work(session.SimpleAudioVolume); // a browser can have several, so set every one of them
                     }
                 }

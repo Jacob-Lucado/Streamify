@@ -73,6 +73,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void MenuQuickSearch_OnClick(object sender, RoutedEventArgs e) => QuickSearchWindow.Open(this);
     private void MenuMiniPlayer_OnClick(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
+    private void MenuMusicTools_OnClick(object sender, RoutedEventArgs e) => MusicToolsWindow.Open();
     private void MenuShortcuts_OnClick(object sender, RoutedEventArgs e) => ShortcutsWindow.Open();
 
     /// <summary>Designed minimum size when "overrule min size" is off.</summary>
@@ -483,6 +484,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         SyncSoundCloudNav();
         Util.Core.Actions.ActionEngine.Start();
         MiniPlayerWindow.Restore();
+        Util.Core.MusicTools.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();
@@ -561,6 +563,8 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         PersistPaneOpenState();
         QueueWindow.CloseIfOpen();
         MiniPlayerWindow.CloseWithApp();
+        Util.Core.MusicTools.Stop();
+        PopUpWindow.CloseAll();
         Util.Core.AppFetchService.Stop();
         try
         {

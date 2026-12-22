@@ -509,6 +509,7 @@ public partial class OverviewPage
     private void BtnSkip_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.SkipAsync();
     private void BtnPrevious_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PreviousAsync();
     private void BtnPostSong_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PostSongAsync();
+    private void BtnTools_Click(object sender, RoutedEventArgs e) => MusicToolsWindow.Open();
     private void BtnMini_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
 
     private void BtnCopySong_Click(object sender, RoutedEventArgs e)
