@@ -104,6 +104,7 @@
                 <ui:ToggleSwitch x:Name="TglApprove" Margin="0,0,18,0" Click="Approve_Toggled" Content="Approve requests first" ToolTip="Viewers' requests wait here until you say yes" />
                 <CheckBox x:Name="ChkTrust" Click="Approve_Toggled" Content="Except from mods and VIPs" />
                 <ui:Button x:Name="BtnSources" Margin="0,0,0,0" Click="Sources_Click" Content="Request sources" Icon="{ui:SymbolIcon MusicNote2Play20}" ToolTip="Where viewers can request songs from" />
+                <ui:Button x:Name="BtnRules" Margin="6,0,0,0" Click="Rules_Click" Content="Queue rules" Icon="{ui:SymbolIcon ArrowSort20}" ToolTip="Take turns, and how soon a song can come back" />
             </WrapPanel>
             <TextBlock x:Name="TxtApproveNote" Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
             <StackPanel x:Name="PnlWaiting" Margin="0,8,0,0" Visibility="Collapsed">

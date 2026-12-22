@@ -43,7 +43,7 @@ namespace Streamify.Util.Core
                 response.FullRequester ??= ExtractFullRequester(payload);
                 response.PlayerType = ResolvePlayerType(response.PlayerType, payload);
 
-                await Application.Current.Dispatcher.InvokeAsync(() => { GlobalObjects.ReqList.Add(response); });
+                await Application.Current.Dispatcher.InvokeAsync(() => { QueueRules.Place(response); });
 
                 await GlobalObjects.QueueUpdateQueueWindow();
             }
@@ -86,7 +86,7 @@ namespace Streamify.Util.Core
             JObject item = x["queueItem"] as JObject ?? [];
             string Get(string name) => (string)item.GetValue(name, StringComparison.OrdinalIgnoreCase);
 
-            GlobalObjects.ReqList.Add(new RequestObject
+            QueueRules.Place(new RequestObject
             {
                 Queueid = GlobalObjects.ReqList.Count + 1,
                 Uuid = Settings.Uuid,

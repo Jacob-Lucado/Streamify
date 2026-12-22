@@ -117,6 +117,8 @@ public partial class QueuePage : Page
             queueWindow.Topmost = on;
     }
 
+    private void Rules_Click(object sender, RoutedEventArgs e) => new QueueRulesWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+
     private void Sources_Click(object sender, RoutedEventArgs e)
     {
         new SourcesWindow { Owner = Window.GetWindow(this) }.ShowDialog();

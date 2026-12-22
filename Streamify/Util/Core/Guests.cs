@@ -208,7 +208,7 @@ namespace Streamify.Util.Core
             if (Videos.Data.Now && next.PlayerType == nameof(RequestPlayerType.Video)) { _ = BeginAsync(next, nearEnd: false, mainPlayed: true); return; }
             Seen.Add(next);
             int left = cur.DurationTotal - LyricsService.PositionMs(), lead = Settings.Player == PlayerType.SoundCloud ? Math.Max(1500, SoundCloudPlayer.CrossfadeSeconds * 1000 + 900) : Settings.Player == PlayerType.Spotify ? 1800 : 1500;
-            if (cur.DurationTotal > 0 && left <= lead) _ = BeginAsync(next, nearEnd: true, mainPlayed: true);
+            if (cur.DurationTotal > 0 && left <= lead + FadeOut) _ = BeginAsync(next, nearEnd: true, mainPlayed: true);
             // the end went by unseen: step in at the start of the next song, unless that one is somebody's request
             else if (changed && was != null && LyricsService.PositionMs() < 9000 && GlobalObjects.ReqList.All(r => r.Trackid != cur.SongId)) _ = BeginAsync(next, nearEnd: false, mainPlayed: true);
         }
@@ -227,12 +227,17 @@ namespace Streamify.Util.Core
             _busy = true;
             try
             {
-                if (mainPlayed) await WebServer.HomePlayerAsync("pause");
+                if (mainPlayed)
+                {
+                    MusicGain.FadeTo(0, FadeOut / 1000.0); await Task.Delay(FadeOut + 60);
+                    await WebServer.HomePlayerAsync("pause"); await Task.Delay(300); MusicGain.FadeTo(1, 0);
+                }
                 _nearEnd = nearEnd; _mainPlayed = mainPlayed; await LoadAsync(r);
             }
             catch (Exception ex) { Logger.Error(LogSource.Songrequest, $"Couldn't start {r.Title}", ex); _on = null; if (mainPlayed) await WebServer.HomePlayerAsync("play"); }
-            finally { _busy = false; }
+            finally { MusicGain.EnsureFadeEnds(); _busy = false; }
         }
+        private const int FadeOut = 900; // the song goes quiet before a guest starts, so it isn't cut off
 
         private static async Task LoadAsync(RequestObject r)
         {
@@ -327,7 +332,10 @@ namespace Streamify.Util.Core
             RequestObject next = back ? Pick(GlobalObjects.ReqList.FirstOrDefault(x => x.Played == 0 && Can(x) && x != r), r) : null;
             if (next != null && Takes(next.PlayerType) && _failed < 4) { await LoadAsync(next); return; }
             _on = null; _failed = 0; _win?.Place(false); _mainKey = null; _quiet = DateTime.UtcNow.AddSeconds(back && _mainPlayed ? 2.5 : 0.5); Changed?.Invoke();
-            if (back && (_mainPlayed || next != null)) await WebServer.HomePlayerAsync(_nearEnd ? "next" : "play");
+            if (back && (_mainPlayed || next != null)) {
+                if (_nearEnd) await WebServer.HomePlayerAsync("next");
+                else { MusicGain.FadeTo(0, 0); await Task.Delay(150); await WebServer.HomePlayerAsync("play"); await Task.Delay(300); MusicGain.FadeTo(1, 0.9); }
+            }
             else if (GlobalObjects.CurrentSong is { } s) s.IsPlaying = false;
             await GlobalObjects.QueueUpdateQueueWindow();
         }

@@ -1297,6 +1297,7 @@ namespace Streamify.Util.Core
                 // We don't have any song info, so we can't write anything
                 return;
             }
+            if (songInfo.IsPlaying) QueueRules.Heard(songInfo.SongId, songInfo.Artists, songInfo.Title);
 
             // If paused, handle pause behavior for file outputs and overlays, but still update MainWindow display
             // if we have valid song info.

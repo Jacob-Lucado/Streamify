@@ -133,6 +133,8 @@ namespace Streamify.Util.Core
             if (!Supported) return "This source can't take songs. Pick Spotify, YouTube Music or SoundCloud on Home.";
             try
             {
+                (text, string why) = await Links.PlayableAsync(text);
+                if (why != null) return char.ToUpperInvariant(why[0]) + why[1..];
                 if (Settings.Player == Enums.PlayerType.SoundCloud && Guests.Route(text) == Enums.PlayerType.SoundCloud) return await SoundCloudPlayer.AddToQueueAsync(text) ?? "Added to the queue.";
                 string answer = await WebServer.RunCommandAsync("queue_add", new JObject { ["track"] = text, ["requester"] = Settings.TwitchUser?.DisplayName ?? "" });
                 await GlobalObjects.QueueUpdateQueueWindow();

@@ -393,9 +393,13 @@ namespace Streamify.Util.General
         private static readonly IPlayerOps Ytm = new PearOps();
 
         /// <summary>A song request sent from the Steam Value Checker request page. Same path as any other queue add, so the same rules apply.</summary>
-        public static Task<string> AddFromWebRequestAsync(string track, string requester, bool approved = false) =>
-            !approved && Streamify.Util.Core.Approvals.On ? Streamify.Util.Core.Approvals.HoldWebAsync(track, requester) :
-            OpsFor(track).QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
+        public static async Task<string> AddFromWebRequestAsync(string track, string requester, bool approved = false)
+        {
+            (track, string why) = await Streamify.Util.Core.Links.PlayableAsync(track);
+            if (why != null) return char.ToUpperInvariant(why[0]) + why[1..];
+            return !approved && Streamify.Util.Core.Approvals.On ? await Streamify.Util.Core.Approvals.HoldWebAsync(track, requester) :
+                await OpsFor(track).QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
+        }
 
         /// <summary>The song that's on is a guest from another source, so the buttons are for that one.</summary>
         private sealed class GuestOps : IPlayerOps
@@ -846,6 +850,8 @@ namespace Streamify.Util.General
             QueueAddData queueData = command.Data.ToObject<QueueAddData>();
             if (queueData == null) return "Invalid data for queue_add.";
 
+            (queueData.Track, string why) = await Streamify.Util.Core.Links.PlayableAsync(queueData.Track);
+            if (why != null) return char.ToUpperInvariant(why[0]) + why[1..];
             return await OpsFor(queueData.Track).QueueAddAsync(queueData);
         }
 
