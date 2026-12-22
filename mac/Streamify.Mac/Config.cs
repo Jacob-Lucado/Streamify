@@ -61,6 +61,9 @@ namespace Streamify.Mac
     public static class Log
     {
         private static readonly object Gate = new();
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Said = new();
+        /// <summary>For things that would repeat every second: writes each different line once.</summary>
+        public static void Once(string line) { if (Said.Count < 200 && Said.TryAdd(line, 0)) Write(line); }
         public static void Write(string line)
         {
             try

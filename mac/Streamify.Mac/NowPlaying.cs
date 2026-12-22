@@ -106,50 +106,38 @@ namespace Streamify.Mac
 
         private static async Task<Track> BrowserAsync(string name, string bundleId, bool safari)
         {
-            // every tab's title and address, newest window first; the front tab is listed first so it wins ties
-            string script = safari
-                ? $$"""
-                    tell application id "{{bundleId}}"
-                      set out to ""
-                      set d to (ASCII character 31)
-                      set r to (ASCII character 30)
-                      repeat with w in windows
-                        try
-                          set ct to current tab of w
-                          set out to out & (name of ct) & d & (URL of ct) & r
-                        end try
-                        repeat with t in tabs of w
-                          set out to out & (name of t) & d & (URL of t) & r
-                        end repeat
+            // Every tab's title and address. The tab in front of each window comes first and is marked, so it wins ties.
+            // (Names like "at" and "out" are AppleScript's own words, so the variables here stay clear of them.)
+            string front = safari ? "current tab" : "active tab", label = safari ? "name" : "title";
+            string script = $$"""
+                tell application id "{{bundleId}}"
+                  set acc to ""
+                  set sepA to (ASCII character 31)
+                  set sepB to (ASCII character 30)
+                  repeat with w in windows
+                    try
+                      set frontTab to {{front}} of w
+                      set acc to acc & "1" & sepA & ({{label}} of frontTab) & sepA & (URL of frontTab) & sepB
+                    end try
+                    try
+                      repeat with oneTab in tabs of w
+                        set acc to acc & "0" & sepA & ({{label}} of oneTab) & sepA & (URL of oneTab) & sepB
                       end repeat
-                      return out
-                    end tell
-                    """
-                : $$"""
-                    tell application id "{{bundleId}}"
-                      set out to ""
-                      set d to (ASCII character 31)
-                      set r to (ASCII character 30)
-                      repeat with w in windows
-                        try
-                          set at to active tab of w
-                          set out to out & (title of at) & d & (URL of at) & r
-                        end try
-                        repeat with t in tabs of w
-                          set out to out & (title of t) & d & (URL of t) & r
-                        end repeat
-                      end repeat
-                      return out
-                    end tell
-                    """;
+                    end try
+                  end repeat
+                  return acc
+                end tell
+                """;
             string raw = await OsaAsync(script);
             Track best = null;
             foreach (string row in raw.Split('\u001e', StringSplitOptions.RemoveEmptyEntries))
             {
                 string[] p = row.Split(F);
-                if (p.Length < 2) continue;
-                var t = FromTab(p[0].Trim(), p[1].Trim(), name);
+                if (p.Length < 3) continue;
+                var t = FromTab(p[1].Trim(), p[2].Trim(), name);
                 if (t == null) continue;
+                // A plain YouTube video in a background tab is usually just parked there, so only the one in front counts.
+                if (p[0] != "1" && t.Source.StartsWith("YouTube ·", StringComparison.Ordinal)) continue;
                 if (t.Playing) return t;
                 best ??= t;
             }
@@ -229,9 +217,29 @@ namespace Streamify.Mac
 
         private static double Num(string s) => double.TryParse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : 0;
 
-        private static Task<string> OsaAsync(string script) => RunAsync("/usr/bin/osascript", null, script);
+        /// <summary>Set when macOS said no to reading an app, so the window can say how to allow it.</summary>
+        public static string Blocked { get; private set; } = "";
+        private static bool _answered; // the very first question can sit behind macOS's "allow?" box, so it gets longer
 
-        internal static async Task<string> RunAsync(string file, string args, string stdin = null, int timeoutMs = 4000)
+        private static async Task<string> OsaAsync(string script)
+        {
+            string err = "";
+            string r = await RunAsync("/usr/bin/osascript", null, script, _answered ? 5000 : 60000, e => err = e);
+            if (r.Length > 0) { _answered = true; Blocked = ""; }
+            else if (err.Contains("-1743")) { _answered = true; Blocked = Regex.Match(script, "id \"([^\"]+)\"").Groups[1].Value; }
+            else if (err.Length > 0) Log.Once("AppleScript: " + err);
+            return r;
+        }
+
+        /// <summary>Play or pause, next, previous: for the Spotify and Music apps.</summary>
+        public static Task ControlAsync(string source, string what)
+        {
+            string id = source == "Spotify" ? "com.spotify.client" : source == "Apple Music" ? "com.apple.Music" : null;
+            string cmd = what switch { "next" => "next track", "previous" => "previous track", _ => "playpause" };
+            return id == null ? Task.CompletedTask : RunAsync("/usr/bin/osascript", null, $"tell application id \"{id}\" to {cmd}");
+        }
+
+        internal static async Task<string> RunAsync(string file, string args, string stdin = null, int timeoutMs = 5000, Action<string> onError = null)
         {
             try
             {
@@ -242,9 +250,11 @@ namespace Streamify.Mac
                 if (p == null) return "";
                 if (stdin != null) { await p.StandardInput.WriteAsync(stdin); p.StandardInput.Close(); }
                 var read = p.StandardOutput.ReadToEndAsync();
-                _ = p.StandardError.ReadToEndAsync();
+                var errs = p.StandardError.ReadToEndAsync();
                 if (await Task.WhenAny(read, Task.Delay(timeoutMs)) != read) { try { p.Kill(); } catch { } return ""; }
-                return (await read).TrimEnd('\n', '\r');
+                string text = (await read).TrimEnd('\n', '\r');
+                if (onError != null) onError((await errs).Trim());
+                return text;
             }
             catch { return ""; }
         }

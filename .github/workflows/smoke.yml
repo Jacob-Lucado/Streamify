@@ -1,0 +1,56 @@
+name: Smoke test
+
+# Opens the real apps on a real Mac and a real Windows PC, checks they stay up, and keeps a screenshot. Run it by hand before a release.
+on: workflow_dispatch
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Build
+        run: bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify "Streamify" com.lucado.streamify public.app-category.music "smoke test" mac/packaging/icon.png 9.9.9 arm64 out.dmg
+      - name: Install from the dmg
+        run: hdiutil attach out.dmg -mountpoint /tmp/m && cp -R "/tmp/m/Streamify.app" /Applications/ && codesign --verify --deep --strict "/Applications/Streamify.app" && echo signature ok
+      - name: Read a song from a browser
+        run: |
+          for b in "Google Chrome" Safari; do
+            open -a "$b" "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; sleep 14
+            echo "== $b"; /Applications/Streamify.app/Contents/MacOS/Streamify --probe
+            osascript -e "tell application \"$b\" to quit" || true; sleep 2
+          done
+          cat ~/Library/Application\ Support/Streamify/streamify.log || true
+      - name: Open the app
+        run: |
+          open -a "/Applications/Streamify.app"; sleep 15
+          pgrep -fl "Streamify.app/Contents/MacOS" || { echo "::error::the app closed by itself"; cat ~/Library/Application\ Support/*/*.log; exit 1; }
+          screencapture -x app.png || true
+          cat ~/Library/Application\ Support/Streamify/*.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: "*.png" }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Build
+        run: dotnet build Streamify/Streamify.csproj -c Release -o out
+      - name: Open the app
+        shell: pwsh
+        run: |
+          $p = Start-Process out\Streamify.exe -PassThru; Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\app.png")
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
+          if ($p.HasExited) { Write-Output "::error::the app closed by itself, code $($p.ExitCode)"; exit 1 }
+          Write-Output "still running: $($p.MainWindowTitle)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: app.png }

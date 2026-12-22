@@ -86,9 +86,18 @@ namespace Streamify.Mac
             else if (t == null) Status = "Nothing playing right now.";
             else Status = _uploadFailed ? "Couldn't reach steamvaluechecker.com. Trying again…" : "Live on your overlays.";
 
-            if (Svc.SignedIn && t != null) await SyncAsync(t);
+            if (t == null && NowPlaying.Blocked.Length > 0) Status = "macOS is blocking Streamify from seeing your music. Turn it on in System Settings, Privacy & Security, Automation.";
+
+            if (Svc.SignedIn && t != null) { _gone = 0; await SyncAsync(t); }
+            // The player closed or stopped: tell the overlays, or they'd show the last song forever. Two misses in a row, since a check can come back empty.
+            else if (Svc.SignedIn && _sentPlaying && _last != null && ++_gone >= 2) { _last.Playing = false; await SyncAsync(_last); }
             Changed?.Invoke();
         }
+
+        private Track _last;          // the song last sent to the site
+        private Request _playing;     // the request that's on right now, so its requester shows on the overlays
+        private int _gone, _fails;
+        private DateTime _retryAt = DateTime.MinValue;
 
         /// <summary>Sends the song when it changes, pauses, jumps, or every minute so the overlays never drift.</summary>
         private async Task SyncAsync(Track t)
@@ -96,10 +105,10 @@ namespace Streamify.Mac
             int expected = _sentPos + (_sentPlaying ? (int)(DateTime.UtcNow - _sentAt).TotalMilliseconds : 0);
             bool jumped = t.DurationMs > 0 && Math.Abs(expected - t.PositionMs) > 2500;
             bool due = t.Key != _sentKey || t.Playing != _sentPlaying || jumped || _uploadFailed || DateTime.UtcNow - _sentAt > TimeSpan.FromSeconds(60);
-            if (!due) return;
+            if (!due || DateTime.UtcNow < _retryAt) return;
 
             Request req, next;
-            lock (_qLock) { req = _queue.FirstOrDefault(r => r.TrackId == t.Id); next = _queue.FirstOrDefault(r => r != req); }
+            lock (_qLock) { req = _playing?.TrackId == t.Id ? _playing : _queue.FirstOrDefault(r => r.TrackId == t.Id); next = _queue.FirstOrDefault(r => r != req); }
             var payload = new Dictionary<string, object>
             {
                 ["uuid"] = Svc.Uuid,
@@ -117,18 +126,21 @@ namespace Streamify.Mac
             };
             bool ok = await Svc.PostSongAsync(payload);
             _uploadFailed = !ok;
-            if (ok) { _sentKey = t.Key; _sentPlaying = t.Playing; _sentPos = t.PositionMs; _sentAt = DateTime.UtcNow; }
+            // the site is down or busy: try again after 2, 4, 8… up to 30 seconds instead of every second
+            _fails = ok ? 0 : Math.Min(_fails + 1, 5);
+            _retryAt = ok ? DateTime.MinValue : DateTime.UtcNow.AddSeconds(Math.Min(30, 1 << _fails));
+            if (ok) { _last = t; _sentKey = t.Key; _sentPlaying = t.Playing; _sentPos = t.PositionMs; _sentAt = DateTime.UtcNow; }
         }
 
         private async Task OnSongStartedAsync(Track t)
         {
             Request req;
             lock (_qLock) req = _queue.FirstOrDefault(r => r.TrackId == t.Id && t.Player == "Spotify");
+            _playing = req;
             if (req == null) return;
             lock (_qLock) _queue.Remove(req);
             QueueChanged?.Invoke();
             await Svc.MarkPlayedAsync(req.QueueId);
-            if (req.Skip) await Spotify.SkipAsync();
         }
 
         // ----- requests -----

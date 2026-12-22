@@ -107,7 +107,7 @@ namespace Streamify.Mac
                     if (c == null) { whoSub.Text = "Couldn't reach steamvaluechecker.com. Check your connection and try again."; return; }
                     loginUrl = url; code.Text = c; code.IsVisible = again.IsVisible = cancel.IsVisible = true;
                     who.Text = "Approve this in your browser";
-                    whoSub.Text = "We opened steamvaluechecker.com. Sign in with Discord if it asks, check the code matches, and click Link this PC. This updates by itself.";
+                    whoSub.Text = "We opened steamvaluechecker.com. Sign in with Discord if it asks, check the code matches, and click the Link button. This updates by itself.";
                     App.Open(url);
                     var until = DateTime.UtcNow.AddMinutes(10);
                     while (!cancelled && DateTime.UtcNow < until)
@@ -137,7 +137,15 @@ namespace Streamify.Mac
             var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, Foreground = Ui.Accent, Background = Ui.Track, CornerRadius = new CornerRadius(3) };
             var times = Ui.P("", Ui.Muted, 12);
             var status = Ui.P("", Ui.Muted, 13);
-            var info = Ui.Stack(6, srcPill, title, artist, bar, times);
+            Button ctl(string glyph, string tip, string what)
+            {
+                var b = Ui.Btn(glyph); b.Padding = new Thickness(12, 5); ToolTip.SetTip(b, tip); Avalonia.Automation.AutomationProperties.SetName(b, tip);
+                b.Click += (_, _) => _ = NowPlaying.ControlAsync(_e.Current?.Source, what);
+                return b;
+            }
+            var prev = ctl("⏮", "Previous song", "previous"); var pp = ctl("⏯", "Play or pause", "playpause"); var nxt = ctl("⏭", "Next song", "next");
+            var controls = Ui.Row(prev, pp, nxt);
+            var info = Ui.Stack(6, srcPill, title, artist, bar, times, controls);
             info.VerticalAlignment = VerticalAlignment.Center;
             var np = new Grid { ColumnDefinitions = new ColumnDefinitions("132,*"), ColumnSpacing = 20 };
             np.Children.Add(coverBox);
@@ -164,8 +172,9 @@ namespace Streamify.Mac
                 srcPill.Text = t == null ? "" : (t.Playing ? "▶  " : "❚❚  ") + t.Source.ToUpperInvariant();
                 bar.Value = t != null && t.DurationMs > 0 ? Math.Clamp((double)t.PositionMs / t.DurationMs, 0, 1) : 0;
                 times.Text = t != null && t.DurationMs > 0 ? $"{Ui.Time(t.PositionMs)} / {Ui.Time(t.DurationMs)}" : "";
+                controls.IsVisible = t?.Source is "Spotify" or "Apple Music";
                 status.Text = _e.Status;
-                status.Foreground = _e.Status.StartsWith("Live", StringComparison.Ordinal) ? Ui.Good : _e.Status.StartsWith("Couldn't", StringComparison.Ordinal) ? Ui.Warn : Ui.Muted;
+                status.Foreground = _e.Status.StartsWith("Live", StringComparison.Ordinal) ? Ui.Good : _e.Status.StartsWith("Couldn't", StringComparison.Ordinal) || _e.Status.StartsWith("macOS", StringComparison.Ordinal) ? Ui.Warn : Ui.Muted;
                 string want = t?.Cover ?? "";
                 if (want != shownCover) { shownCover = want; _ = LoadCoverAsync(cover, want); }
             };
@@ -334,7 +343,10 @@ namespace Streamify.Mac
             var help = Ui.Btn("Help and guides"); help.Click += (_, _) => App.Open(Svc.Site + "/streamify/help/");
             var dash = Ui.Btn("Your Streamify page"); dash.Click += (_, _) => App.Open(Svc.Site + "/streamify");
             var x = Ui.Btn("Follow Jacob Lucado on X"); x.Click += (_, _) => App.Open("https://x.com/intent/follow?screen_name=twit_user69");
+            var login = new CheckBox { Content = "Open Streamify when I log in", IsChecked = App.Login.On, Foreground = Ui.Text };
+            login.IsCheckedChanged += (_, _) => App.Login.Set(login.IsChecked == true);
             return Ui.Stack(0, Ui.H1("Settings"),
+                Ui.Card(Ui.Stack(8, Ui.H2("Running"), login, Ui.P("Closing the window keeps Streamify going in the menu bar, so your overlays never stop mid-stream. Quit it from the menu bar icon.", Ui.Muted, 12))),
                 Ui.Card(Ui.Stack(10, ver, Ui.Row(check), checkMsg)),
                 Ui.Card(Ui.Stack(10, Ui.H2("More"), Ui.Row(dash, help, folder))),
                 Ui.Card(Ui.Stack(8, Ui.H2("Credits"), Ui.P("Made by Jacob Lucado.", Ui.Text), Ui.Row(x))));
