@@ -87,7 +87,7 @@ namespace Streamify.Util.Core
         public static List<string> OpenWindows { get { lock (Gate) return Data.Remember ? Data.Windows.ToList() : []; } }
 
         /// <summary>Forgets the pages, searches and drafts. The trail stays until it's pushed out.</summary>
-        public static void Forget() { lock (Gate) { Data.Kept.Clear(); Data.Windows.Clear(); Data.Trail.Clear(); } Soon(); }
+        public static void Forget() { lock (Gate) { Data.Kept.TryGetValue("tips.gone", out string gone); Data.Kept.Clear(); if (gone != null) Data.Kept["tips.gone"] = gone; Data.Windows.Clear(); Data.Trail.Clear(); } Soon(); }
 
         // ----- the trail -----
 

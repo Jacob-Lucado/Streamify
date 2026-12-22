@@ -72,6 +72,9 @@ namespace Streamify.Util.Core
             foreach (Clock c in Counters.Data.Clocks) { Add($"Start {c.Name}", () => Counters.Do(c, "start"), $"start {c.Name}"); Add($"Pause {c.Name}", () => Counters.Do(c, "pause"), $"pause {c.Name}"); }
             foreach (SoundPad p in Soundboard.Data.Pads) Add($"Play {p.Name}", () => _ = Soundboard.Play(p), $"play {p.Name}");
             foreach (string f in Favorites.Lists) Add($"Queue a song from {f}", () => _ = Dj.QueueFrom(f), $"play something from {f}", $"play something {f}");
+            foreach (StreamAction a in ActionEngine.Data.Actions.Where(a => a.Enabled))
+                foreach (string say in a.Triggers.Where(t => t.Kind == "voice").SelectMany(t => (t.Value ?? "").Split(','))) Add(a.Name, () => ActionEngine.Fire("voice", new Dictionary<string, string> { ["said"] = Plain(say) }), say);
+            Add("Let chat vote on the next song", () => NextVote.Start(), "let chat pick", "start a song vote");
             foreach (StreamAction a in ActionEngine.Data.Actions.Where(a => a.Enabled)) Add($"Run {a.Name}", () => ActionEngine.RunByName(a.Name, null, "By voice"), $"run {a.Name}");
             return l;
         }

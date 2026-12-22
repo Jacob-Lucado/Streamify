@@ -31,12 +31,18 @@ namespace Streamify.Util.Core
         public string Calm { get; set; } = "";
         public string Steady { get; set; } = "";
         public string Hype { get; set; } = "";
+        /// <summary>Chat picks between three of them instead of the DJ picking one.</summary>
+        public bool Vote { get; set; }
 
         /// <summary>Marks the moment by itself when chat goes wild.</summary>
         public bool AutoMark { get; set; } = true;
         /// <summary>Also saves the OBS replay buffer for every mark.</summary>
         public bool Replay { get; set; }
         public bool ModsMark { get; set; } = true;
+        /// <summary>Says when the poster of a stream is ready.</summary>
+        public bool Poster { get; set; } = true;
+        /// <summary>The Discord webhook posters go to.</summary>
+        public string PosterHook { get; set; } = "";
     }
 
     /// <summary>An extra pair of hands while live: voice control, a DJ that reads the room, and the moments worth keeping. Kept in cohost.json.</summary>
@@ -76,7 +82,7 @@ namespace Streamify.Util.Core
             Soundboard.Changed += Soon; Counters.Changed += Soon; Favorites.Changed += Soon; ActionEngine.Changed += Soon;
             Moments.Start(); Voice.Apply();
         }
-        public static void Stop() { _tick?.Stop(); Voice.Stop(); Moments.Save(); }
+        public static void Stop() { _tick?.Stop(); Voice.Stop(); Moments.Save(); Fans.Save(); }
     }
 
     /// <summary>How lively the stream is right now, from 0 to 100, compared to how it usually is on this channel today.</summary>
@@ -143,6 +149,8 @@ namespace Streamify.Util.Core
                 ActionEngine.Fire("mood", new Dictionary<string, string> { ["mood"] = m });
                 if (m == "hype" && CoHost.Current.AutoMark) Moments.Mark("Chat went wild", auto: true);
             }
+            // one reading every half a minute for the poster
+            if (Moments.Now is { } log) { int want = (int)((DateTime.Now - log.Started).TotalSeconds / 30); if (log.Room.Count < want && want < 6000) { while (log.Room.Count < want) log.Room.Add((int)Energy); if (log.Room.Count % 4 == 0) Moments.Save(); } }
             Changed?.Invoke();
         }
     }
@@ -162,13 +170,23 @@ namespace Streamify.Util.Core
             TrackInfo s = GlobalObjects.CurrentSong;
             if (string.IsNullOrWhiteSpace(s?.Title) || s.DurationTotal <= 0) return;
             string key = $"{s.Artists}|{s.Title}"; int left = s.DurationTotal - LyricsService.PositionMs();
-            if (key == _doneFor || left > 25_000 || left < 2_000 || !PlayerControls.LooksPlaying) return;
+            bool vote = CoHost.Current.Vote && !NameTune.On;
+            if (key == _doneFor || left > (vote ? 55_000 : 25_000) || left < 2_000 || !PlayerControls.LooksPlaying) return;
             _doneFor = key;
             // someone's request is next already
             if (GlobalObjects.ReqList.Any(r => r.Trackid != s.SongId)) return;
             string list = ListFor(Room.Mood);
+            if (vote && list.Length > 0 && left > 25_000 && NextVote.Start(Math.Min(30, left / 1000 - 14))) return;
             if (list.Length > 0) _ = QueueFrom(list, $"The room is {Room.Mood}");
         }
+
+        /// <summary>Songs that could come next from a list, without the last few.</summary>
+        public static List<SavedSong> Choices(string list)
+        {
+            List<SavedSong> can = Favorites.In(list).Where(QueueAdd.CanAdd).ToList(), fresh = can.Where(x => !Lately.Contains(x.Text) && Crowd.KeyOf(GlobalObjects.CurrentSong) != $"{x.Artist}|{x.Title}").ToList();
+            return fresh.Count >= 2 ? fresh : can;
+        }
+        public static void Remember(SavedSong s) { Lately.Add(s.Text); while (Lately.Count > 15) Lately.RemoveAt(0); }
 
         public static async Task QueueFrom(string list, string why = "")
         {
@@ -197,9 +215,17 @@ namespace Streamify.Util.Core
         /// <summary>"song", "mark" or "auto".</summary>
         public string Kind { get; set; } = "mark";
         public string Text { get; set; } = "";
+        public string Cover { get; set; } = "";
         [JsonIgnore] public string Time => Moments.Clock(At);
     }
-    internal sealed class StreamLog { public DateTime Started { get; set; } = DateTime.Now; public DateTime? Ended { get; set; } public List<Moment> Items { get; set; } = []; }
+    internal sealed class StreamLog { public DateTime Started { get; set; } = DateTime.Now; public DateTime? Ended { get; set; } public List<Moment> Items { get; set; } = [];
+        /// <summary>A real stream, not a log started by hand. Only those count for streaks.</summary>
+        public bool Live { get; set; }
+        public int Messages { get; set; } public int People { get; set; } public int NewPeople { get; set; }
+        /// <summary>How lively it was, every half a minute.</summary>
+        public List<int> Room { get; set; } = [];
+        public int Bosses { get; set; } public string Hero { get; set; } = ""; public string Quiz { get; set; } = "";
+    }
 
     /// <summary>
     /// The log of a stream: every song and every moment worth finding again, with the time it happened. Afterward it's ready to
@@ -223,12 +249,18 @@ namespace Streamify.Util.Core
 
         public static void Begin()
         {
-            if (Now != null) return;
-            Now = new StreamLog(); _synced = false; _file = Path.Combine(Folder, $"{Now.Started:yyyy-MM-dd HH.mm.ss}.json");
-            if (GlobalObjects.CurrentSong is { Title.Length: > 0 } s && PlayerControls.LooksPlaying) Now.Items.Add(new Moment { At = 0, Kind = "song", Text = Name(s) });
+            if (Now != null) { if (Settings.IsLive && !Now.Live) { Now.Live = true; Fans.NewStream(Now.Started); Save(); } return; }
+            // the stream dropped for a moment: that's still the same one
+            (string file, StreamLog last) = Past().FirstOrDefault();
+            if (last is { Live: true, Ended: { } ended } && Settings.IsLive && DateTime.Now - ended < TimeSpan.FromMinutes(15)) { last.Ended = null; Now = last; _file = file; Save(); Changed?.Invoke(); return; }
+            Now = new StreamLog { Live = Settings.IsLive }; if (Now.Live) Fans.NewStream(Now.Started); _synced = false; _file = Path.Combine(Folder, $"{Now.Started:yyyy-MM-dd HH.mm.ss}.json");
+            if (GlobalObjects.CurrentSong is { Title.Length: > 0 } s && PlayerControls.LooksPlaying) Now.Items.Add(new Moment { At = 0, Kind = "song", Text = Name(s), Cover = Art(s) });
             Save(); Changed?.Invoke(); _ = Sync();
         }
-        public static void End() { if (Now == null) return; Now.Ended = DateTime.Now; Save(); Now = null; Changed?.Invoke(); }
+        public static void End() { if (Now == null) return; Now.Ended = DateTime.Now; Save(); bool worth = Now.Items.Count(m => m.Kind == "song") >= 3 && Now.Ended - Now.Started > TimeSpan.FromMinutes(10); Now = null; Changed?.Invoke();
+            if (worth && CoHost.Current.Poster) PopUpWindow.Show("That's a wrap", "Your stream poster is ready", "It's on the Co-host page", null);
+        }
+        private static string Art(TrackInfo s) => s.Albums?.FirstOrDefault()?.Url is { } u && u.StartsWith("https://") ? u : "";
 
         // OBS knows exactly how long it's been streaming or recording, which beats when Twitch said so
         private static async Task Sync()
@@ -252,7 +284,7 @@ namespace Streamify.Util.Core
         public static void OnSong(TrackInfo s)
         {
             if (Now == null || string.IsNullOrWhiteSpace(s?.Title)) return;
-            Now.Items.Add(new Moment { At = (DateTime.Now - Now.Started).TotalSeconds, Kind = "song", Text = Name(s) }); Save(); Changed?.Invoke(); _ = Sync();
+            Now.Items.Add(new Moment { At = (DateTime.Now - Now.Started).TotalSeconds, Kind = "song", Text = Name(s), Cover = Art(s) }); Save(); Changed?.Invoke(); _ = Sync();
         }
 
         /// <summary>Keeps this moment. When no stream is being logged, this starts a log, so a mark is never lost.</summary>

@@ -16,7 +16,7 @@ internal sealed record SetupChecklistItem(
 /// <summary>First-launch wizard + Overview checklist state.</summary>
 internal static class GuidedSetup
 {
-    public const int CurrentWizardVersion = 3;
+    public const int CurrentWizardVersion = 4;
     public const string WidgetGalleryUrl = "https://steamvaluechecker.com/overlays";
     public const string WidgetGeneratorBaseUrl = "https://steamvaluechecker.com/overlays/";
 

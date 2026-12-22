@@ -30,7 +30,7 @@ public sealed class CountersPage : Page
         StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16) };
         Button addCounter = Btn("Add a counter", SymbolRegular.Add24, () => Edit(new Counter { Name = Free("Deaths", Counters.Data.Counters.Select(c => c.Name)) }, true), true), addClock = Btn("Add a timer", SymbolRegular.Timer24, () => Edit(new Clock { Name = Free("Starting soon", Counters.Data.Clocks.Select(c => c.Name)) }, true));
         addClock.Margin = new Thickness(8, 0, 0, 0);
-        DockPanel head = new(); StackPanel right = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { addCounter, addClock } };
+        DockPanel head = new(); StackPanel right = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { Guide("counters"), addCounter, addClock } };
         DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
         head.Children.Add(new StackPanel { Children = { Text("Counters", 28, bold: true), Text("Count deaths, wins or anything else, and run countdowns for your stream. Use the buttons, a shortcut, chat or an Action.", dim: true) } });
         all.Children.Add(head); _obs.Margin = new Thickness(0, 10, 0, 14); all.Children.Add(_obs); all.Children.Add(_counters); all.Children.Add(_clocks);
@@ -40,6 +40,8 @@ public sealed class CountersPage : Page
     }
 
     private static string Free(string name, IEnumerable<string> taken) { List<string> t = taken.ToList(); string n = name; for (int i = 2; t.Contains(n, StringComparer.OrdinalIgnoreCase); i++) n = $"{name} {i}"; return n; }
+    /// <summary>A small link to a feature's guide on the site.</summary>
+    internal static HyperlinkButton Guide(string page) { HyperlinkButton b = new() { Content = "How it works", Icon = new SymbolIcon(SymbolRegular.BookOpen24), Padding = new Thickness(8, 4, 8, 4), VerticalAlignment = VerticalAlignment.Center }; b.Click += (_, _) => ShellHelper.OpenUrl(Discover.Url(page)); return b; }
     internal static TextBlock Text(string s, double size = 14, bool dim = false, bool bold = false)
     {
         TextBlock t = new() { Text = s, FontSize = size, TextWrapping = TextWrapping.Wrap, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };

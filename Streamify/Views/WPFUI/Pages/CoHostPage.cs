@@ -29,12 +29,12 @@ public sealed class CoHostPage : Page
         Title = "Co-host"; ScrollViewer.SetCanContentScroll(this, false);
         CoHostSettings s = CoHost.Current;
         StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        all.Children.Add(CountersPage.Text("Co-host", 28, bold: true));
+        DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("co-host"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Co-host", 28, bold: true)); all.Children.Add(top);
         all.Children.Add(Gap(CountersPage.Text("An extra pair of hands while you're live. It reads the room, picks the music, does what you say and keeps the good parts. It all happens on this PC.", dim: true), 2, 14));
 
         // the room and the DJ
         StackPanel room = new() { Children = { Head("The room right now"), _mood, _rate, _line } };
-        StackPanel dj = new() { Children = { Switch("Let the co-host pick songs by mood", s.Dj, v => { s.Dj = v; CoHost.Save(); }), Gap(CountersPage.Text("Near the end of a song it adds one from your favorites that fits how chat feels. Song requests always go first.", 12, dim: true), 4, 4), _lists, Gap(_dj, 10) } };
+        StackPanel dj = new() { Children = { Switch("Let the co-host pick songs by mood", s.Dj, v => { s.Dj = v; CoHost.Save(); }), Gap(CountersPage.Text("Near the end of a song it adds one from your favorites that fits how chat feels. Song requests always go first.", 12, dim: true), 4, 4), _lists, Gap(Switch("Let chat vote between three", s.Vote, v => { s.Vote = v; CoHost.Save(); }, "Chat types 1, 2 or 3. The Crowd stage overlay shows it on stream"), 12), Gap(_dj, 10) } };
         all.Children.Add(Two(Card(room), Card(dj)));
 
         // voice
@@ -48,10 +48,10 @@ public sealed class CoHostPage : Page
         all.Children.Add(Card(voice));
 
         // moments
-        Button mark = new() { Content = "Mark this moment", Icon = new SymbolIcon(SymbolRegular.Pin24), Appearance = ControlAppearance.Primary }; mark.Click += (_, _) => { _shown = null; Moments.Mark("Marked by hand"); };
+        Button mark = new() { Content = "Mark this moment", Icon = new SymbolIcon(SymbolRegular.Pin24), Appearance = ControlAppearance.Primary }; ToggleSwitch poster = Switch("Tell me when a stream's poster is ready", s.Poster, v => { s.Poster = v; CoHost.Save(); }); mark.Click += (_, _) => { _shown = null; Moments.Mark("Marked by hand"); };
         StackPanel keep = new() { Children = { Head("Moments"), CountersPage.Text("Every song and every highlight of the stream, with the time it happened. Afterward, paste it under your video as YouTube chapters.", 12, dim: true),
             Gap(Switch("Mark it by itself when chat goes wild", s.AutoMark, v => { s.AutoMark = v; CoHost.Save(); }), 10), Gap(Switch("Mods can type !moment", s.ModsMark, v => { s.ModsMark = v; CoHost.Save(); }), 8),
-            Gap(Switch("Save the OBS replay for each one", s.Replay, v => { s.Replay = v; CoHost.Save(); }, "Needs OBS connected on the Actions page, with the replay buffer running"), 8), Gap(new WrapPanel { Children = { mark } }, 12), _moments } };
+            Gap(Switch("Save the OBS replay for each one", s.Replay, v => { s.Replay = v; CoHost.Save(); }, "Needs OBS connected on the Actions page, with the replay buffer running"), 8), Gap(poster, 8), Gap(new WrapPanel { Children = { mark } }, 12), _moments } };
         all.Children.Add(Card(keep));
 
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
@@ -119,7 +119,7 @@ public sealed class CoHostPage : Page
             });
         if (log is { Items.Count: > 0 })
         {
-            Do("Copy as chapters", () => Copy(Moments.Chapters(log, true))); Do("Copy highlights only", () => Copy(Moments.Chapters(log, false))); Do("Copy the songs", () => Copy(Moments.Songs(log)));
+            Do("Make a poster", async () => { try { await PosterWindow.Open(log, Window.GetWindow(this)); } catch (Exception ex) { Logger.Error(LogSource.Core, "Making a poster", ex); } }); Do("Copy as chapters", () => Copy(Moments.Chapters(log, true))); Do("Copy highlights only", () => Copy(Moments.Chapters(log, false))); Do("Copy the songs", () => Copy(Moments.Songs(log)));
         }
         _moments.Children.Add(bar);
         if (log == null) { _moments.Children.Add(CountersPage.Text("It starts by itself when you go live.", 13, dim: true)); return; }

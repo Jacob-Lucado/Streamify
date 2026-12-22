@@ -1,0 +1,37 @@
+using Streamify.Util.Core;
+using Streamify.Util.Core.Actions;
+using Streamify.Views.WPFUI;
+using Streamify.Views.WPFUI.Pages;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Streamify.Util.General
+{
+    /// <summary>
+    /// Things people may not have found yet, for the card on Home and the tour. When a feature gets its own page or switch, it
+    /// goes in this list, so setup keeps up by itself. Guide is the help page on the site.
+    /// </summary>
+    internal static class Discover
+    {
+        public sealed record Tip(string Id, string Title, string Text, Type Page, string Guide, Func<bool> Used, bool InTour = false);
+
+        public static readonly IReadOnlyList<Tip> All =
+        [
+            new("soundboard", "Soundboard", "Sound effects on a click, a shortcut, your voice or chat. Search for sounds right in the app, or record your own.", typeof(SoundboardPage), "soundboard", () => Soundboard.Data.Pads.Count > 0, true),
+            new("counters", "Counters and timers", "Count deaths or wins and run a \"Starting in 4:59\", right in OBS.", typeof(CountersPage), "counters", () => Counters.Data.Counters.Count + Counters.Data.Clocks.Count > 0, true),
+            new("voice", "Do it by voice", "Say \"Streamify, skip this song\" and keep your hands on the game. It works offline and never records you.", typeof(CoHostPage), "co-host", () => CoHost.Current.Voice, true),
+            new("dj", "A DJ that reads the room", "Give the co-host a list for calm, steady and hype, and it picks songs by how lively chat is.", typeof(CoHostPage), "co-host", () => CoHost.Current.Dj),
+            new("crowd", "Games with your viewers", "Name that tune with your own music, boss fights, song votes and walk-up sounds for your regulars.", typeof(CrowdPage), "crowd", () => Crowd.Data.Points.Count > 0 || Crowd.Data.BossWins > 0 || Crowd.Data.People.Count > 0, true),
+            new("favorites", "Favorites and lists", "Press the heart to keep a song, sort them into lists, and queue a whole list at once.", typeof(FavoritesPage), "player-and-library", () => Favorites.All.Count > 0),
+            new("actions", "Actions", "Make things happen by themselves: a chat command, a raid, a shortcut or something you say can switch scenes, play sounds and more.", typeof(ActionsPage), "actions", () => ActionEngine.Data.Actions.Count > 0, true),
+        ];
+
+        public static string Url(string guide) => "https://steamvaluechecker.com/streamify/help/" + guide;
+
+        /// <summary>The next few they haven't tried and didn't wave away.</summary>
+        public static List<Tip> Next(int n) { string gone = "," + Session.Get("tips.gone") + ","; return All.Where(t => !gone.Contains("," + t.Id + ",") && !Safe(t.Used)).Take(n).ToList(); }
+        public static void Dismiss(string id) => Session.Set("tips.gone", string.Join(",", (Session.Get("tips.gone") + "," + id).Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct()));
+        private static bool Safe(Func<bool> f) { try { return f(); } catch { return true; } }
+    }
+}

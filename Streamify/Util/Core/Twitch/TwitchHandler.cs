@@ -468,6 +468,7 @@ public static class TwitchHandler
                     }
 
                     string title = await WebTitleFetcher.GetWebsiteTitleAsync($"https://www.youtube.com/watch?v={videoId}");
+                    if (IsBlockedHere(videoId, "")) return "That song is blocked on this channel.";
                     string thumbnail = $"https://i.ytimg.com/vi/{videoId}/hqdefault.jpg";
 
                     RequestObject req = new()
@@ -505,6 +506,7 @@ public static class TwitchHandler
                         return "SoundCloud didn't find a track at that link (playlists, private and removed tracks can't be requested).";
                     if (GlobalObjects.ReqList.Any(r => r.Trackid == sc.TrackUrl))
                         return "That song is already in the queue ";
+                    if (IsBlockedHere(sc.TrackUrl, sc.Artist)) return "That song or artist is blocked on this channel.";
 
                     RequestObject req = new()
                     {
@@ -5302,6 +5304,11 @@ public static class TwitchHandler
 
         return false;
     }
+
+    /// <summary>The streamer's blocklists, for sources that don't go through Spotify's own checks.</summary>
+    private static bool IsBlockedHere(string trackId, string artist) =>
+        Settings.SongBlacklist?.Any(s => string.Equals(s.Id, trackId, StringComparison.OrdinalIgnoreCase)) == true
+        || !string.IsNullOrWhiteSpace(artist) && Settings.IsArtistBlocked([("", artist)], out _);
 
     private static bool IsUserBlocked(string displayName)
     {

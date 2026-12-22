@@ -34,6 +34,7 @@ public partial class WindowSetupWizard
         Token,
         Output,
         Widget,
+        Extras,
         Done
     }
 
@@ -145,6 +146,7 @@ public partial class WindowSetupWizard
         _steps.Add(WizardStep.Token);
         _steps.Add(WizardStep.Output);
         _steps.Add(WizardStep.Widget);
+        _steps.Add(WizardStep.Extras);
         _steps.Add(WizardStep.Done);
 
         if (!keepCurrent)
@@ -173,6 +175,8 @@ public partial class WindowSetupWizard
         StepToken.Visibility = step == WizardStep.Token ? Visibility.Visible : Visibility.Collapsed;
         StepOutput.Visibility = step == WizardStep.Output ? Visibility.Visible : Visibility.Collapsed;
         StepWidget.Visibility = step == WizardStep.Widget ? Visibility.Visible : Visibility.Collapsed;
+        StepExtras.Visibility = step == WizardStep.Extras ? Visibility.Visible : Visibility.Collapsed;
+        if (step == WizardStep.Extras) DrawExtras();
         StepDone.Visibility = step == WizardStep.Done ? Visibility.Visible : Visibility.Collapsed;
 
         TxtStepLabel.Text = string.Format(
@@ -199,6 +203,24 @@ public partial class WindowSetupWizard
             UpdateWidgetUi();
         if (step == WizardStep.Done)
             RebuildStatusChips();
+    }
+
+    private void DrawExtras()
+    {
+        if (PnlExtras.Children.Count > 0) return;
+        void Add(string title, string text, bool on, Action<bool> set)
+        {
+            CheckBox c = new() { Content = title, IsChecked = on, Margin = new Thickness(0, 0, 0, 1) }; c.Click += (_, _) => set(c.IsChecked == true);
+            System.Windows.Controls.TextBlock t = new() { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(28, 0, 0, 12) }; t.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+            PnlExtras.Children.Add(c); PnlExtras.Children.Add(t);
+        }
+        Streamify.Util.Core.CoHostSettings h = Streamify.Util.Core.CoHost.Current; Streamify.Util.Core.MusicToolsSettings m = Streamify.Util.Core.MusicTools.Current;
+        Add("Do things by voice", "\"Streamify, skip this song.\" Windows listens on this PC without the internet, and nothing is recorded. English only.", h.Voice, v => { h.Voice = v; Streamify.Util.Core.CoHost.Save(); });
+        Add("Keep the best moments", "Marks the highlights of every stream by itself, ready to paste as YouTube chapters.", h.AutoMark, v => { h.AutoMark = v; Streamify.Util.Core.CoHost.Save(); });
+        Add("Turn the music down while I talk", "Only how loud your microphone is gets measured.", m.Duck, v => { m.Duck = v; Streamify.Util.Core.MusicTools.Save(); });
+        Add("Pop-ups for songs and requests", "A small card in the corner, over windowed and borderless games.", m.PopSongs && m.PopRequests, v => { m.PopSongs = m.PopRequests = v; Streamify.Util.Core.MusicTools.Save(); });
+        Add("Let chat play my soundboard", "Viewers type !sound and a name. Add your sounds on the Soundboard page.", Streamify.Util.Core.Soundboard.Data.Chat, v => { Streamify.Util.Core.Soundboard.Data.Chat = v; Streamify.Util.Core.Soundboard.Save(); });
+        Add("Wake chat up with a boss fight", "When chat's been calm for 20 minutes, a monster shows up for everyone to beat.", Streamify.Util.Core.Crowd.Data.BossQuiet > 0, v => { Streamify.Util.Core.Crowd.Data.BossQuiet = v ? 20 : 0; Streamify.Util.Core.Crowd.Save(); });
     }
 
     private void RefreshLinkStatus()

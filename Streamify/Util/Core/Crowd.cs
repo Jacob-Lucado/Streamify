@@ -40,6 +40,8 @@ namespace Streamify.Util.Core
         public string BossLevel { get; set; } = "normal";
         public int BossSeconds { get; set; } = 180;
         public int BossWins { get; set; }
+        /// <summary>Brings a boss out by itself after chat was calm for this many minutes. 0 is never.</summary>
+        public int BossQuiet { get; set; }
 
         public Dictionary<string, LovedSong> Songs { get; set; } = [];
     }
@@ -75,9 +77,13 @@ namespace Streamify.Util.Core
             WalkUps.OnChat(user, message ?? "", sub, vip, mod || broadcaster);
             NameTune.OnChat(user, message ?? "", mod || broadcaster);
             Boss.OnChat(user ?? "", message ?? "");
+            NextVote.OnChat(user ?? "", message ?? "");
+            Fans.OnChat(user, message ?? "", broadcaster || IsBot(user));
             SongLove.OnChat(message ?? "");
         });
-        public static void Tick() { NameTune.Tick(); Boss.Tick(); SongLove.Tick(); }
+        private static readonly HashSet<string> Bots = new(["nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "sery_bot", "soundalerts", "kofistreambot", "botrixoficial", "streamstickers", "tangiabot"], StringComparer.OrdinalIgnoreCase);
+        private static bool IsBot(string user) => Bots.Contains(user ?? "") || string.Equals(user, Configuration.Settings.TwitchBotUser?.DisplayName, StringComparison.OrdinalIgnoreCase);
+        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); SongLove.Tick(); }
         internal static string KeyOf(TrackInfo s) => string.IsNullOrWhiteSpace(s?.Title) ? "" : $"{s.Artists}|{s.Title}";
     }
 
@@ -91,6 +97,14 @@ namespace Streamify.Util.Core
         {
             if (!Crowd.Data.WalkUps || Crowd.Data.People.FirstOrDefault(p => p.User.Equals(user, StringComparison.OrdinalIgnoreCase)) is not { } w) return;
             Play(w);
+        }
+
+        /// <summary>Only the banner on stream, without a sound.</summary>
+        public static async void Banner(string name, string text)
+        {
+            for (int i = 0; i < 40 && _on; i++) await Task.Delay(500); // after a walk-up that's going on
+            object mine = _state = new { id = Guid.NewGuid().ToString("N"), name, hello = text, seconds = 6 }; Stage.Soon();
+            await Task.Delay(7000); if (ReferenceEquals(_state, mine)) { _state = null; Stage.Soon(); }
         }
 
         /// <summary>One at a time. Two people who show up together get their moment one after the other.</summary>
@@ -189,7 +203,7 @@ namespace Streamify.Util.Core
         {
             if (!_on) return;
             bool secret = Hiding; _shown = Crowd.KeyOf(GlobalObjects.CurrentSong); _on = false; _skipAt = _endAt = default; if (secret) Unhide();
-            string top = Board(Game); Status = Game.Count > 0 ? $"Last game: {top}" : "";
+            string top = Board(Game); Status = Game.Count > 0 ? $"Last game: {top}" : ""; if (Game.Count > 0 && Moments.Now is { } log) { log.Quiz = Game.OrderByDescending(x => x.Value).First().Key; Moments.Save(); }
             _key = ""; Stage.Soon();
             if (say) _ = TwitchHandler.SayInChatAsync(Game.Count > 0 ? $"🏆 That's the game! {top}" : "That's the game! Nobody got one this time.");
             Crowd.Save();
@@ -234,7 +248,7 @@ namespace Streamify.Util.Core
             else if (!_artistDone && Fits(message, _artist)) { _artistDone = true; Give(user, 1); Stage.Soon(); _ = TwitchHandler.SayInChatAsync($"👏 {user} knows the artist. +1. What's the song called?"); Crowd.Tell(); }
         }
 
-        private static void Give(string user, int p) { Game[user] = Game.GetValueOrDefault(user) + p; Crowd.Data.Points[user] = Crowd.Data.Points.GetValueOrDefault(user) + p; }
+        private static void Give(string user, int p) { Game[user] = Game.GetValueOrDefault(user) + p; Crowd.Data.Points[user] = Crowd.Data.Points.GetValueOrDefault(user) + p; Fans.Did(user, f => f.Quiz += p); }
 
         private static void Reveal(string say)
         {

@@ -17,7 +17,7 @@ namespace Streamify.Util.Core
     /// </summary>
     internal static class Boss
     {
-        private static readonly string[] Names = ["Tape Tantrum", "Static Stan", "The Endless Load", "Gulpwoofer"]; // the overlay draws them in this order
+        private static readonly string[] Names = ["Tape Tantrum", "Static Stan", "The Endless Load", "Gulpwoofer", "Count Crackle", "Feedback Fang"]; // the overlay draws them in this order
         private static readonly Dictionary<string, int> Damage = new(StringComparer.OrdinalIgnoreCase); private static readonly Dictionary<string, DateTime> LastHit = new(StringComparer.OrdinalIgnoreCase);
         private static readonly List<(string Who, int Hit, bool Big)> Fresh = [];
         private static string _id = "", _end = "", _hero = ""; private static int _kind = -1, _hp, _max; private static DateTime _until, _clear, _pickUntil; private static bool _half;
@@ -34,7 +34,7 @@ namespace Streamify.Util.Core
             _hp = _max = people * per; _until = DateTime.UtcNow.AddSeconds(Math.Clamp(Crowd.Data.BossSeconds, 60, 600)); _clear = default;
             Status = $"{Name} is here with {_max} health.";
             _ = TwitchHandler.SayInChatAsync($"⚔️ {Name} showed up! Every message is a hit, subs and cheers hit harder. Beat it in {Moments.Clock(Crowd.Data.BossSeconds)} and the top fighter picks the next song.");
-            ActionEngine.AddFeed("⚔️", $"{Name} showed up"); Crowd.Tell(); Stage.Soon();
+            _last = DateTime.UtcNow; ActionEngine.AddFeed("⚔️", $"{Name} showed up"); Crowd.Tell(); Stage.Soon();
         }
 
         public static void Stop() { if (On) End("lost", $"{Name} left. This one doesn't count."); }
@@ -58,12 +58,12 @@ namespace Streamify.Util.Core
         private static void Hit(string user, int d, bool big)
         {
             d = Math.Min(d, _hp); if (d <= 0) return;
-            _hp -= d; Damage[user] = Damage.GetValueOrDefault(user) + d; Fresh.Add((user, d, big)); if (Fresh.Count > 12) Fresh.RemoveAt(0);
+            Fans.Did(user, f => f.Damage += d); _hp -= d; Damage[user] = Damage.GetValueOrDefault(user) + d; Fresh.Add((user, d, big)); if (Fresh.Count > 12) Fresh.RemoveAt(0);
             Status = $"{Name}: {_hp} of {_max} health left.";
             if (!_half && _hp > 0 && _hp <= _max / 2) { _half = true; _ = TwitchHandler.SayInChatAsync($"💥 {Name} is at half health. Keep going!"); }
             if (_hp <= 0)
             {
-                _hero = Damage.OrderByDescending(x => x.Value).First().Key; Crowd.Data.BossWins++; _pickUntil = DateTime.UtcNow.AddMinutes(5);
+                _hero = Damage.OrderByDescending(x => x.Value).First().Key; Crowd.Data.BossWins++; Fans.Did(_hero, f => f.Crowns++); if (Moments.Now is { } log) { log.Bosses++; log.Hero = _hero; Moments.Save(); } _pickUntil = DateTime.UtcNow.AddMinutes(5);
                 End("won", $"🏆 {Name} is down! {_hero} hit hardest with {Damage[_hero]}. @{_hero} type !pick and {(Configuration.Settings.Player == Enums.PlayerType.SoundCloud ? "a SoundCloud link" : "a song")} to choose what plays next.");
                 ActionEngine.Fire("bosswon", new Dictionary<string, string> { ["user"] = _hero, ["boss"] = Name });
             }
@@ -91,8 +91,13 @@ namespace Streamify.Util.Core
             catch (Exception ex) { _hero = hero; Logger.Warning(LogSource.Core, $"Boss pick: {ex.Message}"); }
         }
 
+        private static DateTime _quietSince = DateTime.UtcNow, _last = DateTime.MinValue;
         public static void Tick()
         {
+            // chat went to sleep, so something shows up to wake it
+            if (Room.Mood != "calm" || Shown) _quietSince = DateTime.UtcNow;
+            int quiet = Crowd.Data.BossQuiet;
+            if (quiet > 0 && !Shown && !NameTune.On && Configuration.Settings.IsLive && Room.People >= 2 && DateTime.UtcNow - _quietSince > TimeSpan.FromMinutes(quiet) && DateTime.UtcNow - _last > TimeSpan.FromMinutes(Math.Max(20, quiet * 2))) Start();
             if (On && DateTime.UtcNow >= _until) End("lost", $"💨 {Name} got away with {_hp} health left. Next time!");
             if (_clear != default && DateTime.UtcNow >= _clear) { _clear = default; _id = ""; Crowd.Tell(); Stage.Soon(); }
         }
@@ -128,7 +133,7 @@ namespace Streamify.Util.Core
             _busy = true; _dirty = false;
             try
             {
-                string answer = await StreamifyApi.PostCrowdAsync(JsonConvert.SerializeObject(new { quiz = NameTune.State(), walk = WalkUps.State(), boss = Boss.State() }));
+                string answer = await StreamifyApi.PostCrowdAsync(JsonConvert.SerializeObject(new { quiz = NameTune.State(), walk = WalkUps.State(), boss = Boss.State(), vote = NextVote.State() }));
                 if (answer == null) { _again = DateTime.UtcNow.AddSeconds(5); if (StreamifyAuthService.HasToken) _dirty = true; return; } // not signed in, or the site's busy
                 JObject o = JObject.Parse(answer); if ((bool?)o["taken"] == false) _dirty = true;
                 bool w = (bool?)o["watch"] ?? false; if (w != Watching) { Watching = w; Crowd.Tell(); }

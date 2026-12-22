@@ -610,6 +610,12 @@
                     </StackPanel>
 
                     <!--  Done  -->
+                    <StackPanel x:Name="StepExtras" Grid.Row="1" Visibility="Collapsed">
+                        <TextBlock Margin="0,0,0,8" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="The fun part" TextWrapping="Wrap" />
+                        <TextBlock Margin="0,0,0,14" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Switch on what sounds good. You can change all of it later, and each one has its own page in the menu." TextWrapping="Wrap" />
+                        <StackPanel x:Name="PnlExtras" />
+                    </StackPanel>
+
                     <StackPanel
                         x:Name="StepDone"
                         Grid.Row="1"

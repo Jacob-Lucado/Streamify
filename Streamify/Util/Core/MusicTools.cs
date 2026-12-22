@@ -124,7 +124,7 @@ namespace Streamify.Util.Core
         private static void OnRequests(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != null)
-                foreach (RequestObject r in e.NewItems.OfType<RequestObject>()) Session.Note($"Request added: {r.Artist} - {r.Title}");
+                foreach (RequestObject r in e.NewItems.OfType<RequestObject>()) { Session.Note($"Request added: {r.Artist} - {r.Title}"); if (!string.IsNullOrWhiteSpace(r.Requester) && !string.Equals(r.Requester, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)) Fans.Did(r.Requester, f => f.Requests++); }
             if (!Current.PopRequests || e.Action != NotifyCollectionChangedAction.Add || e.NewItems == null) return;
             foreach (RequestObject r in e.NewItems.OfType<RequestObject>().Take(3))
                 if (!string.IsNullOrWhiteSpace(r.Title)) PopUpWindow.Show(string.IsNullOrWhiteSpace(r.Requester) ? "Added to the queue" : $"{r.Requester} requested", r.Title, r.Artist ?? "", r.Albumcover);

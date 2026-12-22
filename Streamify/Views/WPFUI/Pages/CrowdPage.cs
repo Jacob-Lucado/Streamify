@@ -17,7 +17,8 @@ namespace Streamify.Views.WPFUI.Pages;
 /// <summary>Walk-up music for viewers, name that tune, and the songs chat likes best.</summary>
 public sealed class CrowdPage : Page
 {
-    private readonly StackPanel _people = new() { Margin = new Thickness(0, 10, 0, 0) }, _songs = new() { Margin = new Thickness(0, 10, 0, 0) };
+    private readonly StackPanel _people = new() { Margin = new Thickness(0, 10, 0, 0) }, _songs = new() { Margin = new Thickness(0, 10, 0, 0) }, _fans = new() { Margin = new Thickness(0, 10, 0, 0) };
+    private readonly TextBlock _vote = CountersPage.Text("", 13, bold: true); private readonly Button _voteGo = new() { Content = "Start a vote", Appearance = ControlAppearance.Primary, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
     private readonly TextBlock _boss = CountersPage.Text("", 13, bold: true), _stage = CountersPage.Text("", 12, dim: true); private readonly Button _fight = new() { Appearance = ControlAppearance.Primary };
     private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
@@ -26,7 +27,7 @@ public sealed class CrowdPage : Page
     {
         Title = "Crowd"; ScrollViewer.SetCanContentScroll(this, false); CrowdFile d = Crowd.Data;
         StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        all.Children.Add(CountersPage.Text("Crowd", 28, bold: true));
+        DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("crowd"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Crowd", 28, bold: true)); all.Children.Add(top);
         TextBlock sub = CountersPage.Text("Ways to make your viewers part of the show.", dim: true); sub.Margin = new Thickness(0, 2, 0, 14); all.Children.Add(sub);
 
         // where it shows
@@ -42,8 +43,12 @@ public sealed class CrowdPage : Page
 
         // boss fights
         _fight.Click += (_, _) => { if (Boss.On) Boss.Stop(); else Boss.Start(); };
-        WrapPanel hard = new() { Margin = new Thickness(0, 8, 0, 12), Children = { Named("How tough", Pick("How tough", [("easy", "Easy"), ("normal", "Normal"), ("hard", "Hard")], d.BossLevel, v => d.BossLevel = v)), Named("Time to beat it", Pick("Time to beat it", [("120", "2 minutes"), ("180", "3 minutes"), ("300", "5 minutes")], d.BossSeconds, v => d.BossSeconds = v)) } }; _boss.Margin = new Thickness(0, 12, 0, 0);
+        WrapPanel hard = new() { Margin = new Thickness(0, 8, 0, 12), Children = { Named("How tough", Pick("How tough", [("easy", "Easy"), ("normal", "Normal"), ("hard", "Hard")], d.BossLevel, v => d.BossLevel = v)), Named("Time to beat it", Pick("Time to beat it", [("120", "2 minutes"), ("180", "3 minutes"), ("300", "5 minutes")], d.BossSeconds, v => d.BossSeconds = v)), Named("By itself, when chat's been calm for", Pick("By itself, when chat's been calm for", [("0", "Never"), ("10", "10 minutes"), ("20", "20 minutes"), ("30", "30 minutes")], d.BossQuiet, v => d.BossQuiet = v)) } }; _boss.Margin = new Thickness(0, 12, 0, 0);
         all.Children.Add(Card("Boss fight", "A monster shows up on stream and chat beats it together. Every message is a hit, and subs, cheers and raids hit harder. Whoever did the most damage picks the next song with !pick. It gets tougher the more people are chatting.", hard, _fight, _boss));
+
+        // the next song
+        _voteGo.Click += (_, _) => NextVote.Start(); _vote.Margin = new Thickness(0, 10, 0, 0); _voteGo.Margin = new Thickness(0, 10, 0, 0);
+        all.Children.Add(Card("Chat picks the next song", "Three songs from your favorites, and chat types 1, 2 or 3. The winner goes in the queue. Start one here, or let the co-host's DJ do it near the end of every song.", _voteGo, _vote));
 
         // walk-ups
         TextBox who = new() { PlaceholderText = "Viewer's name", Width = 170, MaxLength = 25 }, hello = new() { PlaceholderText = "Say in chat, like: {user} is here!", Width = 250, MaxLength = 200 }; AutomationProperties.SetName(who, "Viewer's name"); AutomationProperties.SetName(hello, "Say in chat");
@@ -59,6 +64,9 @@ public sealed class CrowdPage : Page
         WrapPanel walk = new() { Children = { Named("Who can pick their own with !walkup", Pick("Who can pick their own", [("off", "Nobody, only me"), ("vips", "VIPs"), ("subs", "Subs and VIPs"), ("everyone", "Everyone")], d.WalkPick, v => d.WalkPick = v)), Named("Longest it plays", Pick("Longest it plays", [("5", "5 seconds"), ("8", "8 seconds"), ("15", "15 seconds")], d.WalkSeconds, v => d.WalkSeconds = v)) } };
         ToggleSwitch on = Switch("Play walk-ups", d.WalkUps, v => d.WalkUps = v); on.Margin = new Thickness(0, 10, 0, 2);
         all.Children.Add(Card("Walk-up music", "Like a fighter coming to the ring. The first time someone chats in a stream, their own sound plays from your soundboard and the music steps back for it.", on, walk, form, _note, _people));
+
+        ToggleSwitch shout = new() { Content = "Celebrate streaks in chat and on stream", IsChecked = Fans.Data.Shout, Margin = new Thickness(0, 10, 0, 0) }; shout.Click += (_, _) => { Fans.Data.Shout = shout.IsChecked == true; Fans.Save(); };
+        all.Children.Add(Card("Your regulars", "Who keeps coming back, how many streams in a row, and what they did in the games. Viewers type !me for their own card and !regulars for the top five. It's only kept on this PC.", shout, _fans));
 
         all.Children.Add(Card("What your chat loves", "Streamify notices how lively chat gets during each song and what people say about it. The co-host's DJ plays the loved ones more often. It needs a few streams to get good.", _songs));
 
@@ -91,6 +99,15 @@ public sealed class CrowdPage : Page
         _fight.Content = Boss.On ? "Call it off" : "Start a boss fight"; _boss.Text = Boss.Status.Length > 0 ? Boss.Status : d.BossWins > 0 ? $"Chat has beaten {d.BossWins} boss{(d.BossWins == 1 ? "" : "es")} so far." : ""; _boss.Visibility = _boss.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
+
+        _vote.Text = NextVote.Said; _vote.Visibility = _vote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; _voteGo.IsEnabled = !NextVote.On;
+        _fans.Children.Clear(); List<Fan> fans = Fans.Top(10);
+        if (fans.Count == 0) _fans.Children.Add(CountersPage.Text("Nobody yet. It starts counting with your next stream.", 13));
+        foreach (Fan f in fans)
+        {
+            TextBlock t = CountersPage.Text("", 14); t.Margin = new Thickness(0, 3, 0, 3); t.TextTrimming = TextTrimming.CharacterEllipsis; t.TextWrapping = TextWrapping.NoWrap;
+            t.Inlines.Add(new System.Windows.Documents.Run(f.Name) { FontWeight = FontWeights.SemiBold }); t.Inlines.Add(new System.Windows.Documents.Run("   " + Fans.Card(f)) { FontSize = 13 }); _fans.Children.Add(t);
+        }
 
         _people.Children.Clear();
         foreach (WalkUp w in d.People.OrderBy(p => p.User, StringComparer.OrdinalIgnoreCase))

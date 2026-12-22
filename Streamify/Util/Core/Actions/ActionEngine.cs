@@ -140,6 +140,7 @@ namespace Streamify.Util.Core.Actions
                 case "raid": return int.TryParse(a.GetValueOrDefault("viewers"), out int v) && v >= Min();
                 case "giftsub": return int.TryParse(a.GetValueOrDefault("count"), out int c) && c >= Min();
                 case "resub": return int.TryParse(a.GetValueOrDefault("months"), out int m) && m >= Min();
+                case "voice": return (t.Value ?? "").Split(',').Any(x => string.Equals(Voice.Plain(x), a.GetValueOrDefault("said"), StringComparison.OrdinalIgnoreCase));
                 case "mood": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("mood"), StringComparison.OrdinalIgnoreCase);
                 case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
@@ -269,6 +270,7 @@ namespace Streamify.Util.Core.Actions
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
+                case "vote": await OnUi(() => NextVote.Start()); break;
                 case "boss": await OnUi(() => { Boss.Start(); return true; }); break;
                 case "tune": await OnUi(() => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); return true; }); break;
                 case "stopsounds": await OnUi(() => { Soundboard.Stop(); return true; }); break;

@@ -790,6 +790,7 @@ public partial class OverviewPage
     private void UpdateChecklist()
     {
         UpdateAccountLine();
+        DrawTry();
         if (CardGettingStarted == null || PnlChecklistItems == null)
             return;
 
@@ -846,6 +847,24 @@ public partial class OverviewPage
                 Opacity = item.IsDone ? 0.7 : 1
             });
             PnlChecklistItems.Children.Add(row);
+        }
+    }
+
+    // features they haven't used yet, three at a time
+    private void DrawTry()
+    {
+        if (PnlTry == null) return;
+        List<Discover.Tip> tips = Discover.Next(3); PnlTry.Children.Clear(); CardTry.Visibility = tips.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (Discover.Tip t in tips)
+        {
+            DockPanel row = new() { Margin = new Thickness(0, 12, 0, 0) };
+            Wpf.Ui.Controls.Button go = new() { Content = "Show me", VerticalAlignment = VerticalAlignment.Center }, how = new() { Content = "Guide", Appearance = ControlAppearance.Transparent, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) }, gone = new() { Icon = new SymbolIcon(SymbolRegular.Dismiss16), Appearance = ControlAppearance.Transparent, Padding = new Thickness(6), ToolTip = "Not for me", VerticalAlignment = VerticalAlignment.Center };
+            System.Windows.Automation.AutomationProperties.SetName(go, $"Show me {t.Title}"); System.Windows.Automation.AutomationProperties.SetName(how, $"Guide to {t.Title}"); System.Windows.Automation.AutomationProperties.SetName(gone, $"Hide {t.Title}");
+            go.Click += (_, _) => (Application.Current.MainWindow as ShellWindow)?.Go(t.Page); how.Click += (_, _) => ShellHelper.OpenUrl(Discover.Url(t.Guide)); gone.Click += (_, _) => { Discover.Dismiss(t.Id); DrawTry(); };
+            foreach (Wpf.Ui.Controls.Button b in new[] { gone, how, go }) { DockPanel.SetDock(b, Dock.Right); row.Children.Add(b); }
+            TextBlock name = new() { Text = t.Title, FontWeight = FontWeights.SemiBold, FontSize = 13 }, text = new() { Text = t.Text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 12, 0) };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush"); text.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+            row.Children.Add(new StackPanel { Children = { name, text } }); PnlTry.Children.Add(row);
         }
     }
 

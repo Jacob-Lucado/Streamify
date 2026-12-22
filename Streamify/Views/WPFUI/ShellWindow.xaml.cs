@@ -1913,7 +1913,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private async void BtnTourNext_OnClick(object sender, RoutedEventArgs e)
     {
-        if (_tourStep >= 6)
+        if (_tourStep >= LastTourStep)
         {
             EndSetupTour();
             return;
@@ -1935,12 +1935,16 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         Pages.OverviewPage.RefreshChecklist();
     }
 
+    // the accounts and requests first, then the features from Discover, then the overlays
+    private static readonly List<Discover.Tip> TourTips = Discover.All.Where(t => t.InTour).ToList();
+    private static int LastTourStep => 6 + TourTips.Count;
+
     private async Task ShowTourStepAsync()
     {
         if (BtnTourBack != null)
             BtnTourBack.Visibility = _tourStep > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (BtnTourNext != null)
-            BtnTourNext.Content = _tourStep >= 6
+            BtnTourNext.Content = _tourStep >= LastTourStep
                 ? Loc("setup_finish", "Finish")
                 : Loc("setup_next", "Next");
 
@@ -1984,6 +1988,11 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
                 TxtTourTitle.Text = Loc("setup_tour_output_title", "Output and widget");
                 TxtTourBody.Text = Loc("setup_tour_output_body",
                     "Point OBS at Streamify.txt here, or use a Browser source with a widget URL from Tools → Widget gallery.");
+                break;
+            case int n when n - 6 < TourTips.Count:
+                RootNavigationView.Navigate(TourTips[n - 6].Page);
+                TxtTourTitle.Text = TourTips[n - 6].Title;
+                TxtTourBody.Text = TourTips[n - 6].Text;
                 break;
             default:
                 RootNavigationView.Navigate(typeof(Pages.OverviewPage));
