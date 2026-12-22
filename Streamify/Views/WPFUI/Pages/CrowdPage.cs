@@ -22,6 +22,7 @@ public sealed class CrowdPage : Page
     private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
     private readonly TextBlock _boss = CountersPage.Text("", 13, bold: true), _stage = CountersPage.Text("", 12, dim: true); private readonly Button _fight = new() { Appearance = ControlAppearance.Primary };
     private readonly TextBlock _bingo = CountersPage.Text("", 13, bold: true); private readonly Button _bingoGo = new() { Appearance = ControlAppearance.Primary }; private readonly System.Windows.Controls.Primitives.UniformGrid _cells = new() { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; private string _cellsNow = "";
+    private readonly TextBlock _sing = CountersPage.Text("", 13, bold: true), _bet = CountersPage.Text("", 13, bold: true); private readonly Button _singGo = new() { Appearance = ControlAppearance.Primary, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _aux = CountersPage.Text("", 13, bold: true), _cup = CountersPage.Text("", 13, bold: true); private readonly Button _auxGo = new() { Appearance = ControlAppearance.Primary }, _cupGo = new() { Appearance = ControlAppearance.Primary, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly WrapPanel _jump = new() { Margin = new Thickness(0, 0, 0, 8) };
     private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
@@ -64,6 +65,14 @@ public sealed class CrowdPage : Page
         // the aux
         _auxGo.Click += (_, _) => { if (Aux.On) Aux.Stop(); else Aux.Start(); }; Button next = new() { Content = "Pass it on", Margin = new Thickness(8, 0, 0, 0) }; next.Click += (_, _) => Aux.Give(); _aux.Margin = new Thickness(0, 10, 0, 0); ToggleSwitch boo = Switch("Chat can end a song early", d.AuxBoo, v => d.AuxBoo = v); boo.Margin = new Thickness(0, 12, 0, 12);
         all.Children.Add(Card("Pass the aux", "One viewer at a time picks the music. Viewers type !aux to get in the hat, and whoever comes out sends a song. While it plays, chat types keep or pass. If they like it, that viewer gets another one.", new WrapPanel { Children = { Named("Most songs in a row", Pick("Most songs in a row", [("1", "1"), ("2", "2"), ("3", "3"), ("5", "5")], d.AuxSongs, v => d.AuxSongs = v)) } }, boo, new WrapPanel { Children = { _auxGo, next } }, _aux));
+
+        // karaoke
+        _singGo.Click += (_, _) => { if (Karaoke.On) Karaoke.Stop(); else Karaoke.Start(); }; _sing.Margin = new Thickness(0, 10, 0, 0); _singGo.Margin = new Thickness(0, 12, 0, 0);
+        all.Children.Add(Card("Karaoke night", "The lyrics go up big on stream, and every line you sing counts. It measures when you sing, not whether you hit the notes. Chat types clap for bonus points. Use headphones, so your microphone hears you and not the song. Needs a song with synced lyrics.", _singGo, _sing));
+
+        // hit or miss
+        ToggleSwitch hm = new() { Content = "Chat bets on every song", IsChecked = d.HitMiss, Margin = new Thickness(0, 12, 0, 0) }; hm.Click += (_, _) => HitOrMiss.Set(hm.IsChecked == true); _bet.Margin = new Thickness(0, 10, 0, 0);
+        all.Children.Add(Card("Hit or miss", "When a song starts, viewers type !hit or !miss and how many coins. If chat gets lively and says nice things, it's a hit. Everyone starts with 500 play coins, and a right call doubles the bet. Coins can't be bought and aren't worth anything.", hm, _bet));
 
         // the bracket
         _cupGo.Click += async (_, _) => { if (Cup.On) Cup.Stop(); else { _cupGo.IsEnabled = false; try { await Cup.StartAsync(); } finally { _cupGo.IsEnabled = true; } } }; _cup.Margin = new Thickness(0, 10, 0, 0); _cupGo.Margin = new Thickness(0, 12, 0, 0);
@@ -117,12 +126,14 @@ public sealed class CrowdPage : Page
     private void Draw()
     {
         CrowdFile d = Crowd.Data;
-        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: the quiz, votes, the aux, the bracket, dedications, bingo, walk-ups and the boss.";
+        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: the quiz, votes, the aux, the bracket, karaoke, bets, dedications, bingo, walk-ups and the boss.";
         _fight.Content = Boss.On ? "Call it off" : "Start a boss fight"; _boss.Text = Boss.Status.Length > 0 ? Boss.Status : d.BossWins > 0 ? $"Chat has beaten {d.BossWins} boss{(d.BossWins == 1 ? "" : "es")} so far." : ""; _boss.Visibility = _boss.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
 
         _vote.Text = NextVote.Said; _vote.Visibility = _vote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; _voteGo.IsEnabled = !NextVote.On;
+        _singGo.Content = Karaoke.On ? "End karaoke" : "Start singing"; string sang = string.Join(", ", d.Sang.OrderByDescending(x => x.Value).Take(3).Select(x => $"{x.Key} ({x.Value})")); _sing.Text = Karaoke.On ? Karaoke.Said : Karaoke.Said is { Length: > 0 } no ? no : sang.Length > 0 ? $"Your best: {sang}." : ""; _sing.Visibility = _sing.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        List<Fan> rich = Fans.Data.People.Values.Where(f => f.Purse).OrderByDescending(f => f.Coins).Take(3).ToList(); _bet.Text = HitOrMiss.On && HitOrMiss.Said.Length > 0 ? HitOrMiss.Said : rich.Count > 0 ? $"Richest: {string.Join(", ", rich.Select(f => $"{f.Name} ({f.Coins:N0})"))}." : ""; _bet.Visibility = _bet.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _auxGo.Content = Aux.On ? "Take it back" : "Start"; _aux.Text = Aux.Said; _aux.Visibility = _aux.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _cupGo.Content = Cup.On ? "Call it off" : "Start a bracket"; string champs = string.Join(", ", d.CupWins.OrderByDescending(x => x.Value).Take(3).Select(x => x.Value > 1 ? $"{x.Key} ({x.Value} wins)" : x.Key)); _cup.Text = Cup.Said.Length > 0 ? Cup.Said : champs.Length > 0 ? $"Champions: {champs}." : ""; _cup.Visibility = _cup.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         DrawBingo();

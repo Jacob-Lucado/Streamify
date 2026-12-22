@@ -54,6 +54,9 @@ namespace Streamify.Util.Core
             return (L(i - 1), i < 0 ? "♪" : L(i), L(i + 1), null);
         }
 
+        /// <summary>Every line with its time, once Current has found them.</summary>
+        public static List<(int At, string Text)> Timed() => _key == $"{GlobalObjects.CurrentSong?.SongId}|{GlobalObjects.CurrentSong?.Title}" ? _lines : [];
+
         private static async Task LoadAsync(string key)
         {
             _loading = true;

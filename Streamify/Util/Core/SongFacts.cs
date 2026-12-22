@@ -58,6 +58,9 @@ namespace Streamify.Util.Core
             finally { One.Release(); }
         }
 
+        /// <summary>The genre, when it's already known. Never asks.</summary>
+        public static string GenreOf(string artist, string title) { string k = QueueRules.Key(artist, title); lock (Gate) return k.Length > 0 && All.TryGetValue(k, out Facts f) ? f.Genre ?? "" : ""; }
+
         internal static Facts Read(JArray hits, string key)
         {
             string[] want = key.Split('|');

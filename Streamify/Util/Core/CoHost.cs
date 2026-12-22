@@ -38,6 +38,8 @@ namespace Streamify.Util.Core
 
         /// <summary>Marks the moment by itself when chat goes wild.</summary>
         public bool AutoMark { get; set; } = true;
+        /// <summary>Says in chat what happened the last time a song played.</summary>
+        public bool Memories { get; set; }
         /// <summary>Also saves the OBS replay buffer for every mark.</summary>
         public bool Replay { get; set; }
         public bool ModsMark { get; set; } = true;
@@ -77,7 +79,7 @@ namespace Streamify.Util.Core
         public static void Start()
         {
             if (_tick != null) return;
-            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Crowd.Tick(); Follow.Tick(); Dj.Tick(); }; _tick.Start();
+            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Crowd.Tick(); Follow.Tick(); Plan.Tick(); Memories.Tick(); Dj.Tick(); }; _tick.Start();
             // a new sound, counter, list or Action can be said right away
             _soon = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) }; _soon.Tick += (_, _) => { _soon.Stop(); Voice.Apply(); };
             void Soon() { if (Current.Voice) Application.Current?.Dispatcher.BeginInvoke(() => { _soon.Stop(); _soon.Start(); }); }
@@ -164,11 +166,11 @@ namespace Streamify.Util.Core
         private static readonly List<string> Lately = [];
         public static string Said { get; private set; } = "";
 
-        public static string ListFor(string mood) => Follow.Active is { List.Length: > 0 } r ? r.List : mood switch { "hype" => CoHost.Current.Hype, "calm" => CoHost.Current.Calm, _ => CoHost.Current.Steady } ?? "";
+        public static string ListFor(string mood) => Plan.HasMusic ? Plan.Now.List : Follow.Active is { List.Length: > 0 } r ? r.List : mood switch { "hype" => CoHost.Current.Hype, "calm" => CoHost.Current.Calm, _ => CoHost.Current.Steady } ?? "";
 
         public static void Tick()
         {
-            if (!CoHost.Current.Dj || _busy || !QueueAdd.Supported) return;
+            if (!CoHost.Current.Dj && !Plan.HasMusic || _busy || !QueueAdd.Supported) return;
             TrackInfo s = GlobalObjects.CurrentSong;
             if (string.IsNullOrWhiteSpace(s?.Title) || s.DurationTotal <= 0) return;
             string key = $"{s.Artists}|{s.Title}"; int left = s.DurationTotal - LyricsService.PositionMs();
@@ -181,15 +183,16 @@ namespace Streamify.Util.Core
             if (vote && list.Length > 0 && left > 25_000 && NextVote.Start(Math.Min(30, left / 1000 - 14))) return;
             if (list.Length > 0) _ = QueueFrom(list, Why());
         }
-        private static string Why() => Follow.Active is { List.Length: > 0 } r ? r.Kind == "scene" ? $"The {r.Name} scene is live" : $"{r.Name} is open" : $"The room is {Room.Mood}";
+        private static string Why() => Plan.HasMusic ? $"{Plan.Now.Name} is on" : Follow.Active is { List.Length: > 0 } r ? r.Kind == "scene" ? $"The {r.Name} scene is live" : $"{r.Name} is open" : $"The room is {Room.Mood}";
 
         /// <summary>A game opened or a scene went live that wants its music now. Someone's request never gets skipped for it.</summary>
-        public static async Task SwitchTo(MusicRule r)
+        public static async Task SwitchTo(MusicRule r, bool plan = false)
         {
+            if (Plan.HasMusic && !plan) return; // the plan decides
             if (_busy || !QueueAdd.Supported || NameTune.On || NextVote.On || !PlayerControls.LooksPlaying || GlobalObjects.ReqList.Count > 0) return;
             if (!await QueueFrom(r.List, Why())) return;
             await Task.Delay(1500); // players need a moment before the new song is next in line
-            if (ReferenceEquals(Follow.Active, r)) await PlayerControls.SkipAsync();
+            if (plan ? Plan.Now?.List == r.List : ReferenceEquals(Follow.Active, r)) await PlayerControls.SkipAsync();
         }
 
         /// <summary>Songs that could come next from a list, without the last few.</summary>
@@ -341,10 +344,10 @@ namespace Streamify.Util.Core
         // ----- saving and sharing -----
         public static void Save() { if (Now != null) Write(_file, Now); }
         private static void Write(string file, StreamLog log) { try { Directory.CreateDirectory(Folder); File.WriteAllText(file, JsonConvert.SerializeObject(log, Formatting.Indented)); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't save the stream log: {ex.Message}"); } }
-        public static List<(string File, StreamLog Log)> Past()
+        public static List<(string File, StreamLog Log)> Past(int most = 30)
         {
             List<(string, StreamLog)> l = [];
-            try { if (Directory.Exists(Folder)) foreach (string f in Directory.GetFiles(Folder, "*.json").OrderByDescending(f => f, StringComparer.Ordinal).Take(30)) { try { if (JsonConvert.DeserializeObject<StreamLog>(File.ReadAllText(f)) is { Items: not null } log) l.Add((f, log)); } catch { } } } catch { }
+            try { if (Directory.Exists(Folder)) foreach (string f in Directory.GetFiles(Folder, "*.json").OrderByDescending(f => f, StringComparer.Ordinal).Take(most)) { try { if (JsonConvert.DeserializeObject<StreamLog>(File.ReadAllText(f)) is { Items: not null } log) l.Add((f, log)); } catch { } } } catch { }
             return l;
         }
 

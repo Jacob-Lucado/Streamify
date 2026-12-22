@@ -21,6 +21,7 @@ public sealed class CoHostPage : Page
     private readonly RoomLine _line = new() { Height = 74, Margin = new Thickness(0, 10, 0, 0) };
     private readonly TextBlock _mood = CountersPage.Text("", 24, bold: true), _rate = CountersPage.Text("", 12, dim: true), _dj = CountersPage.Text("", 12, dim: true), _voice = CountersPage.Text("", 12, dim: true), _heard = CountersPage.Text("", 13);
     private readonly StackPanel _moments = new(), _lists = new();
+    private readonly WrapPanel _parts = new() { Margin = new Thickness(0, 12, 0, 0) }; private readonly TextBlock _planNow = CountersPage.Text("", 13, bold: true); private readonly Button _planNext = new() { Appearance = ControlAppearance.Primary }, _planEnd = new() { Content = "End the plan", Margin = new Thickness(8, 0, 0, 0) }; private readonly System.Windows.Threading.DispatcherTimer _planTick = new() { Interval = TimeSpan.FromSeconds(1) };
     private StreamLog _shown; // an older stream, or null for the one that's on
     private string _listsNow;
 
@@ -37,6 +38,10 @@ public sealed class CoHostPage : Page
         StackPanel dj = new() { Children = { Switch("Let the co-host pick songs by mood", s.Dj, v => { s.Dj = v; CoHost.Save(); }), Gap(CountersPage.Text("Near the end of a song it adds one from your favorites that fits how chat feels. Song requests always go first.", 12, dim: true), 4, 4), _lists, _rules, Gap(Switch("Let chat vote between three", s.Vote, v => { s.Vote = v; CoHost.Save(); }, "Chat types 1, 2 or 3. The Crowd stage overlay shows it on stream"), 12), Gap(_dj, 10) } };
         all.Children.Add(Two(Card(room), Card(dj)));
 
+        // the plan
+        Button edit = new() { Content = "Edit the plan", Icon = new SymbolIcon(SymbolRegular.Edit24), Margin = new Thickness(8, 0, 0, 0) }; edit.Click += (_, _) => { new PlanWindow { Owner = Window.GetWindow(this) }.ShowDialog(); Session.Set("plan.seen", "1"); }; _planEnd.Click += (_, _) => Plan.Stop(); _planNext.Click += async (_, _) => { _planNext.IsEnabled = false; try { await Plan.Next(); } finally { _planNext.IsEnabled = true; } };
+        all.Children.Add(Card(new StackPanel { Children = { Head("Stream plan"), CountersPage.Text("The parts of your stream, in order. One press changes the music, the OBS scene, the timer and song requests together.", 12, dim: true), _parts, Gap(_planNow, 10), Gap(new WrapPanel { Children = { _planNext, _planEnd, edit } }, 12), Gap(Switch("Start it when I go live", Plan.Data.OnLive, v => { Plan.Data.OnLive = v; Plan.Save(); }), 12) } }));
+
         // voice
         Wpf.Ui.Controls.TextBox wake = new() { Text = s.Wake, Width = 180, MaxLength = 30, PlaceholderText = "Streamify" }; AutomationProperties.SetName(wake, "The word it listens for");
         wake.LostFocus += (_, _) => { string w = Voice.Plain(wake.Text); wake.Text = w.Length > 1 ? w : "Streamify"; if (s.Wake != wake.Text) { s.Wake = wake.Text; CoHost.Save(); } };
@@ -50,14 +55,21 @@ public sealed class CoHostPage : Page
         // moments
         Button mark = new() { Content = "Mark this moment", Icon = new SymbolIcon(SymbolRegular.Pin24), Appearance = ControlAppearance.Primary }; ToggleSwitch poster = Switch("Tell me when a stream's poster is ready", s.Poster, v => { s.Poster = v; CoHost.Save(); }); mark.Click += (_, _) => { _shown = null; Moments.Mark("Marked by hand"); };
         StackPanel keep = new() { Children = { Head("Moments"), CountersPage.Text("Every song and every highlight of the stream, with the time it happened. Afterward, paste it under your video as YouTube chapters.", 12, dim: true),
-            Gap(Switch("Mark it by itself when chat goes wild", s.AutoMark, v => { s.AutoMark = v; CoHost.Save(); }), 10), Gap(Switch("Mods can type !moment", s.ModsMark, v => { s.ModsMark = v; CoHost.Save(); }), 8),
+            Gap(Switch("Mark it by itself when chat goes wild", s.AutoMark, v => { s.AutoMark = v; CoHost.Save(); }), 10), Gap(Switch("Bring back memories in chat", s.Memories, v => { s.Memories = v; CoHost.Save(); }, "When a song comes on, chat hears what happened the last time it played"), 8), Gap(Switch("Mods can type !moment", s.ModsMark, v => { s.ModsMark = v; CoHost.Save(); }), 8),
             Gap(Switch("Save the OBS replay for each one", s.Replay, v => { s.Replay = v; CoHost.Save(); }, "Needs OBS connected on the Actions page, with the replay buffer running"), 8), Gap(poster, 8), Gap(new WrapPanel { Children = { mark } }, 12), _moments } };
         all.Children.Add(Card(keep));
 
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
-        Loaded += (_, _) => { Room.Changed += OnRoom; Voice.Changed += OnVoice; Moments.Changed += DrawMoments; Favorites.Changed += DrawLists; Follow.Changed += DrawRules; _listsNow = null; DrawLists(); DrawRules(); OnRoom(); OnVoice(); DrawMoments(); };
-        Unloaded += (_, _) => { Room.Changed -= OnRoom; Voice.Changed -= OnVoice; Moments.Changed -= DrawMoments; Favorites.Changed -= DrawLists; Follow.Changed -= DrawRules; };
+        Loaded += (_, _) => { Room.Changed += OnRoom; Voice.Changed += OnVoice; Moments.Changed += DrawMoments; Favorites.Changed += DrawLists; Follow.Changed += DrawRules; Plan.Changed += DrawPlan; _planTick.Tick += PlanTime; _planTick.Start(); DrawPlan(); _listsNow = null; DrawLists(); DrawRules(); OnRoom(); OnVoice(); DrawMoments(); };
+        Unloaded += (_, _) => { Room.Changed -= OnRoom; Voice.Changed -= OnVoice; Moments.Changed -= DrawMoments; Favorites.Changed -= DrawLists; Follow.Changed -= DrawRules; Plan.Changed -= DrawPlan; _planTick.Tick -= PlanTime; _planTick.Stop(); };
     }
+
+    private void DrawPlan()
+    {
+        _parts.Children.Clear(); for (int i = 0; i < Plan.Data.Parts.Count; i++) { int n = i; Button b = new() { Content = Plan.Data.Parts[i].Name, Margin = new Thickness(0, 0, 6, 6), Appearance = i == Plan.Data.At ? ControlAppearance.Primary : ControlAppearance.Secondary }; AutomationProperties.SetName(b, $"Go to {Plan.Data.Parts[i].Name}{(i == Plan.Data.At ? ", on now" : "")}"); b.Click += (_, _) => _ = Plan.Go(n); _parts.Children.Add(b); }
+        Part next = Plan.Data.Parts.ElementAtOrDefault(Plan.Data.At + 1); _planNext.Content = Plan.Now == null ? "Start the stream" : next != null ? $"Next: {next.Name}" : "Finish"; _planNext.IsEnabled = Plan.Data.Parts.Count > 0; _planEnd.Visibility = Plan.Now != null ? Visibility.Visible : Visibility.Collapsed; PlanTime(null, null);
+    }
+    private void PlanTime(object sender, EventArgs e) { _planNow.Text = Plan.Now is not { } p ? "" : Plan.Problem.Length > 0 ? Plan.Problem : Plan.Left is { } l ? l > TimeSpan.Zero ? $"{p.Name}, {(int)l.TotalMinutes}:{l:ss} left." : $"{p.Name}, time's up." : $"{p.Name} is on."; _planNow.Visibility = _planNow.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; }
 
     // ----- small pieces -----
     private static TextBlock Head(string t) => CountersPage.Text(t, 15, bold: true);

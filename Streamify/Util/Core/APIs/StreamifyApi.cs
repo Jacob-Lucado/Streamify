@@ -53,6 +53,12 @@ namespace Streamify.Util.Core.APIs
         /// <summary>What's happening on the Crowd page, for its overlay. Null when nobody's signed in.</summary>
         public static Task<string> PostCrowdAsync(string body) => ApiClient.PostIfSignedIn("crowd", body);
 
+        /// <summary>The queue and the streamer's own songs, for the request page.</summary>
+        public static Task<string> PostPageAsync(string body) => ApiClient.PostIfSignedIn("page", body);
+
+        /// <summary>Turns the viewers' music page on or off.</summary>
+        public static Task<string> OpenPageAsync(bool on) => ApiClient.PostIfSignedIn("page/open", on ? "{\"on\":true}" : "{\"on\":false}");
+
         /// <summary>Song requests viewers sent from the web request page since the last check (they're handed out once).</summary>
         public static Task<string> TakeWebRequestsAsync() => ApiClient.Post("webrequests/take", "{}");
 

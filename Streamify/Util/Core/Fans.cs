@@ -28,6 +28,10 @@ namespace Streamify.Util.Core
         public int Requests { get; set; }
         /// <summary>Songs they played while they had the aux.</summary>
         public int Aux { get; set; }
+        /// <summary>Play coins for hit or miss. Purse says whether they got their first ones.</summary>
+        public int Coins { get; set; } public bool Purse { get; set; }
+        /// <summary>The artists and genres of their last requests.</summary>
+        public List<string> Asked { get; set; } = []; public List<string> Genres { get; set; } = [];
         [JsonIgnore] public string Rank => Streams >= 100 ? "Legend" : Streams >= 60 ? "Headliner" : Streams >= 30 ? "Roadie" : Streams >= 15 ? "Front row" : Streams >= 5 ? "Regular" : "New face";
     }
 

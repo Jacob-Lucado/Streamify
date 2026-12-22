@@ -69,6 +69,8 @@ namespace Streamify.Views.WPFUI
             Page("Lights", SymbolRegular.Lightbulb24, typeof(LightsPage), "wled hue govee room color led beat");
             l.Add(new(Aux.On ? "Take the aux back" : "Pass the aux", "Crowd", SymbolRegular.PlugConnected24, "viewer dj", () => { if (Aux.On) Aux.Stop(); else Aux.Start(); })); l.Add(new("Start a song bracket", "Crowd", SymbolRegular.Trophy24, "tournament versus battle", () => _ = Cup.StartAsync()));
             l.Add(new("Queue rules and themes", "Window", SymbolRegular.ArrowSort20, "turns repeat theme hour dedication skip line bits explicit clean", () => new QueueRulesWindow { Owner = shell }.ShowDialog())); l.Add(new("Your year in music", "Window", SymbolRegular.CalendarStar24, "recap wrapped top songs poster", () => _ = RecapWindow.OpenAsync(shell)));
+            l.Add(new(Karaoke.On ? "End karaoke" : "Start karaoke", "Crowd", SymbolRegular.Mic24, "sing lyrics score", () => { if (Karaoke.On) Karaoke.Stop(); else Karaoke.Start(); })); l.Add(new(HitOrMiss.On ? "Turn off hit or miss" : "Turn on hit or miss", "Crowd", SymbolRegular.Money24, "bets coins", () => HitOrMiss.Set(!HitOrMiss.On)));
+            for (int i = 0; i < Plan.Data.Parts.Count; i++) { int n = i; l.Add(new(Plan.Data.Parts[i].Name, "Stream plan", SymbolRegular.NextFrame24, "part segment", () => _ = Plan.Go(n))); }
             Page("Videos", SymbolRegular.Video24, typeof(VideosPage), "youtube video requests screen watch");
             Page("Counters", SymbolRegular.NumberSymbol24, typeof(CountersPage), "deaths wins timer countdown stopwatch starting soon");
             foreach (Counter c in Counters.Data.Counters) l.Add(new($"{c.Name} up", "Counter", SymbolRegular.NumberSymbol24, "add plus", () => Counters.Add(c, c.Step)));
