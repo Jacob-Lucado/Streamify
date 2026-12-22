@@ -98,9 +98,10 @@ namespace Streamify.Util.Core.Actions
             Fire("keyword", args);
             if (message.StartsWith("!")) Fire("command", args);
             Soundboard.OnChat(user, message, sub, vip, mod, broadcaster);
+            Counters.OnChat(user, message, mod, broadcaster);
         }
 
-        public static void OnStreamOnline() { _live = true; lock (ChattedThisStream) ChattedThisStream.Clear(); AddFeed("🔴", "Stream went live"); Fire("online", new()); }
+        public static void OnStreamOnline() { _live = true; lock (ChattedThisStream) ChattedThisStream.Clear(); AddFeed("🔴", "Stream went live"); Counters.OnLive(); Fire("online", new()); }
         public static void OnStreamOffline() { _live = false; AddFeed("⚫", "Stream ended"); Fire("offline", new()); }
         public static void OnSongChanged() => Fire("song", new());
 
@@ -136,6 +137,7 @@ namespace Streamify.Util.Core.Actions
                 case "raid": return int.TryParse(a.GetValueOrDefault("viewers"), out int v) && v >= Min();
                 case "giftsub": return int.TryParse(a.GetValueOrDefault("count"), out int c) && c >= Min();
                 case "resub": return int.TryParse(a.GetValueOrDefault("months"), out int m) && m >= Min();
+                case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
                 case "hotkey": return string.Equals(Hotkeys.Normalize(t.Value), a.GetValueOrDefault("hotkey"), StringComparison.OrdinalIgnoreCase);
                 case "websocket": return true;
@@ -194,7 +196,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {
@@ -215,6 +217,8 @@ namespace Streamify.Util.Core.Actions
                         var r = Regex.Match(arg, @"^(-?\d+)-(-?\d+)$");
                         return r.Success ? Rng.Next(int.Parse(r.Groups[1].Value), int.Parse(r.Groups[2].Value) + 1).ToString() : Rng.Next(1, 101).ToString();
                     case "global": return Data.Globals.GetValueOrDefault(arg, "");
+                    case "counter": return Counters.Find(arg)?.Value.ToString("N0") ?? "";
+                    case "timer" when arg.Length > 0: return Counters.FindClock(arg)?.Time ?? "";
                     default:
                         foreach (var kv in a) if (kv.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) return kv.Value ?? "";
                         return m.Value;
@@ -248,6 +252,18 @@ namespace Streamify.Util.Core.Actions
                 case "playpause": await WebServer.RunCommandAsync("play_pause"); break;
                 case "volume": await WebServer.RunCommandAsync("vol_set", new JObject { ["value"] = Math.Clamp(N(A, 50), 0, 100) }); break;
                 case "queue": if (A.Length > 0) await WebServer.RunCommandAsync("queue_add", new JObject { ["track"] = A, ["requester"] = a.GetValueOrDefault("user", "Actions") }); break;
+                case "favorite":
+                    {
+                        SavedSong pick = await OnUi(() => Favorites.In(A).Where(QueueAdd.CanAdd).OrderBy(_ => Rng.Next()).FirstOrDefault());
+                        if (pick != null) await await OnUi(() => QueueAdd.AddAsync(pick));
+                        break;
+                    }
+                case "fade": await await OnUi(() => MusicTools.FadeAsync()); break;
+                case "requests": { string how = A.Trim().ToLowerInvariant(); await WebServer.RunCommandAsync(how is "open" or "on" || (how is not ("close" or "off") && !PlayerControls.RequestsOpen) ? "sr_enable" : "sr_disable"); break; }
+                case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
+                case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
+                case "stopsounds": await OnUi(() => { Soundboard.Stop(); return true; }); break;
+                case "popup": await OnUi(() => { Views.WPFUI.PopUpWindow.Show("Streamify", A, B ?? "", null); return true; }); break;
                 case "obsscene": await Obs.Scene(A); break;
                 case "obssource": await Obs.Source(A, B, string.IsNullOrWhiteSpace(C) ? "toggle" : C.Trim().ToLowerInvariant()); break;
                 case "obstext": await Obs.Text(A, B); break;
@@ -298,6 +314,8 @@ namespace Streamify.Util.Core.Actions
             }
             return true;
         }
+
+        private static async Task<T> OnUi<T>(Func<T> f) => await Application.Current.Dispatcher.InvokeAsync(f);
 
         private static string Clip(string s, int n = 480) => s.Length <= n ? s : s[..(n - 1)] + "…";
 
@@ -430,14 +448,14 @@ namespace Streamify.Util.Core.Actions
                     _src = new HwndSource(new HwndSourceParameters("StreamifyHotkeys") { Width = 0, Height = 0, WindowStyle = 0 });
                     _src.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
                     {
-                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); Shortcuts.Press(combo); Soundboard.Press(combo); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
+                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); Shortcuts.Press(combo); Soundboard.Press(combo); Counters.Press(combo); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
                         return IntPtr.Zero;
                     });
                 }
                 foreach (int id in Ids.Keys) UnregisterHotKey(_src.Handle, id);
                 Ids.Clear();
                 int next = 0x5300;
-                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Concat(Shortcuts.Combos).Concat(Soundboard.Combos).Distinct())
+                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Concat(Shortcuts.Combos).Concat(Soundboard.Combos).Concat(Counters.Combos).Distinct())
                 {
                     uint mods = 0x4000; // MOD_NOREPEAT
                     if (combo.Contains("Ctrl+")) mods |= 2; if (combo.Contains("Alt+")) mods |= 1; if (combo.Contains("Shift+")) mods |= 4; if (combo.Contains("Win+")) mods |= 8;

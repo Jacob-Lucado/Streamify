@@ -20,6 +20,8 @@ namespace Streamify.Util.Core
         public string Url { get; set; } = "";
         public string Cover { get; set; } = "";
         public DateTime Added { get; set; } = DateTime.Now;
+        /// <summary>The lists it's on, like "Chill" or "Starting soon".</summary>
+        public List<string> Lists { get; set; } = [];
 
         [JsonIgnore]
         public string Source => Url.Contains("soundcloud.com", StringComparison.OrdinalIgnoreCase) ? "SoundCloud"
@@ -52,7 +54,7 @@ namespace Streamify.Util.Core
                 }
                 _list ??= [];
                 _list.RemoveAll(s => s == null || string.IsNullOrWhiteSpace(s.Title));
-                foreach (SavedSong s in _list) { s.Artist ??= ""; s.Url ??= ""; s.Cover ??= ""; }
+                foreach (SavedSong s in _list) { s.Artist ??= ""; s.Url ??= ""; s.Cover ??= ""; s.Lists ??= []; }
                 return _list;
             }
         }
@@ -71,6 +73,22 @@ namespace Streamify.Util.Core
         }
 
         public static void Remove(string title, string artist) { if (All.RemoveAll(s => Same(s, title, artist)) > 0) Save(); }
+
+        public static List<string> Lists => All.SelectMany(s => s.Lists).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(l => l, StringComparer.CurrentCultureIgnoreCase).ToList();
+        /// <summary>The songs on a list, or all of them when there's no name.</summary>
+        public static List<SavedSong> In(string list) => string.IsNullOrWhiteSpace(list) ? All.ToList() : All.Where(s => s.Lists.Contains(list.Trim(), StringComparer.OrdinalIgnoreCase)).ToList();
+        public static void Put(SavedSong song, string list, bool on)
+        {
+            song.Lists.RemoveAll(l => l.Equals(list, StringComparison.OrdinalIgnoreCase));
+            if (on) song.Lists.Add(list);
+            Save();
+        }
+        /// <summary>Gives a list another name. Without one the list goes, and its songs stay in favorites.</summary>
+        public static void RenameList(string list, string name)
+        {
+            foreach (SavedSong s in In(list)) { s.Lists.RemoveAll(l => l.Equals(list, StringComparison.OrdinalIgnoreCase) || l.Equals(name, StringComparison.OrdinalIgnoreCase)); if (!string.IsNullOrWhiteSpace(name)) s.Lists.Add(name); }
+            Save();
+        }
 
         /// <summary>The heart button: keeps the song that's on, or lets it go again.</summary>
         public static void ToggleCurrent()

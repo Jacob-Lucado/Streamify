@@ -16,11 +16,13 @@
             <TextBlock FontSize="28" FontWeight="SemiBold" Text="Favorites" />
             <TextBlock x:Name="TxtCount" Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <ui:TextBox x:Name="Box" AutomationProperties.Name="Search favorites" Icon="{ui:SymbolIcon Search24}" PlaceholderText="Search your favorites" TextChanged="Box_TextChanged" />
                 <ui:Button Grid.Column="1" Margin="8,0,0,0" Click="Keep_Click" Content="Keep this song" Icon="{ui:SymbolIcon Heart24}" ToolTip="Adds the song that's playing" />
                 <ui:Button x:Name="BtnShuffle" Grid.Column="2" Margin="8,0,0,0" Click="Shuffle_Click" Content="Queue 5 at random" Icon="{ui:SymbolIcon ArrowShuffle24}" />
+                <ui:Button x:Name="BtnAll" Grid.Column="3" Margin="8,0,0,0" Click="All_Click" Content="Queue this list" Icon="{ui:SymbolIcon TextBulletListAdd24}" ToolTip="Adds the whole list in order, up to 25 songs" Visibility="Collapsed" />
             </Grid>
+            <WrapPanel x:Name="Tabs" Margin="0,12,0,-6" />
             <TextBlock x:Name="TxtNote" Margin="0,8,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
         </StackPanel>
         <Grid>
@@ -58,6 +60,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
                                 <ui:Button Click="Queue_Click" Content="Add to queue" Icon="{ui:SymbolIcon Add24}" Tag="{Binding}" />
+                                <ui:Button Width="36" Margin="6,0,0,0" Padding="0" AutomationProperties.Name="Put it on a list" Click="Lists_Click" Icon="{ui:SymbolIcon AppsList24}" Tag="{Binding}" ToolTip="Put it on a list" />
                                 <ui:Button Width="36" Margin="6,0,0,0" Padding="0" Click="Open_Click" Icon="{ui:SymbolIcon Open24}" Tag="{Binding}" ToolTip="Open the song's page" />
                                 <ui:Button Width="36" Margin="6,0,0,0" Padding="0" Click="Remove_Click" Icon="{ui:SymbolIcon Dismiss24}" Tag="{Binding}" ToolTip="Take it out of your favorites" />
                             </StackPanel>

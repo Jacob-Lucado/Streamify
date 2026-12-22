@@ -62,6 +62,9 @@ namespace Streamify.Views.WPFUI
             Page("Home", SymbolRegular.Home24, typeof(OverviewPage), "overview now playing lyrics"); Page("Queue", SymbolRegular.List24, typeof(QueuePage), "requests up next");
             Page("Favorites", SymbolRegular.Heart24, typeof(FavoritesPage), "liked songs heart kept");
             Page("Soundboard", SymbolRegular.GridDots24, typeof(SoundboardPage), "sounds pads effects");
+            Page("Counters", SymbolRegular.NumberSymbol24, typeof(CountersPage), "deaths wins timer countdown stopwatch starting soon");
+            foreach (Counter c in Counters.Data.Counters) l.Add(new($"{c.Name} up", "Counter", SymbolRegular.NumberSymbol24, "add plus", () => Counters.Add(c, c.Step)));
+            foreach (Clock c in Counters.Data.Clocks) l.Add(new($"{(c.Running ? "Pause" : "Start")} {c.Name}", "Timer", SymbolRegular.Timer24, "countdown", () => Counters.Toggle(c)));
             foreach (SoundPad pad in Soundboard.Data.Pads) l.Add(new(pad.Name, "Play sound", SymbolRegular.Speaker224, "soundboard", () => Soundboard.Toggle(pad)));
             Page("Blocklist", SymbolRegular.ShieldDismiss24, typeof(BlacklistPage), "ban blacklist"); Page("History", SymbolRegular.History24, typeof(HistoryPage), "played songs");
             Page("Viewer list", SymbolRegular.People24, typeof(UserListPage), "users"); Page("Actions", SymbolRegular.Flash24, typeof(ActionsPage), "automation obs commands triggers");
