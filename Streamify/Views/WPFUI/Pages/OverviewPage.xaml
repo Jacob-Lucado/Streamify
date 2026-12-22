@@ -259,7 +259,7 @@
                         Grid.RowSpan="3"
                         Height="90"
                         VerticalAlignment="Bottom"
-                        Opacity="0.13" />
+                        Opacity="0.22" />
                     <ui:InfoBar
                         x:Name="BarSpotifyFetchPaused"
                         Grid.Row="0"
@@ -447,6 +447,7 @@
                         <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Lyrics" />
                         <ui:ToggleSwitch x:Name="TglRequests" Click="TglRequests_Click" Content="Song requests" DockPanel.Dock="Right" ToolTip="Open or close song requests: the chat command and the channel point reward" />
                     </DockPanel>
+                    <ui:Button x:Name="BtnWaiting" Margin="0,10,0,0" HorizontalAlignment="Stretch" Appearance="Primary" Click="BtnWaiting_Click" Visibility="Collapsed" />
                     <TextBlock x:Name="TxtLyricBefore" Margin="0,10,0,0" FontSize="14" Foreground="{DynamicResource TextFillColorDisabledBrush}" TextAlignment="Center" TextWrapping="Wrap" />
                     <TextBlock x:Name="TxtLyricNow" Margin="0,3" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap" />
                     <TextBlock x:Name="TxtLyricNext" FontSize="14" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextAlignment="Center" TextWrapping="Wrap" />

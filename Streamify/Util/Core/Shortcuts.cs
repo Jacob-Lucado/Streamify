@@ -27,6 +27,9 @@ namespace Streamify.Util.Core
             new("mini", "Show or hide the mini player", "Ctrl+Alt+M", MiniPlayerWindow.Toggle),
             new("fade", "Fade the music out or back in", "Ctrl+Alt+F", () => _ = MusicTools.FadeAsync()),
             new("requests", "Open or close song requests", "Ctrl+Alt+R", () => _ = PlayerControls.ToggleRequestsAsync()),
+            new("approve", "Approve the oldest waiting request", "Ctrl+Alt+Y", () => _ = Approvals.ApproveAsync(Approvals.Waiting.FirstOrDefault())),
+            new("decline", "Decline the oldest waiting request", "Ctrl+Alt+N", () => _ = Approvals.DeclineAsync(Approvals.Waiting.FirstOrDefault())),
+            new("stopsounds", "Stop every soundboard sound", "Ctrl+Alt+S", () => Soundboard.Stop()),
             new("postsong", "Post the song in chat", "Ctrl+Alt+P", () => _ = PlayerControls.PostSongAsync())
         ];
 

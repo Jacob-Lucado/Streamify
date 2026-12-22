@@ -21,7 +21,7 @@
         <Border.LayoutTransform><ScaleTransform x:Name="Zoom" /></Border.LayoutTransform>
         <Border.Effect><DropShadowEffect BlurRadius="14" Opacity="0.45" ShadowDepth="2" /></Border.Effect>
         <Grid>
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <controls:LevelsView Height="46" Margin="14,0" VerticalAlignment="Bottom" Opacity="0.2" />
             <Grid Margin="10">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -56,6 +56,18 @@
                     </Grid>
                 </Grid>
             </Grid>
+            <!--  The oldest request waiting for a yes  -->
+            <Border x:Name="AskBar" Grid.Row="2" Margin="10,0,10,10" Padding="10,6" Background="{DynamicResource StreamifyOpaqueSecondaryBrush}" CornerRadius="9" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtAsk" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="TxtAskBy" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <ui:Button Grid.Column="1" Width="34" Height="30" Margin="8,0,0,0" Padding="0" Appearance="Primary" AutomationProperties.Name="Approve request" Click="Yes_Click" Icon="{ui:SymbolIcon Checkmark24}" ToolTip="Add it" />
+                    <ui:Button Grid.Column="2" Width="34" Height="30" Margin="6,0,0,0" Padding="0" AutomationProperties.Name="Decline request" Click="No_Click" Icon="{ui:SymbolIcon Dismiss24}" ToolTip="Not this one" />
+                </Grid>
+            </Border>
             <Border x:Name="LyricBar" Grid.Row="1" Margin="10,0,10,10" Padding="10,7" Background="{DynamicResource StreamifyOpaqueSecondaryBrush}" CornerRadius="9" Visibility="Collapsed">
                 <TextBlock x:Name="TxtLyric" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap" />
             </Border>

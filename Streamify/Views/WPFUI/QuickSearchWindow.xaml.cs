@@ -61,6 +61,8 @@ namespace Streamify.Views.WPFUI
             void Page(string name, SymbolRegular icon, Type type, string words = "") => l.Add(new(name, "Page", icon, words, () => shell.Go(type)));
             Page("Home", SymbolRegular.Home24, typeof(OverviewPage), "overview now playing lyrics"); Page("Queue", SymbolRegular.List24, typeof(QueuePage), "requests up next");
             Page("Favorites", SymbolRegular.Heart24, typeof(FavoritesPage), "liked songs heart kept");
+            Page("Soundboard", SymbolRegular.GridDots24, typeof(SoundboardPage), "sounds pads effects");
+            foreach (SoundPad pad in Soundboard.Data.Pads) l.Add(new(pad.Name, "Play sound", SymbolRegular.Speaker224, "soundboard", () => Soundboard.Toggle(pad)));
             Page("Blocklist", SymbolRegular.ShieldDismiss24, typeof(BlacklistPage), "ban blacklist"); Page("History", SymbolRegular.History24, typeof(HistoryPage), "played songs");
             Page("Viewer list", SymbolRegular.People24, typeof(UserListPage), "users"); Page("Actions", SymbolRegular.Flash24, typeof(ActionsPage), "automation obs commands triggers");
             if (Settings.Player == Enums.PlayerType.SoundCloud) Page("SoundCloud", SymbolRegular.MusicNote224, typeof(SoundCloudPage), "player likes playlist");

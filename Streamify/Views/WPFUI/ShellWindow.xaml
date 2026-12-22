@@ -515,6 +515,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Soundboard"
+                    TargetPageTag="soundboard"
+                    TargetPageType="{x:Type pages:SoundboardPage}"
+                    ToolTip="Play sounds with a click or a shortcut">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="GridDots24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Actions"
                     TargetPageTag="actions"
                     TargetPageType="{x:Type pages:ActionsPage}"

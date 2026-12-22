@@ -100,6 +100,41 @@
             </Grid>
             <TextBlock x:Name="TxtAdd" Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
             <TextBlock Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding Summary}" />
+            <WrapPanel Margin="0,10,0,0">
+                <ui:ToggleSwitch x:Name="TglApprove" Margin="0,0,18,0" Click="Approve_Toggled" Content="Approve requests first" ToolTip="Viewers' requests wait here until you say yes" />
+                <CheckBox x:Name="ChkTrust" Click="Approve_Toggled" Content="Except from mods and VIPs" />
+            </WrapPanel>
+            <StackPanel x:Name="PnlWaiting" Margin="0,8,0,0" Visibility="Collapsed">
+                <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                    <TextBlock x:Name="TxtWaiting" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ui:Button DockPanel.Dock="Right" Click="DeclineAll_Click" Content="Decline all" />
+                    <ui:Button DockPanel.Dock="Right" Margin="0,0,6,0" Click="ApproveAll_Click" Content="Approve all" />
+                </DockPanel>
+                <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ListWaiting">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,14,6" Padding="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="9">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Border Width="42" Height="42" Background="{DynamicResource StreamifyOpaqueSecondaryBrush}" CornerRadius="6">
+                                            <ui:Image CornerRadius="6" Source="{Binding Cover, Converter={StaticResource UrlToImageSourceConverter}}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                                            <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Under, Mode=OneWay}" /><Run Text="  " /><Run Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{Binding By, Mode=OneWay}" /></TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+                                            <ui:Button Appearance="Primary" Click="Approve_Click" Content="Approve" Icon="{ui:SymbolIcon Checkmark24}" Tag="{Binding}" />
+                                            <ui:Button Margin="6,0,0,0" Click="Decline_Click" Content="Decline" Tag="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
         </StackPanel>
         <!--  Fixed row: currently playing (compact; Border avoids Card Content-set-twice designer issue)  -->
         <Border

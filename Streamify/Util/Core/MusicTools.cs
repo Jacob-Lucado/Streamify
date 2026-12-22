@@ -34,6 +34,11 @@ namespace Streamify.Util.Core
         /// <summary>How long after the last word the music comes back, in milliseconds.</summary>
         public int HoldMs { get; set; } = 900;
 
+        /// <summary>Song requests wait until the streamer lets them in.</summary>
+        public bool ApproveFirst { get; set; }
+        /// <summary>…except the ones from mods and VIPs.</summary>
+        public bool ApproveTrustMods { get; set; } = true;
+
         public bool PopSongs { get; set; }
         public bool PopRequests { get; set; }
         /// <summary>"tl", "tr", "bl" or "br".</summary>
@@ -56,10 +61,16 @@ namespace Streamify.Util.Core
             get
             {
                 if (_settings != null) return _settings;
-                try { _settings = File.Exists(FilePath) ? JsonConvert.DeserializeObject<MusicToolsSettings>(File.ReadAllText(FilePath)) : null; }
-                catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't read musictools.json: {ex.Message}"); }
-                return _settings ??= new MusicToolsSettings();
+                lock (LoadGate) return _settings ??= Load(); // the mic and the volume ask from their own threads at startup
             }
+        }
+
+        private static readonly object LoadGate = new();
+        private static MusicToolsSettings Load()
+        {
+            try { if (File.Exists(FilePath)) return JsonConvert.DeserializeObject<MusicToolsSettings>(File.ReadAllText(FilePath)) ?? new MusicToolsSettings(); }
+            catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't read musictools.json: {ex.Message}"); }
+            return new MusicToolsSettings();
         }
 
         public static void Save()
@@ -84,6 +95,7 @@ namespace Streamify.Util.Core
         {
             _tick?.Stop();
             Mic.Stop();
+            Soundboard.Stop();
             MusicGain.Stop();
         }
 
@@ -325,7 +337,7 @@ namespace Streamify.Util.Core
         {
             double fade;
             lock (Gate) { _fade += Math.Clamp(_fadeTarget - _fade, -_fadeStep, _fadeStep); fade = _fade; }
-            double duck = MusicTools.Mic.Talking ? Math.Clamp(MusicTools.Current.DuckTo, 0, 100) / 100.0 : 1;
+            double duck = MusicTools.Mic.Talking || Soundboard.WantsQuiet ? Math.Clamp(MusicTools.Current.DuckTo, 0, 100) / 100.0 : 1;
             double want = Math.Min(duck, 1) * fade;
             bool fading = Math.Abs(fade - _fadeTarget) > 0.001;
             // down fast so the first word is heard, up slowly so it isn't noticed

@@ -123,6 +123,33 @@ public static class TwitchHandler
             _ = app.Dispatcher.BeginInvoke(Apply);
     }
 
+    /// <summary>
+    /// Sets a request that passed every check aside until the streamer approves it. Approving runs the same request again,
+    /// so the song is checked against the queue as it is by then.
+    /// </summary>
+    private static async Task<bool> HoldForApprovalAsync(string title, string artist, string length, string cover, string id, TwitchRequestUser e, Enums.SongRequestSource source, RewardInfo reward, Func<Task> add)
+    {
+        async Task GiveBack()
+        {
+            if (source == Enums.SongRequestSource.Reward && reward != null)
+                await RefundChannelPoints(reward.RewardId, reward.RedemptionId, e, Enums.RefundCondition.SongBlocked, true);
+        }
+        string no = await Approvals.HoldAsync(new WaitingRequest
+        {
+            Title = title ?? "", Artist = artist ?? "", Length = length ?? "", Cover = cover, TrackId = id ?? "", Requester = e.DisplayName,
+            OnApprove = () => { e.Approved = true; return add(); },
+            OnDecline = async () => { await GiveBack(); await SendChatMessage($"@{e.DisplayName} {title} didn't make it into the queue this time."); }
+        });
+        if (no != null)
+        {
+            await SendChatMessage($"@{e.DisplayName} {no}");
+            await GiveBack();
+            return false;
+        }
+        await SendChatMessage($"@{e.DisplayName} got it! {title} plays once it's approved.");
+        return true;
+    }
+
     /// <returns>True when the song was added to the player queue (or playlist in playlist-only mode).</returns>
     public static async Task<bool> AddSong(string trackId, TwitchRequestUser e, Enums.SongRequestSource source, TwitchUser user, RewardInfo reward = null)
     {
@@ -284,6 +311,10 @@ public static class TwitchHandler
                     return false;
                 }
             Logger.Log(LogLevel.Debug, LogSource.Debug, $"Max Songs Check after {TimeSpan.FromMilliseconds(sw.ElapsedMilliseconds).TotalSeconds}s");
+
+            if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
+                return await HoldForApprovalAsync(track.Name, string.Join(", ", track.Artists.Take(4).Select(a => a.Name)), FormattedTime(track.DurationMs), track.Album?.Images?.FirstOrDefault()?.Url, track.Id,
+                    e, source, reward, () => AddSong(trackId, e, source, user, reward));
 
             if (!Settings.AddSrtoPlaylistOnly)
             {
@@ -1614,6 +1645,9 @@ public static class TwitchHandler
                 return false;
             }
 
+            if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
+                return await HoldForApprovalAsync(sc.Title, sc.Artist, "", sc.ArtworkUrl, sc.TrackUrl, e, source, reward, () => AddSoundCloudSong(userInput, e, source, user, reward));
+
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
             SimpleTwitchUser requestUser = x.Users.Length > 0 ? x.Users[0].ToSimpleUser() : null;
 
@@ -1751,6 +1785,9 @@ public static class TwitchHandler
                 .Take(1));
 
             string length = sr.Duration;
+
+            if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
+                return await HoldForApprovalAsync(sr.Title, artists, length, sr.ThumbnailUrl, sr.VideoId, e, source, reward, () => AddYtSong(sr.VideoId is { Length: 11 } id ? "https://www.youtube.com/watch?v=" + id : userInput, e, source, user, reward));
 
             // Get the Requester Twitch User Object from the api
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
@@ -5769,6 +5806,8 @@ public class TwitchRequestUser
     public bool IsBroadcaster { get; set; }
     public string Message { get; set; }
     public string UserId { get; set; }
+    /// <summary>The streamer already said yes to this request.</summary>
+    public bool Approved { get; set; }
 
     public static TwitchRequestUser FromChatmessage(ChannelChatMessage msg)
     {

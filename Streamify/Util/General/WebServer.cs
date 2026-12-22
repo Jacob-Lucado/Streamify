@@ -66,6 +66,8 @@ namespace Streamify.Util.General
                 string user = BlockUser();
                 return Task.FromResult(!string.IsNullOrWhiteSpace(user) ? $"User {user} blocked" : "No user to block.");
             },
+            ["soundboard"] = c => Task.FromResult(Streamify.Util.Core.Soundboard.PlayByName((string)c.Data?["name"] ?? "")),
+            ["soundboard_stop"] = c => { Streamify.Util.Core.Soundboard.Stop(); return Task.FromResult("Sounds stopped."); },
             ["skip"] = HandleSkipAsync,
             ["next"] = HandleSkipAsync,
             ["previous"] = HandlePreviousAsync,
@@ -391,7 +393,8 @@ namespace Streamify.Util.General
         private static readonly IPlayerOps Ytm = new PearOps();
 
         /// <summary>A song request sent from the Steam Value Checker request page. Same path as any other queue add, so the same rules apply.</summary>
-        public static Task<string> AddFromWebRequestAsync(string track, string requester) =>
+        public static Task<string> AddFromWebRequestAsync(string track, string requester, bool approved = false) =>
+            !approved && Streamify.Util.Core.Approvals.On ? Streamify.Util.Core.Approvals.HoldWebAsync(track, requester) :
             GetPlayerOps().QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
 
         private static IPlayerOps GetPlayerOps()

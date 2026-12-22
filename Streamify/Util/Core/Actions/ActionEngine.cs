@@ -241,6 +241,7 @@ namespace Streamify.Util.Core.Actions
                 case "shoutout": await Shoutout(A.Length > 0 ? A : a.GetValueOrDefault("raider", a.GetValueOrDefault("user", ""))); break;
                 case "timeout": await Timeout(A.Length > 0 ? A : a.GetValueOrDefault("user", ""), Math.Clamp(N(B, 60), 1, 1209600), C); break;
                 case "sound": await Sound(A, N(B, 80)); break;
+                case "pad": Soundboard.PlayByName(A); break;
                 case "tts": await Speak(A, N(B, 80)); break;
                 case "skip": await WebServer.RunCommandAsync("skip"); break;
                 case "playpause": await WebServer.RunCommandAsync("play_pause"); break;
@@ -428,14 +429,14 @@ namespace Streamify.Util.Core.Actions
                     _src = new HwndSource(new HwndSourceParameters("StreamifyHotkeys") { Width = 0, Height = 0, WindowStyle = 0 });
                     _src.AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
                     {
-                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); Shortcuts.Press(combo); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
+                        if (msg == 0x0312 && Ids.TryGetValue(w.ToInt32(), out string combo)) { ActionEngine.AddFeed("⌨", $"Shortcut {combo}"); Shortcuts.Press(combo); Soundboard.Press(combo); ActionEngine.Fire("hotkey", new Dictionary<string, string> { ["hotkey"] = combo }); handled = true; }
                         return IntPtr.Zero;
                     });
                 }
                 foreach (int id in Ids.Keys) UnregisterHotKey(_src.Handle, id);
                 Ids.Clear();
                 int next = 0x5300;
-                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Concat(Shortcuts.Combos).Distinct())
+                foreach (string combo in ActionEngine.Data.Actions.Where(a => a.Enabled).SelectMany(a => a.Triggers).Where(t => t.Kind == "hotkey").Select(t => Normalize(t.Value)).Where(c => c.Length > 0).Concat(Shortcuts.Combos).Concat(Soundboard.Combos).Distinct())
                 {
                     uint mods = 0x4000; // MOD_NOREPEAT
                     if (combo.Contains("Ctrl+")) mods |= 2; if (combo.Contains("Alt+")) mods |= 1; if (combo.Contains("Shift+")) mods |= 4; if (combo.Contains("Win+")) mods |= 8;

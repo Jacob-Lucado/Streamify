@@ -16,7 +16,7 @@
         <ui:TitleBar Title="Keyboard shortcuts" ShowMaximize="False" ShowMinimize="False" />
         <StackPanel Margin="24,12,24,24">
             <TextBlock Margin="0,0,0,14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="These work everywhere, even while a game has focus. Click a box and press the keys you want. Backspace clears it." TextWrapping="Wrap" />
-            <StackPanel x:Name="Rows" />
+            <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Rows" Margin="0,0,14,0" /></ScrollViewer>
             <TextBlock x:Name="TxtNote" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
             <StackPanel Margin="0,14,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
                 <ui:Button Margin="0,0,8,0" Click="Clear_Click" Content="Clear all" />

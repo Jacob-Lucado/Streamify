@@ -41,21 +41,16 @@ namespace Streamify.Views.WPFUI
 
         private void Paint() { foreach ((string id, TextBox box) in _boxes) box.Text = Shortcuts.Keys.TryGetValue(id, out string c) && c.Length > 0 ? Nice(c) : "Not set"; }
 
-        private static string Nice(string combo) => string.Join(" + ", combo.Split('+').Select(p => p.Length > 1 && p == p.ToUpperInvariant() && !p.StartsWith('F') ? p[..1] + p[1..].ToLowerInvariant() : p));
+        private static string Nice(string combo) => KeyWindow.Nice(combo);
 
         private void Capture(Shortcuts.Shortcut s, KeyEventArgs e)
         {
-            Key key = e.Key == Key.System ? e.SystemKey : e.Key;
-            if (key is Key.Tab or Key.Escape && Keyboard.Modifiers == ModifierKeys.None) return;
+            if (e.Key is Key.Tab or Key.Escape && Keyboard.Modifiers == ModifierKeys.None) return;
             e.Handled = true;
-            if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin) return;
-            ModifierKeys m = Keyboard.Modifiers;
-            if (m == ModifierKeys.None && key is Key.Back or Key.Delete) { Shortcuts.Set(s.Id, ""); TxtNote.Text = $"\"{s.Name}\" has no shortcut now."; Paint(); return; }
-            bool alone = key is >= Key.F1 and <= Key.F24 or Key.Pause or Key.Scroll;
-            if (!alone && (m & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) == 0) { TxtNote.Text = "Add Ctrl or Alt, so it doesn't fire while you type. F1 to F24 work on their own."; return; }
-            string name = key is >= Key.D0 and <= Key.D9 ? ((int)(key - Key.D0)).ToString() : key.ToString();
-            string combo = string.Join("+", new[] { (ModifierKeys.Control, "Ctrl"), (ModifierKeys.Alt, "Alt"), (ModifierKeys.Shift, "Shift"), (ModifierKeys.Windows, "Win") }.Where(x => m.HasFlag(x.Item1)).Select(x => x.Item2).Append(name));
-            combo = Util.Core.Actions.Hotkeys.Normalize(combo);
+            (string combo, string why) = KeyWindow.Read(e);
+            if (why != null) TxtNote.Text = why;
+            if (combo == null) return;
+            if (combo.Length == 0) { Shortcuts.Set(s.Id, ""); TxtNote.Text = $"\"{s.Name}\" has no shortcut now."; Paint(); return; }
             foreach (Shortcuts.Shortcut other in Shortcuts.All.Where(o => o.Id != s.Id && Shortcuts.Keys.TryGetValue(o.Id, out string c) && c == combo)) Shortcuts.Set(other.Id, ""); // one job per combo
             Shortcuts.Set(s.Id, combo);
             TxtNote.Text = Util.Core.Actions.Hotkeys.IsActive(combo) ? $"\"{s.Name}\" is on {Nice(combo)}." : $"Another program is already using {Nice(combo)}. Pick a different one.";

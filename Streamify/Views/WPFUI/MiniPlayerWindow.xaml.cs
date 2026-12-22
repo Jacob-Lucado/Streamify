@@ -76,7 +76,7 @@ namespace Streamify.Views.WPFUI
             ApplyLook();
             _tick.Tick += (_, _) => Refresh();
             Loaded += (_, _) => { Place(); Refresh(); _tick.Start(); };
-            SizeChanged += (_, _) => KeepOnScreen();
+            SizeChanged += (_, _) => Settle();
             Closed += (_, _) => { _tick.Stop(); if (ReferenceEquals(_current, this)) _current = null; };
         }
 
@@ -91,6 +91,17 @@ namespace Streamify.Views.WPFUI
         {
             if (Saved.X is double x && Saved.Y is double y) { Left = x; Top = y; }
             else { Left = SystemParameters.WorkArea.Right - ActualWidth - 8; Top = SystemParameters.WorkArea.Bottom - ActualHeight - 8; }
+            KeepOnScreen();
+        }
+
+        // It gets taller for lyrics and requests. Near the bottom of the screen it grows upward, and goes back to its spot after.
+        private void Settle()
+        {
+            if (!IsLoaded) return;
+            Rect area = SystemParameters.WorkArea;
+            double y = Saved.Y ?? area.Bottom - ActualHeight - 8, middle = Left + ActualWidth / 2;
+            if (middle >= area.Left && middle <= area.Right && y < area.Bottom) y = Math.Min(y, Math.Max(area.Top, area.Bottom - ActualHeight));
+            Top = y;
             KeepOnScreen();
         }
 
@@ -122,6 +133,9 @@ namespace Streamify.Views.WPFUI
                 _cover = cover;
                 try { Cover.ImageSource = string.IsNullOrEmpty(cover) ? null : new BitmapImage(new Uri(cover)); } catch { Cover.ImageSource = null; }
             }
+            WaitingRequest ask = Approvals.Waiting.FirstOrDefault();
+            AskBar.Visibility = ask == null ? Visibility.Collapsed : Visibility.Visible;
+            if (ask != null) { TxtAsk.Text = ask.Title; TxtAskBy.Text = Approvals.Waiting.Count > 1 ? $"{ask.By}, {Approvals.Waiting.Count - 1} more waiting" : ask.By; }
             if (Saved.Lyrics) { (_, string now, _, string note) = LyricsService.Current(); TxtLyric.Text = note ?? now; }
         }
 
@@ -136,6 +150,8 @@ namespace Streamify.Views.WPFUI
         private void Skip_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.SkipAsync();
         private void Previous_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PreviousAsync();
         private void Favorite_Click(object sender, RoutedEventArgs e) { Favorites.ToggleCurrent(); Pages.OverviewPage.PaintHeart(IcHeart); }
+        private void Yes_Click(object sender, RoutedEventArgs e) => _ = Approvals.ApproveAsync(Approvals.Waiting.FirstOrDefault());
+        private void No_Click(object sender, RoutedEventArgs e) => _ = Approvals.DeclineAsync(Approvals.Waiting.FirstOrDefault());
         private void Close_Click(object sender, RoutedEventArgs e) => Toggle();
 
         private void Menu_Click(object sender, RoutedEventArgs e)

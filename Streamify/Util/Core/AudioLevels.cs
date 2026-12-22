@@ -126,7 +126,7 @@ namespace Streamify.Util.Core
                 for (int k = 0; k < ch; k++)
                 {
                     int o = i + k * bytes;
-                    sum += isFloat ? BitConverter.ToSingle(e.Buffer, o) : bytes == 2 ? BitConverter.ToInt16(e.Buffer, o) / 32768.0 : 0;
+                    sum += isFloat ? BitConverter.ToSingle(e.Buffer, o) : bytes == 2 ? BitConverter.ToInt16(e.Buffer, o) / 32768.0 : bytes == 3 ? ((e.Buffer[o] << 8 | e.Buffer[o + 1] << 16 | e.Buffer[o + 2] << 24) >> 8) / 8388608.0 : 0;
                 }
                 Ring[_ringPos] = (float)(sum / ch);
                 _ringPos = (_ringPos + 1) % Fft;

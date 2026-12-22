@@ -461,6 +461,9 @@ public partial class OverviewPage
     {
         IcPlayPause.Symbol = PlayerControls.LooksPlaying ? SymbolRegular.Pause24 : SymbolRegular.Play24;
         PaintHeart(IcFavorite);
+        int waiting = Approvals.Waiting.Count;
+        BtnWaiting.Visibility = waiting == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (waiting > 0) { string say = waiting == 1 ? "1 song request is waiting for your OK" : $"{waiting} song requests are waiting for your OK"; if (!Equals(BtnWaiting.Content, say)) BtnWaiting.Content = say; }
         if (!_changingRequests && TglRequests.IsChecked != PlayerControls.RequestsOpen) TglRequests.IsChecked = PlayerControls.RequestsOpen;
         (string before, string now, string next, string note) = LyricsService.Current();
         SetLine(TxtLyricBefore, before); SetLine(TxtLyricNow, note ?? now); SetLine(TxtLyricNext, next);
@@ -509,6 +512,7 @@ public partial class OverviewPage
     private void BtnSkip_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.SkipAsync();
     private void BtnPrevious_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PreviousAsync();
     private void BtnPostSong_Click(object sender, RoutedEventArgs e) => _ = PlayerControls.PostSongAsync();
+    private void BtnWaiting_Click(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as ShellWindow)?.Go(typeof(QueuePage));
     private void BtnTools_Click(object sender, RoutedEventArgs e) => MusicToolsWindow.Open();
     private void BtnMini_Click(object sender, RoutedEventArgs e) => MiniPlayerWindow.Toggle();
 

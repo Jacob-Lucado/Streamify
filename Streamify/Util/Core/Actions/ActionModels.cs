@@ -98,6 +98,7 @@ namespace Streamify.Util.Core.Actions
             new("shoutout", "Shoutout a channel", "Chat", "Channel (blank = %user%, or %raider% for raids)"),
             new("timeout", "Time a viewer out", "Moderation", "Viewer (blank = %user%)", "Seconds", "Reason"),
             new("sound", "Play a sound", "Media", "Sound file (mp3, wav)", "Volume 0-100"),
+            new("pad", "Play a soundboard pad", "Media", "The pad's name"),
             new("tts", "Read text out loud", "Media", "Text to speak", "Volume 0-100"),
             new("skip", "Skip the song", "Music"),
             new("playpause", "Play or pause the music", "Music"),

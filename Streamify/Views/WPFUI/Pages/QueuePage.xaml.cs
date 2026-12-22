@@ -42,6 +42,9 @@ public partial class QueuePage : Page
         UpdateDetachedUi();
         GlobalObjects.QueueUpdateQueueWindow();
         _viewModel.RefreshPlayPauseState();
+        TglApprove.IsChecked = Util.Core.MusicTools.Current.ApproveFirst; ChkTrust.IsChecked = Util.Core.MusicTools.Current.ApproveTrustMods;
+        ListWaiting.ItemsSource = Util.Core.Approvals.Waiting;
+        Util.Core.Approvals.Waiting.CollectionChanged += OnWaiting; OnWaiting(null, null);
         BoxAdd.PlaceholderText = Util.Core.QueueAdd.Hint;
         BoxAdd.IsEnabled = BtnAdd.IsEnabled = Util.Core.QueueAdd.Supported;
     }
@@ -49,6 +52,7 @@ public partial class QueuePage : Page
     private void QueuePage_Unloaded(object sender, RoutedEventArgs e)
     {
         QueueWindow.DetachedChanged -= OnDetachedChanged;
+        Util.Core.Approvals.Waiting.CollectionChanged -= OnWaiting;
     }
 
     private void OnDetachedChanged()
@@ -109,6 +113,26 @@ public partial class QueuePage : Page
         if (Window.GetWindow(this) is QueueWindow queueWindow)
             queueWindow.Topmost = on;
     }
+
+    // ----- requests waiting for a yes -----
+    private void OnWaiting(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        int n = Util.Core.Approvals.Waiting.Count;
+        PnlWaiting.Visibility = n == 0 ? Visibility.Collapsed : Visibility.Visible;
+        TxtWaiting.Text = n == 1 ? "1 request is waiting for you" : $"{n} requests are waiting for you";
+        ChkTrust.Visibility = Util.Core.MusicTools.Current.ApproveFirst ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Approve_Toggled(object sender, RoutedEventArgs e)
+    {
+        Util.Core.MusicTools.Current.ApproveFirst = TglApprove.IsChecked == true; Util.Core.MusicTools.Current.ApproveTrustMods = ChkTrust.IsChecked == true;
+        Util.Core.MusicTools.Save(); OnWaiting(null, null);
+    }
+
+    private void Approve_Click(object sender, RoutedEventArgs e) => _ = Util.Core.Approvals.ApproveAsync((sender as FrameworkElement)?.Tag as Util.Core.WaitingRequest);
+    private void Decline_Click(object sender, RoutedEventArgs e) => _ = Util.Core.Approvals.DeclineAsync((sender as FrameworkElement)?.Tag as Util.Core.WaitingRequest);
+    private void ApproveAll_Click(object sender, RoutedEventArgs e) => _ = Util.Core.Approvals.ApproveAllAsync();
+    private void DeclineAll_Click(object sender, RoutedEventArgs e) => _ = Util.Core.Approvals.DeclineAllAsync();
 
     private void BoxAdd_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter && BtnAdd.IsEnabled) BtnAdd_Click(sender, e); }
 

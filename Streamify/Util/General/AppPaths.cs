@@ -70,7 +70,7 @@ internal static class AppPaths
     }
 
     /// <summary>What a backup holds besides the config files: everything the streamer made or collected in the app.</summary>
-    private static readonly string[] Extras = ["actions.json", "favorites.json", "shortcuts.json", "soundcloud.json", "miniplayer.json", "musictools.json", "history.yaml"];
+    private static readonly string[] Extras = ["actions.json", "favorites.json", "shortcuts.json", "soundcloud.json", "miniplayer.json", "musictools.json", "soundboard.json", "history.yaml"];
     private static string PendingImport => Path.Combine(GetDataDirectory(), "import-pending");
 
     public static void ExportExtras(string folder)
@@ -80,6 +80,15 @@ internal static class AppPaths
             string src = Path.Combine(GetDataDirectory(), name), dst = Path.Combine(folder, name);
             if (File.Exists(src) && !string.Equals(Path.GetFullPath(src), Path.GetFullPath(dst), StringComparison.OrdinalIgnoreCase)) File.Copy(src, dst, true);
         }
+        CopySounds(GetDataDirectory(), folder);
+    }
+
+    private static void CopySounds(string from, string to)
+    {
+        string src = Path.Combine(from, "sounds"), dst = Path.Combine(to, "sounds");
+        if (!Directory.Exists(src) || string.Equals(Path.GetFullPath(src), Path.GetFullPath(dst), StringComparison.OrdinalIgnoreCase)) return;
+        Directory.CreateDirectory(dst);
+        foreach (string f in Directory.GetFiles(src)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
     }
 
     public static bool HasExtras(string folder)
@@ -93,6 +102,7 @@ internal static class AppPaths
         Directory.CreateDirectory(PendingImport);
         foreach (string name in Extras)
             if (File.Exists(Path.Combine(folder, name))) File.Copy(Path.Combine(folder, name), Path.Combine(PendingImport, name));
+        CopySounds(folder, PendingImport);
     }
 
     private static void FinishExtrasImport()
@@ -107,6 +117,7 @@ internal static class AppPaths
                 if (File.Exists(dst)) File.Copy(dst, dst + ".before-import", true); // so nothing is lost for good
                 File.Copy(src, dst, true);
             }
+            CopySounds(PendingImport, GetDataDirectory());
             Directory.Delete(PendingImport, true);
         }
         catch { /* tried again next time */ }
