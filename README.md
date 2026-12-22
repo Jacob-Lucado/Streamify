@@ -35,7 +35,7 @@ Everything in the app is free. A supporter pass on Steam Value Checker adds a fe
 
 ## On a Mac
 
-There's a Mac version too (macOS 12 or newer, Apple Silicon and Intel). It reads the song from the Spotify app, Apple Music, and YouTube, YouTube Music or SoundCloud in Chrome, Brave, Edge, Arc, Vivaldi or Safari. It keeps your overlays in sync, takes Twitch chat and web song requests through Spotify (`!sr`, `!song`, `!lyrics`, `!queue`, `!wrongsong`, `!skip`) and gives you every overlay link. Download it from your Streamify page, drag it into Applications, and the first time right-click it and choose Open.
+There's a Mac version too (macOS 12 or newer, Apple Silicon and Intel). It reads the song from the Spotify app, Apple Music, and YouTube, YouTube Music or SoundCloud in Chrome, Brave, Edge, Arc, Vivaldi or Safari. It keeps your overlays in sync, takes Twitch chat and web song requests through Spotify (`!sr`, `!song`, `!lyrics`, `!queue`, `!wrongsong`, `!skip`) and gives you every overlay link. It has play, pause and skip buttons, keeps running from the menu bar when you close the window, and can open when you log in. Download it from your Streamify page and drag it into Applications. The first time, macOS will stop it: open System Settings, then Privacy & Security, scroll down and click Open Anyway. You only do that once.
 
 ## Getting started
 
