@@ -17,7 +17,7 @@
                     <ui:Button x:Name="BtnReload" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Reload" />
                 </StackPanel>
                 <ui:Button x:Name="BtnOpenBrowser" DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Open24}" Content="Open in browser" />
-                <StackPanel x:Name="Sections" Orientation="Horizontal" VerticalAlignment="Center" />
+                <WrapPanel x:Name="Sections" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
         <Grid>

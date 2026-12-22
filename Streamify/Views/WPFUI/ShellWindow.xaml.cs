@@ -468,6 +468,8 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         VrBridge.Start();
         AudioLevels.Start();
         DiscordPresence.Start();
+        AppFetchService.PlayerSourceChanged += SyncSoundCloudNav;
+        SyncSoundCloudNav();
         Util.Core.Actions.ActionEngine.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
@@ -480,6 +482,18 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         // Navigate to Overview once the window and NavigationView are fully loaded
         if (RootNavigationView != null)
             RootNavigationView.Navigate(typeof(Pages.OverviewPage));
+        // "Streamify.exe --open studio" starts on that page, handy for a shortcut or a Stream Deck button
+        string[] start = Environment.GetCommandLineArgs();
+        int open = Array.IndexOf(start, "--open");
+        if (open >= 0 && open + 1 < start.Length)
+        {
+            Type page = start[open + 1].ToLowerInvariant() switch
+            {
+                "queue" => typeof(Pages.QueuePage), "history" => typeof(Pages.HistoryPage), "actions" => typeof(Pages.ActionsPage),
+                "studio" => typeof(Pages.StudioPage), "soundcloud" => typeof(Pages.SoundCloudPage), "settings" => typeof(Pages.SettingsPage), _ => null
+            };
+            if (page != null) _ = Dispatcher.BeginInvoke(() => RootNavigationView.Navigate(page), DispatcherPriority.ContextIdle);
+        }
 
         // Migrate legacy history.shr → history.yaml before the fetcher starts writing.
         try
@@ -1521,6 +1535,16 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
     }
 
     #endregion IAppShell (no-op or fallback when Shell is main window)
+
+    /// <summary>The SoundCloud page only shows in the menu while SoundCloud is the music source.</summary>
+    private void SyncSoundCloudNav() => Dispatcher.BeginInvoke(() =>
+        NavSoundCloud.Visibility = Settings.Player == PlayerType.SoundCloud ? Visibility.Visible : Visibility.Collapsed);
+
+    public void NavigateToSoundCloud()
+    {
+        NavSoundCloud.Visibility = Visibility.Visible;
+        RootNavigationView.Navigate(typeof(Pages.SoundCloudPage));
+    }
 
     public void NavigateToQueue()
     {

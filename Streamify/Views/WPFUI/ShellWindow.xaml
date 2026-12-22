@@ -497,10 +497,24 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    x:Name="NavSoundCloud"
+                    Content="SoundCloud"
+                    TargetPageTag="soundcloud"
+                    TargetPageType="{x:Type pages:SoundCloudPage}"
+                    ToolTip="Your SoundCloud music and requests"
+                    Visibility="Collapsed">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon
+                            Style="{StaticResource NavSymbolIconStyle}"
+                            Symbol="MusicNote224"
+                            ToolTip="{Binding Content, RelativeSource={RelativeSource AncestorType=ui:NavigationViewItem}}" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Studio"
                     TargetPageTag="studio"
                     TargetPageType="{x:Type pages:StudioPage}"
-                    ToolTip="Overlays, song requests and your account on Steam Value Checker">
+                    ToolTip="Overlays, song requests, viewers, stats and setlists">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon
                             Style="{StaticResource NavSymbolIconStyle}"

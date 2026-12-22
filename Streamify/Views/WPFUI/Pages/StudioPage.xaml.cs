@@ -12,7 +12,7 @@ using System.Windows.Controls;
 namespace Streamify.Views.WPFUI.Pages;
 
 /// <summary>
-/// Steam Value Checker's streamer tools inside the app: overlays, song requests, giveaways, alerts and the rest.
+/// Streamify's tools on Steam Value Checker inside the app: overlays, song requests, viewers, stats and setlists.
 /// It's the real site in a built-in browser that remembers your sign-in, with the site's own header and menu
 /// tucked away (the site switches to its in-app look when it sees Streamify), so it feels like part of the app
 /// and every new feature on the site shows up here straight away.
@@ -20,24 +20,28 @@ namespace Streamify.Views.WPFUI.Pages;
 public partial class StudioPage : Page
 {
     private const string Site = "https://steamvaluechecker.com";
-    // music and account only: everything here is about Streamify and your sign-in
-    private static readonly (string label, string path)[] Pages =
+    // Only things that belong to Streamify. The site's page takes the tab by name, see TABS in its streamifyui.js.
+    private static readonly (string label, string path, Wpf.Ui.Controls.SymbolRegular icon)[] Pages =
     {
-        ("Streamify", "/streamify"),
-        ("Overlays", "/overlays"),
-        ("Song requests", "/requests"),
-        ("Connections", "/connect"),
-        ("Account", "/profile"),
+        ("Now playing", "/streamify", Wpf.Ui.Controls.SymbolRegular.MusicNote224),
+        ("Song requests", "/streamify?tab=requests", Wpf.Ui.Controls.SymbolRegular.List24),
+        ("Overlays", "/overlays", Wpf.Ui.Controls.SymbolRegular.Layer24),
+        ("Chat commands", "/streamify?tab=chat", Wpf.Ui.Controls.SymbolRegular.Chat24),
+        ("Viewers", "/streamify?tab=viewers", Wpf.Ui.Controls.SymbolRegular.People24),
+        ("Stats", "/streamify?tab=stats", Wpf.Ui.Controls.SymbolRegular.DataBarVertical24),
+        ("Setlists", "/streamify?tab=setlists", Wpf.Ui.Controls.SymbolRegular.Notepad24),
+        ("App link", "/streamify?tab=account", Wpf.Ui.Controls.SymbolRegular.Link24),
     };
+    private static string TabFor(string path) => Pages.Select(p => p.path).Where(p => path == p || path.StartsWith(p + "/") || path.StartsWith(p + "&") || (!p.Contains('?') && path.StartsWith(p + "?"))).OrderByDescending(p => p.Length).FirstOrDefault();
     private static string _lastPath = "/streamify";
     private bool _ready;
 
     public StudioPage()
     {
         InitializeComponent();
-        foreach (var (label, path) in Pages)
+        foreach (var (label, path, icon) in Pages)
         {
-            var b = new Wpf.Ui.Controls.Button { Content = label, Tag = path, Margin = new Thickness(0, 0, 6, 0), Appearance = Wpf.Ui.Controls.ControlAppearance.Transparent };
+            var b = new Wpf.Ui.Controls.Button { Content = label, Tag = path, Margin = new Thickness(0, 2, 6, 2), Icon = new Wpf.Ui.Controls.SymbolIcon(icon), Appearance = Wpf.Ui.Controls.ControlAppearance.Transparent };
             b.Click += (_, _) => Go(path);
             Sections.Children.Add(b);
         }
@@ -84,7 +88,7 @@ public partial class StudioPage : Page
                 Highlight();
             };
             _ready = true;
-            Go(Array.Exists(Pages, p => _lastPath.StartsWith(p.path)) ? _lastPath : Pages[0].path);
+            Go(TabFor(_lastPath) != null ? _lastPath : Pages[0].path);
         }
         catch (Exception ex)
         {
@@ -142,8 +146,9 @@ public partial class StudioPage : Page
     /// <summary>The tab for the page that's showing gets the accent color.</summary>
     private void Highlight()
     {
+        string on = TabFor(_lastPath);
         foreach (Wpf.Ui.Controls.Button b in Sections.Children)
-            b.Appearance = _lastPath.StartsWith((string)b.Tag) ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
+            b.Appearance = (string)b.Tag == on ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
     }
 
     private void Go(string path)

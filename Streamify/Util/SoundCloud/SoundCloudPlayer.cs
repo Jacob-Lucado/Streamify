@@ -14,6 +14,9 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using Streamify.Views.WPFUI;
+using Streamify.Views.WPFUI.Controls;
 
 namespace Streamify.Util.SoundCloud
 {
@@ -75,7 +78,7 @@ namespace Streamify.Util.SoundCloud
 
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(8) };
         private static readonly string[] RequestSlots = ["r0", "r1"];
-        private static Window_SoundCloudPlayer _window;
+        private static SoundCloudView _view;
         private static SavedState _saved;
 
         // Which request each request player holds, and whether it's loaded and fine to play
@@ -129,40 +132,83 @@ namespace Streamify.Util.SoundCloud
         public static int CrossfadeSeconds => Saved.CrossfadeSeconds;
         public static bool Shuffle => Saved.Shuffle;
 
-        private static void Run(string script) => _window?.Run(script);
+        private static void Run(string script) => _view?.Run(script);
         private static string Js(string s) => JsonConvert.ToString(s ?? "");
 
-        /// <summary>Opens the player window (or brings it back). Safe to call often.</summary>
-        public static void Show()
-        {
-            if (_window == null)
-            {
-                _window = new Window_SoundCloudPlayer();
-                _window.Closed += (_, _) => OnWindowClosed();
-            }
-            if (!_window.IsVisible) _window.Show();
-            if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
-            _window.Activate();
-        }
+        // The player is one control that never stops while SoundCloud is the source. It sits in the SoundCloud page while that's
+        // open, in its own window if it's popped out, and otherwise in a tiny window off the edge of the screen. It can't just be
+        // hidden: Edge treats a hidden page as a background tab and may hold back the next song.
+        private static Window _shelf;
+        private static Window_SoundCloudPlayer _popped;
+        public static event Action PlaceChanged;
+        public static bool IsPoppedOut => _popped != null;
 
-        /// <summary>Starts the player window minimized if it isn't open, so music and requests work without it in the way.</summary>
+        /// <summary>Starts the player out of sight if it isn't running, so music and requests work without opening its page.</summary>
         public static void EnsureStarted()
         {
-            if (_window != null) return;
-            _window = new Window_SoundCloudPlayer { WindowState = WindowState.Minimized, ShowActivated = false };
-            _window.Closed += (_, _) => OnWindowClosed();
-            _window.Show();
+            if (_view != null) return;
+            _shelf = new Window { Title = "Streamify SoundCloud player", Width = 420, Height = 320, Left = -20000, Top = -20000, WindowStartupLocation = WindowStartupLocation.Manual, WindowStyle = WindowStyle.ToolWindow, ShowInTaskbar = false, ShowActivated = false, Focusable = false, Content = new Border() };
+            _shelf.Show();
+            _view = new SoundCloudView();
+            Put((Border)_shelf.Content);
         }
 
-        private static void OnWindowClosed()
+        private static void Put(Border slot)
         {
-            _window = null; IsReady = false; IsPlaying = false; Current = null; _active = null; _baseLoaded = false;
+            if (_view == null || slot == null || ReferenceEquals(slot.Child, _view)) return;
+            if (_view.Parent is Border old) old.Child = null;
+            slot.Child = _view;
+        }
+
+        /// <summary>The SoundCloud page asking for the player while it's on screen.</summary>
+        public static void Borrow(Border slot)
+        {
+            EnsureStarted();
+            if (_popped == null) Put(slot);
+        }
+
+        /// <summary>The page is going away: the player goes back out of sight and keeps playing.</summary>
+        public static void Release(Border slot)
+        {
+            if (_view != null && ReferenceEquals(slot?.Child, _view)) Put(_shelf?.Content as Border);
+        }
+
+        public static void PopOut()
+        {
+            EnsureStarted();
+            if (_popped != null) { _popped.Activate(); return; }
+            _popped = new Window_SoundCloudPlayer();
+            _popped.Closing += (_, _) => { Put(_shelf?.Content as Border); _popped = null; PlaceChanged?.Invoke(); };
+            _popped.Show();
+            Put(_popped.Slot);
+            PlaceChanged?.Invoke();
+        }
+
+        public static void PopIn() => _popped?.Close();
+
+        /// <summary>Opens the SoundCloud page in Streamify.</summary>
+        public static void Show()
+        {
+            EnsureStarted();
+            if (_popped != null) { _popped.Activate(); return; }
+            (Application.Current?.MainWindow as ShellWindow)?.NavigateToSoundCloud();
+        }
+
+        /// <summary>Stops SoundCloud for good, when the streamer switches to another source.</summary>
+        public static void Close()
+        {
+            if (_view == null) return;
+            SoundCloudView view = _view;
+            Window_SoundCloudPlayer popped = _popped; popped?.Close();
+            _view = null; IsReady = false; IsPlaying = false; Current = null; _active = null; _baseLoaded = false;
             SlotRequest.Clear(); SlotRef.Clear(); SlotReady.Clear(); EndHandled.Clear();
             _playingRequest = null; // it stays in the queue and plays again next time
+            if (view.Parent is Border slot) slot.Child = null;
+            view.Shutdown();
+            _shelf?.Close(); _shelf = null;
             Notify();
+            PlaceChanged?.Invoke();
         }
-
-        public static void Close() => _window?.Close();
 
         /// <summary>The player page finished loading: settings in, then the streamer's music, paused on the song they were on.</summary>
         public static void OnPageReady()
@@ -300,7 +346,7 @@ namespace Streamify.Util.SoundCloud
         /// <summary>Skips the current song: a request moves on to the next request (or back to the streamer's music).</summary>
         public static async Task<bool> SkipAsync()
         {
-            if (_window == null || !IsReady) return false;
+            if (_view == null || !IsReady) return false;
             if (_playingRequest != null || NextRequest() != null)
             {
                 await AdvanceAsync(advanceBase: true);
@@ -397,7 +443,7 @@ namespace Streamify.Util.SoundCloud
         /// <summary>Gets the next waiting request loaded (paused) in a free request player, so it can start without a gap.</summary>
         private static void EnsurePreload()
         {
-            if (_window == null) return;
+            if (_view == null) return;
             RequestObject next = NextRequest();
             if (next == null || SlotOf(next) != null) return;
             string slot = FreeSlot();

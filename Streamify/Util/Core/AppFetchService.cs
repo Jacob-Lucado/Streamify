@@ -91,8 +91,7 @@ public static class AppFetchService
         else
             SpotifyApiHandler.ReleaseInactivePlayerSession();
 
-        // Picking SoundCloud opens its player in front, so it's obvious where to paste your music;
-        // leaving it closes the player (SoundCloud only plays while that window is open)
+        // Picking SoundCloud opens its page, so it's obvious where to paste your music. Leaving it stops the player.
         if (selected == PlayerType.SoundCloud && previous != PlayerType.SoundCloud)
             SoundCloudPlayer.Show();
         else if (previous == PlayerType.SoundCloud && selected != PlayerType.SoundCloud)
@@ -158,7 +157,7 @@ public static class AppFetchService
 
             case PlayerType.SoundCloud:
                 intervalMs = 1000;
-                // SoundCloud plays inside Streamify, so its player window has to be open
+                // SoundCloud plays inside Streamify, so its player has to be running
                 Application.Current?.Dispatcher.InvokeAsync(SoundCloudPlayer.EnsureStarted);
                 break;
 

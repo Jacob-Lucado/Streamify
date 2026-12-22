@@ -44,16 +44,20 @@ jobs:
         with: { dotnet-version: "10.0.x" }
       - name: Build
         run: dotnet build Streamify/Streamify.csproj -c Release -o out
-      - name: Open the app
+      - name: Open the app, then the pages that run a browser inside it
         shell: pwsh
         run: |
-          $p = Start-Process out\Streamify.exe -PassThru; Start-Sleep 25
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
-          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\app.png")
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
-          if ($p.HasExited) { Write-Output "::error::the app closed by itself, code $($p.ExitCode)"; exit 1 }
-          Write-Output "still running: $($p.MainWindowTitle)"
+          function Shot($name) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\$name.png") }
+          function Check($p, $name) { Shot $name; if ($p.HasExited) { Write-Output "::error::$name closed by itself, code $($p.ExitCode)"; $script:bad = 1 } else { Write-Output "$name still running: $($p.MainWindowTitle)" } }
+          $p = Start-Process out\Streamify.exe -PassThru; Start-Sleep 25; Check $p "fresh"; Stop-Process -Id $p.Id -Force; Start-Sleep 3
+          # a set-up copy next to its own files, playing SoundCloud
+          New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupWizardVersion: 999"
+          Set-Content out\soundcloud.json '{"BaseUrl":"https://soundcloud.com/monstercat/sets/monstercat-instinct","BaseLink":"https://soundcloud.com/monstercat/sets/monstercat-instinct","Volume":10}'
+          foreach ($page in "soundcloud", "studio") { $p = Start-Process out\Streamify.exe "--open $page" -PassThru; Start-Sleep 35; Check $p $page; Stop-Process -Id $p.Id -Force; Start-Sleep 4 }
+          Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 40 }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-6) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
+          exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: windows, path: app.png }
+        with: { name: windows, path: "*.png" }
