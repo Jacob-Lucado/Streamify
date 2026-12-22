@@ -33,7 +33,8 @@
   "use strict";
   var post = function (m) { try { window.chrome.webview.postMessage(m); } catch (e) { } };
   var EV = function () { return SC.Widget.Events; };
-  var OPTS = "&visual=true&color=%234da3ff&show_comments=false&show_reposts=false&show_teaser=false&hide_related=true&buying=false&sharing=false&download=false&show_artwork=true";
+  // single_active=false: otherwise SoundCloud pauses the song on air whenever another of these players makes a move
+  var OPTS = "&single_active=false&visual=true&color=%234da3ff&show_comments=false&show_reposts=false&show_teaser=false&hide_related=true&buying=false&sharing=false&download=false&show_artwork=true";
   var slots = {}, active = null, volume = 80, fadeMs = 0, shuffle = false, baseNeedsAdvance = false, fading = null, ending = {};
 
   function slot(name) {
@@ -52,7 +53,7 @@
   function bind(S) {
     var ev = EV(), w = S.w;
     [ev.PLAY, ev.PAUSE, ev.FINISH, ev.ERROR].forEach(function (e) { try { w.unbind(e); } catch (x) { } });
-    w.bind(ev.PLAY, function () { if (!active && !fading) { active = S.name; return; } if (active !== S.name && !fading) { try { w.pause(); } catch (x) { } } });  // only the active player may make sound
+    w.bind(ev.PLAY, function () { if (!active && !fading) { active = S.name; w.setVolume(volume); return; } if (active !== S.name && !fading) { try { w.pause(); } catch (x) { } } });  // only the active player may make sound
     w.bind(ev.FINISH, function () {
       var at = S.loadSeq;
       if (S.list) {
@@ -162,7 +163,7 @@
       S.w = SC.Widget(S.frame);
       S.w.bind(EV().READY, function once() { try { S.w.unbind(EV().READY); } catch (x) { } done(); });
     } else {
-      S.w.load(url, { auto_play: !!(autoPlay && !skipTo), visual: true, color: "#4da3ff", show_comments: false, show_teaser: false, hide_related: true, callback: done });
+      S.w.load(url, { auto_play: !!(autoPlay && !skipTo), single_active: false, visual: true, color: "#4da3ff", show_comments: false, show_teaser: false, hide_related: true, callback: done });
     }
     if (autoPlay) { active = name; show(name); }
   }
