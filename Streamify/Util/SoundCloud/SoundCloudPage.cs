@@ -52,7 +52,7 @@
   function bind(S) {
     var ev = EV(), w = S.w;
     [ev.PLAY, ev.PAUSE, ev.FINISH, ev.ERROR].forEach(function (e) { try { w.unbind(e); } catch (x) { } });
-    w.bind(ev.PLAY, function () { if (active !== S.name && !fading) { try { w.pause(); } catch (x) { } } });  // only the active player may make sound
+    w.bind(ev.PLAY, function () { if (!active && !fading) { active = S.name; return; } if (active !== S.name && !fading) { try { w.pause(); } catch (x) { } } });  // only the active player may make sound
     w.bind(ev.FINISH, function () {
       var at = S.loadSeq;
       if (S.list) {
@@ -147,6 +147,7 @@
         S.w.getCurrentSound(function (s) {
           if (n !== S.loadSeq) return;
           S.ready = true;
+          if (!active && name === "base" && s) show("base");  // your music, paused and ready, instead of an empty box
           var info = soundInfo(s), bad = !s ? "missing" : (s.policy === "BLOCK" ? "blocked" : (s.policy === "SNIP" && name !== "base" ? "preview" : ""));
           post({ type: "loaded", slot: name, ref: S.ref, ok: !bad, reason: bad, sound: info });
         });

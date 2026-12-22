@@ -172,7 +172,8 @@ public static class AppStartup
 
     private static async Task RunUseOwnAppDialogAsync()
     {
-        if (Settings.UseOwnApp) return;
+        // only worth saying to someone who plays from Spotify
+        if (Settings.UseOwnApp || Settings.Player != Enums.PlayerType.Spotify) return;
 
         AppDialogResult result = await AppDialog.ShowAsync(
             "Warning",
