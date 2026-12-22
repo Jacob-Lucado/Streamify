@@ -20,6 +20,7 @@ namespace Streamify.Util.Core
         private static SongUploadPayload _last;
         private static DateTime _lastRefresh = DateTime.MinValue;
         private static DateTime _lastSent = DateTime.MinValue;
+        private static volatile bool _refreshWaiting;
 
         /// <summary>
         /// The site hides the now-playing overlay when it hasn't heard from the app for a while. During a long song or mix
@@ -35,13 +36,21 @@ namespace Streamify.Util.Core
 
         /// <summary>
         /// Sends the current song again with a fresh position and play state, so overlays follow a pause, play or seek
-        /// instead of only learning the position when the song changes. At most once every two seconds.
+        /// instead of only learning the position when the song changes. At most once every two seconds; one that comes
+        /// sooner goes out when the two seconds are up, so the overlays never get stuck on the state before it.
         /// </summary>
         public static void RefreshPlayback()
         {
-            if (_last == null || DateTime.UtcNow - _lastRefresh < TimeSpan.FromSeconds(2)) return;
-            _lastRefresh = DateTime.UtcNow;
-            _ = Task.Run(() => UploadSong(_last));
+            if (_last == null || _refreshWaiting) return;
+            TimeSpan wait = _lastRefresh.AddSeconds(2) - DateTime.UtcNow;
+            _refreshWaiting = true;
+            _ = Task.Run(async () =>
+            {
+                if (wait > TimeSpan.Zero) await Task.Delay(wait);
+                _lastRefresh = DateTime.UtcNow;
+                _refreshWaiting = false;
+                await UploadSong(_last);
+            });
         }
 
         public static async Task UploadSong(SongUploadPayload payload, bool retry = false)
