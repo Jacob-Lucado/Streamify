@@ -1280,6 +1280,15 @@ namespace Streamify.Util.Spotify
             }
         }
 
+        /// <summary>What a search on Spotify finds, best first. Empty when it isn't linked.</summary>
+        public static async Task<List<FullTrack>> FindTracks(string query)
+        {
+            if (Client == null || string.IsNullOrWhiteSpace(query)) return [];
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(6));
+            SearchResponse r = await ApiCallMeter.RunAsync("Search.Item", () => Client.Search.Item(new SearchRequest(SearchRequest.Types.Track, query) { Limit = 10, Market = "from_token" }, cts.Token), SoftLimitPerminute, cts.Token);
+            return r?.Tracks?.Items?.Where(t => t != null).ToList() ?? [];
+        }
+
         public static async Task<FullTrack> FindTrack(
             string query,
             int take = 10,

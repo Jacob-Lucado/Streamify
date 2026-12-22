@@ -31,30 +31,47 @@ namespace Streamify.Util.Core
         /// <summary>Whether a song's name can be looked up on something that plays here.</summary>
         public static bool CanLookUp => Guests.Home is RequestPlayerType.Spotify or RequestPlayerType.YouTube || Guests.Takes(RequestPlayerType.Spotify) || Guests.Takes(RequestPlayerType.YouTube);
 
+        /// <summary>SoundCloud and VLC can't look a name up, so the streamer's own music is tried first.</summary>
+        private static bool OwnFirst => Guests.Home is null or RequestPlayerType.SoundCloud;
+
         /// <summary>
-        /// What to look for instead of a link that can't be played here. Anything else comes back as it was.
-        /// Why is set when it can't be done, as something to tell the viewer.
+        /// What to ask the player for: a link that can't be played here becomes a name, and a name becomes a link when it's in the
+        /// streamer's own music. Anything else comes back as it was. Why is set when it can't be done, as something to tell the viewer.
         /// </summary>
         public static async Task<(string Input, string Why)> PlayableAsync(string input)
         {
-            if (!QueueRules.Data.AnyLink || string.IsNullOrWhiteSpace(input)) return (input, null);
+            if (string.IsNullOrWhiteSpace(input)) return (input, null);
+            (string text, string why) = await NameAsync(input);
+            if (why != null) return (input, why);
+            if (!OwnFirst || SoundCloudPlayer.FindUrl(text) != null || TwitchHandler.LinkKind(text) != null || Address(text) != null) return (text, null);
+            try
+            {
+                if (await SongLibrary.BestAsync(text, sure: CanLookUp || text != input) is { } own) { Logger.Info(LogSource.Songrequest, $"\"{text}\" is in your own music: {own.Artist} - {own.Title}."); return (own.Url, null); }
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Looking in your own music: {ex.Message}"); }
+            return CanLookUp ? (text, null) : (input, "that song isn't in the streamer's music here. Send a SoundCloud link to it, like soundcloud.com/artist/song.");
+        }
+
+        private static async Task<(string Input, string Why)> NameAsync(string input)
+        {
+            if (!QueueRules.Data.AnyLink) return (input, null);
             try
             {
                 if (SoundCloudPlayer.FindUrl(input) is { } sc)
                 {
-                    if (Plays(RequestPlayerType.SoundCloud) || !CanLookUp) return (input, null);
+                    if (Plays(RequestPlayerType.SoundCloud) || !Useful) return (input, null);
                     SoundCloudLookup l = await SoundCloudPlayer.LookupAsync(sc);
                     return l is { IsTrack: true, Title.Length: > 0 } ? Found("SoundCloud", l.Title, l.Artist) : (input, null);
                 }
                 RequestPlayerType? kind = TwitchHandler.LinkKind(input);
-                if (kind is { } k && (Plays(k) || !CanLookUp)) return (input, null);
+                if (kind is { } k && (Plays(k) || !Useful)) return (input, null);
                 if (kind == RequestPlayerType.YouTube)
                 {
                     (bool ok, string title, string by) = await Guests.VideoAsync(TwitchHandler.ExtractYouTubeVideoIdFromText(input));
                     return ok && title.Length > 0 ? Found("YouTube", title, by) : (input, null);
                 }
                 if (Address(input) is not { } u || Shop(u) is not { } shop) return (input, null);
-                if (!CanLookUp) return (input, $"{shop} links need Spotify or YouTube Music to be on here.");
+                if (!Useful) return (input, $"{shop} links need Spotify or YouTube Music to be on here.");
                 (string name, string artist, string no) = await ReadAsync(u, shop, 0);
                 return no != null ? (input, no) : string.IsNullOrWhiteSpace(name) ? (input, $"that {shop} link couldn't be read. Type the song's name and artist.") : Found(shop, name, artist);
             }
@@ -65,6 +82,7 @@ namespace Streamify.Util.Core
             }
         }
 
+        private static bool Useful => CanLookUp || Plays(RequestPlayerType.SoundCloud);
         private static bool Plays(RequestPlayerType t) => Guests.Home == t || Guests.Takes(t);
 
         private static (string, string) Found(string from, string title, string artist)

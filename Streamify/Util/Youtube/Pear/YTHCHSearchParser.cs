@@ -1,6 +1,7 @@
 ﻿using Streamify.Models.Pear;
 using Swan;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -9,7 +10,10 @@ namespace Streamify.Util.Youtube.YTMYHCH
 {
     internal class YTHCHSearchParser
     {
-        public static PearSearch? ParseTopSongResult(string json)
+        public static PearSearch? ParseTopSongResult(string json) => ParseAll(json).FirstOrDefault();
+
+        /// <summary>Everything playable in a search, the top result first.</summary>
+        public static IEnumerable<PearSearch> ParseAll(string json)
         {
             JsonNode? root;
             try
@@ -18,14 +22,14 @@ namespace Streamify.Util.Youtube.YTMYHCH
             }
             catch
             {
-                return null;
+                yield break;
             }
 
             JsonNode? contents = root?["contents"]?["tabbedSearchResultsRenderer"]?["tabs"]?[0]?["tabRenderer"]?["content"]
                                  ?["sectionListRenderer"]?["contents"];
 
             if (contents is not JsonArray sections)
-                return null;
+                yield break;
 
             //
             // 1) Try the big top card (musicCardShelfRenderer)
@@ -70,7 +74,7 @@ namespace Streamify.Util.Youtube.YTMYHCH
                     }
                 }
 
-                return result;
+                yield return result;
             }
 
             //
@@ -150,11 +154,10 @@ namespace Streamify.Util.Youtube.YTMYHCH
                         }
                     }
 
-                    return result;
+                    yield return result;
                 }
             }
 
-            return null;
         }
     }
 }

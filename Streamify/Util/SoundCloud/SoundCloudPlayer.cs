@@ -627,6 +627,8 @@ namespace Streamify.Util.SoundCloud
 
             switch (type)
             {
+                case "library": SongLibrary.Learn(m["sounds"] as JArray); break;
+
                 case "loaded":
                 {
                     bool ok = (bool?)m["ok"] ?? false;

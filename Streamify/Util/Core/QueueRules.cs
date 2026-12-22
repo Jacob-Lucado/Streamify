@@ -69,6 +69,8 @@ namespace Streamify.Util.Core
 
         public static string Search(string artist, string title) { (string a, string t) = Split(artist, title); return $"{t} {a}".Trim(); }
 
+        public static string TitleOf(string artist, string title) => Split(artist, title).Title;
+
         private static string Letters(string s) => new((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
         /// <summary>Two songs with the same key are the same song, wherever they're from. Empty when there's too little to go by.</summary>
         internal static string Key(string artist, string title)

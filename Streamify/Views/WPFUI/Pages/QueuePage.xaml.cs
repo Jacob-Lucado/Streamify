@@ -117,6 +117,7 @@ public partial class QueuePage : Page
             queueWindow.Topmost = on;
     }
 
+    private void Find_Click(object sender, RoutedEventArgs e) => FindSongWindow.Open(BoxAdd.Text.Contains("://") ? "" : BoxAdd.Text.Trim());
     private void Rules_Click(object sender, RoutedEventArgs e) => new QueueRulesWindow { Owner = Window.GetWindow(this) }.ShowDialog();
 
     private void Sources_Click(object sender, RoutedEventArgs e)

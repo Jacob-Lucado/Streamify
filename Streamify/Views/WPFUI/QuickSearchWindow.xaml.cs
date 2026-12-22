@@ -55,6 +55,7 @@ namespace Streamify.Views.WPFUI
                 new("Post the song in chat", "Chat", SymbolRegular.Chat24, "send twitch now playing", () => _ = PlayerControls.PostSongAsync()),
                 new(PlayerControls.LooksPlaying ? "Fade the music out" : "Fade the music in", "Music", SymbolRegular.Speaker124, "brb quiet slowly", () => _ = MusicTools.FadeAsync()),
                 new("Stop the music after this song", "Music", SymbolRegular.Timer24, "end sleep timer", MusicTools.StopAfterSong),
+                new("Find a song", "Music", SymbolRegular.Search24, "search add queue request spotify youtube soundcloud likes", () => FindSongWindow.Open()),
                 new("Music tools", "Window", SymbolRegular.Options24, "duck microphone talk quieter popups notifications timer fade", MusicToolsWindow.Open),
                 new("Keyboard shortcuts", "Window", SymbolRegular.Keyboard24, "hotkeys keys", ShortcutsWindow.Open)
             ];

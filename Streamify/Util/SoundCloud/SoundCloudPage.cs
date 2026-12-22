@@ -50,6 +50,13 @@
     return s ? { id: s.id, title: s.title || "", user: (s.user && s.user.username) || "", artwork: s.artwork_url || (s.user && s.user.avatar_url) || null,
                  url: s.permalink_url || null, duration: s.duration || 0, policy: s.policy || "" } : null;
   }
+  // Tells the app which songs are in the streamer's music, so they can be asked for by name. Each one once, and again when it gets a title.
+  var told = {};
+  function tell(list) {
+    var out = [];
+    (list || []).forEach(function (s) { if (!s || !s.id) return; var k = s.title ? 2 : 1; if ((told[s.id] || 0) >= k) return; told[s.id] = k; out.push(s.title ? soundInfo(s) : { id: s.id }); });
+    if (out.length) post({ type: "library", sounds: out });
+  }
   function bind(S) {
     var ev = EV(), w = S.w;
     [ev.PLAY, ev.PAUSE, ev.FINISH, ev.ERROR].forEach(function (e) { try { w.unbind(e); } catch (x) { } });
@@ -101,6 +108,7 @@
         if (B.listGen !== gen || !B.list) return stop();
         w.getSounds(function (list) {
           var ids = (list || []).map(function (x) { return x && x.id; }).filter(Boolean);
+          tell(list);
           if (ids.length > B.list.length) {
             var cur = B.list[B.listIdx], seen = {}, merged = [];
             ids.concat(B.list).forEach(function (id) { if (!seen[id]) { seen[id] = 1; merged.push(id); } });
@@ -137,7 +145,7 @@
           if (n !== S.loadSeq) return;
           var ids = (list || []).map(function (x) { return x && x.id; }).filter(Boolean);
           if (ids.length < 1) { S.list = null; bind(S); if (autoPlay) S.w.play(); S.w.getCurrentSound(function (s) { S.ready = true; post({ type: "loaded", slot: name, ref: S.ref, ok: !!s, reason: s ? "" : "missing", sound: soundInfo(s) }); }); return; }
-          S.list = ids; S.listGen = ++likesGen; loadTrack(Math.max(0, skipTo || 0), autoPlay);
+          tell(list); S.list = ids; S.listGen = ++likesGen; loadTrack(Math.max(0, skipTo || 0), autoPlay);
           scanLikes(url, S.listGen);
         });
         return;
@@ -151,6 +159,7 @@
           if (!active && name === "base" && s) show("base");  // your music, paused and ready, instead of an empty box
           var info = soundInfo(s), bad = !s ? "missing" : (s.policy === "BLOCK" ? "blocked" : (s.policy === "SNIP" && name !== "base" ? "preview" : ""));
           post({ type: "loaded", slot: name, ref: S.ref, ok: !bad, reason: bad, sound: info });
+          if (name === "base" && !keepList) S.w.getSounds(tell);
         });
       };
       if (skipTo > 0) { S.w.skip(skipTo); if (!autoPlay) setTimeout(function () { S.w.pause(); S.w.seekTo(0); finish(); }, 400); else finish(); }

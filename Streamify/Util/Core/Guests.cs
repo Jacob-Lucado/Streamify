@@ -82,6 +82,8 @@ namespace Streamify.Util.Core
         public static IEnumerable<RequestPlayerType> All => new[] { RequestPlayerType.Spotify, RequestPlayerType.YouTube, RequestPlayerType.SoundCloud }.Where(Takes);
         public static bool Any => All.Any();
 
+        public static string Name(RequestPlayerType t) => t switch { RequestPlayerType.YouTube => "YouTube Music", RequestPlayerType.Video => "YouTube", _ => t.ToString() };
+
         /// <summary>Which player a request goes to: the one it's from when that can play, otherwise the streamer's own. Names go to Spotify when their own player can't look them up.</summary>
         public static PlayerType Route(string input)
         {

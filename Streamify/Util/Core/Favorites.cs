@@ -118,7 +118,7 @@ namespace Streamify.Util.Core
 
         public static string Hint => Guests.Any ? (Guests.Home is null or Enums.RequestPlayerType.SoundCloud && !Guests.Takes(Enums.RequestPlayerType.Spotify) && !Guests.Takes(Enums.RequestPlayerType.YouTube) ? "Paste a link" : "Type a song, or paste a link") + $" from {Names(Guests.All.Append(Guests.Home ?? Enums.RequestPlayerType.Other))}" : Settings.Player switch
         {
-            Enums.PlayerType.SoundCloud => "Paste a SoundCloud track link",
+            Enums.PlayerType.SoundCloud => "Paste a SoundCloud link, or type a song from your own music",
             Enums.PlayerType.Pear => "Type a song, or paste a YouTube link",
             Enums.PlayerType.Spotify => "Type a song, or paste a Spotify link",
             _ => "Adding songs needs Spotify, YouTube Music or SoundCloud"

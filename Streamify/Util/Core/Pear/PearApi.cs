@@ -97,7 +97,10 @@ namespace Streamify.Util.Core.Pear
         /// <summary>
         /// Search in Pear by query string.
         /// </summary>
-        public static async Task<PearSearch> SearchAsync(string query)
+        public static async Task<PearSearch> SearchAsync(string query) => (await SearchAllAsync(query)).FirstOrDefault();
+
+        /// <summary>Everything a search on YouTube Music finds, the best match first. Empty when Pear doesn't answer.</summary>
+        public static async Task<List<PearSearch>> SearchAllAsync(string query)
         {
             var payload = new
             {
@@ -111,13 +114,11 @@ namespace Streamify.Util.Core.Pear
             if (!response.IsSuccessStatusCode)
             {
                 Logger.Error(LogSource.Pear, $"search failed with status code: {response.StatusCode}");
-                return null;
+                return [];
             }
 
             string responseJson = await response.Content.ReadAsStringAsync();
-            PearSearch song = YTHCHSearchParser.ParseTopSongResult(responseJson);
-
-            return song;
+            return YTHCHSearchParser.ParseAll(responseJson).ToList();
         }
 
         /// <summary>
