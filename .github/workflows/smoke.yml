@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
       - name: Build
-        run: dotnet build Streamify/Streamify.csproj -c Release -o out
+        run: dotnet build Streamify/Streamify.csproj -c Release -o out -p:Version=9.9.9 -p:FileVersion=9.9.9 -p:AssemblyVersion=9.9.9.0
       - name: Open the app, then the pages that run a browser inside it
         shell: pwsh
         run: |
@@ -59,7 +59,8 @@ jobs:
             Start-Sleep 12; Check $p $page
             if ($page -eq "soundcloud") {
               # the music has to carry on from another page: the time on Home should have moved between these two pictures
-              function Press($name) { $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name); foreach ($e in [Windows.Automation.AutomationElement]::RootElement.FindAll("Descendants", $c)) { $x = $null; if ($e.TryGetCurrentPattern([Windows.Automation.InvokePattern]::Pattern, [ref]$x)) { $x.Invoke(); Write-Output "pressed $name"; return } }; Write-Output "couldn't find $name" }
+              Add-Type 'using System; using System.Runtime.InteropServices; public static class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e); }'
+              function Press($name) { $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name); $e = [Windows.Automation.AutomationElement]::RootElement.FindFirst("Descendants", $c); if (-not $e) { Write-Output "couldn't find $name"; return }; $r = $e.Current.BoundingRectangle; [M]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; [M]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [M]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Write-Output "clicked $name" }
               Press "No"; Start-Sleep 2; Press "Home"; Start-Sleep 4; Shot "home1"; Start-Sleep 14; Shot "home2"
             }
             Stop-Process -Id $p.Id -Force; Start-Sleep 4 }
