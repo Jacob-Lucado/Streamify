@@ -70,7 +70,7 @@ internal static class AppPaths
     }
 
     /// <summary>What a backup holds besides the config files: everything the streamer made or collected in the app.</summary>
-    private static readonly string[] Extras = ["actions.json", "favorites.json", "shortcuts.json", "soundcloud.json", "miniplayer.json", "musictools.json", "soundboard.json", "counters.json", "cohost.json", "crowd.json", "fans.json", "history.yaml"];
+    private static readonly string[] Extras = ["actions.json", "favorites.json", "shortcuts.json", "soundcloud.json", "miniplayer.json", "musictools.json", "soundboard.json", "counters.json", "cohost.json", "crowd.json", "bingo.json", "fans.json", "history.yaml"];
     private static string PendingImport => Path.Combine(GetDataDirectory(), "import-pending");
 
     public static void ExportExtras(string folder)

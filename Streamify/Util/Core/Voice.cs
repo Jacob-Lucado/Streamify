@@ -60,6 +60,9 @@ namespace Streamify.Util.Core
             Add("Decline the oldest request", () => _ = Approvals.DeclineAsync(Approvals.Waiting.FirstOrDefault()), "decline it", "decline the request");
             Add("Mark this moment", () => Moments.Mark("Marked by voice"), "mark that", "mark this", "remember that", "clip that");
             Add("Start a boss fight", Boss.Start, "start a boss fight", "bring out the boss");
+            Add("Start bingo", () => Bingo.Start(), "start bingo", "new bingo board");
+            string[] nums = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
+            for (int i = 0; i < nums.Length; i++) { int n = i; Add($"Tick bingo square {i + 1}", () => Bingo.Tick(n, true), $"bingo square {nums[i]}"); }
             Add("Start name that tune", NameTune.Start, "start name that tune", "start the music quiz");
             Add("End name that tune", () => NameTune.Stop(), "end name that tune", "end the music quiz");
             Add("Stop every sound", () => Soundboard.Stop(), "stop the sounds", "be quiet");

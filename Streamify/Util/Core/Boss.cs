@@ -133,7 +133,7 @@ namespace Streamify.Util.Core
             _busy = true; _dirty = false;
             try
             {
-                string answer = await StreamifyApi.PostCrowdAsync(JsonConvert.SerializeObject(new { quiz = NameTune.State(), walk = WalkUps.State(), boss = Boss.State(), vote = NextVote.State() }));
+                string answer = await StreamifyApi.PostCrowdAsync(JsonConvert.SerializeObject(new { quiz = NameTune.State(), walk = WalkUps.State(), boss = Boss.State(), vote = NextVote.State(), bingo = Bingo.State() }));
                 if (answer == null) { _again = DateTime.UtcNow.AddSeconds(5); if (StreamifyAuthService.HasToken) _dirty = true; return; } // not signed in, or the site's busy
                 JObject o = JObject.Parse(answer); if ((bool?)o["taken"] == false) _dirty = true;
                 bool w = (bool?)o["watch"] ?? false; if (w != Watching) { Watching = w; Crowd.Tell(); }

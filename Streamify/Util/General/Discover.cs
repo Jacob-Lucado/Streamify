@@ -24,6 +24,7 @@ namespace Streamify.Util.General
             new("dj", "A DJ that reads the room", "Give the co-host a list for calm, steady and hype, and it picks songs by how lively chat is.", typeof(CoHostPage), "co-host", () => CoHost.Current.Dj),
             new("follow", "Music that follows your game", "One list for boss fights, another for your starting screen. The co-host switches when a game opens or your OBS scene changes.", typeof(CoHostPage), "co-host", () => CoHost.Current.Rules.Count > 0),
             new("crowd", "Games with your viewers", "Name that tune with your own music, boss fights, song votes and walk-up sounds for your regulars.", typeof(CrowdPage), "crowd", () => Crowd.Data.Points.Count > 0 || Crowd.Data.BossWins > 0 || Crowd.Data.People.Count > 0, true),
+            new("bingo", "Stream bingo", "A board of things that could happen on your stream. Chat calls the squares, and some tick themselves.", typeof(CrowdPage), "crowd", () => Bingo.Data.Played > 0 || Bingo.On),
             new("favorites", "Favorites and lists", "Press the heart to keep a song, sort them into lists, and queue a whole list at once.", typeof(FavoritesPage), "player-and-library", () => Favorites.All.Count > 0),
             new("actions", "Actions", "Make things happen by themselves: a chat command, a raid, a shortcut or something you say can switch scenes, play sounds and more.", typeof(ActionsPage), "actions", () => ActionEngine.Data.Actions.Count > 0, true),
         ];

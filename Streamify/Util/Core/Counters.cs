@@ -165,7 +165,7 @@ namespace Streamify.Util.Core
         public static Counter Find(string name) => Data.Counters.FirstOrDefault(c => c.Name.Equals(name?.Trim(), StringComparison.OrdinalIgnoreCase));
         public static Clock FindClock(string name) => Data.Clocks.FirstOrDefault(c => c.Name.Equals(name?.Trim(), StringComparison.OrdinalIgnoreCase));
 
-        public static void Add(Counter c, int by) { c.Value = (int)Math.Clamp((long)c.Value + by, -999_999_999, 999_999_999); Save(onlyNumber: true); }
+        public static void Add(Counter c, int by) { c.Value = (int)Math.Clamp((long)c.Value + by, -999_999_999, 999_999_999); Save(onlyNumber: true); if (by > 0) Bingo.Happened("counter:" + c.Name); }
         public static void Set(Counter c, int to) { c.Value = Math.Clamp(to, -999_999_999, 999_999_999); Save(onlyNumber: true); }
 
         /// <summary>"+", "-3", "=10", "10" or "reset". False when it makes no sense.</summary>

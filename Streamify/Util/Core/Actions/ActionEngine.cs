@@ -155,6 +155,7 @@ namespace Streamify.Util.Core.Actions
         public static void Fire(string kind, Dictionary<string, string> args)
         {
             Room.OnEvent(kind, args);
+            Bingo.OnEvent(kind, args);
             foreach (var action in Data.Actions.Where(x => x.Enabled).ToList())
             {
                 var copy = new Dictionary<string, string>(args, StringComparer.OrdinalIgnoreCase);
@@ -271,6 +272,7 @@ namespace Streamify.Util.Core.Actions
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
+                case "bingo": await OnUi(() => { if (A.Trim().Length == 0) return Bingo.Start(); Bingo.Tick(int.TryParse(A.Trim(), out int sq) ? sq - 1 : Bingo.Data.Now?.Cells.FindIndex(c => c.Text.Equals(A.Trim(), StringComparison.OrdinalIgnoreCase)) ?? -1, true); return true; }); break;
                 case "vote": await OnUi(() => NextVote.Start()); break;
                 case "boss": await OnUi(() => { Boss.Start(); return true; }); break;
                 case "tune": await OnUi(() => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); return true; }); break;

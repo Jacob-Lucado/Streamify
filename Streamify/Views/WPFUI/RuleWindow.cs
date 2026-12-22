@@ -61,7 +61,7 @@ internal sealed class RuleWindow : FluentWindow
             CoHost.Save(); Follow.Again(); DialogResult = true;
         };
         foreach (UIElement e in new UIElement[] { Label("While"), kind, pickLabel, found, matchLabel, match, nameBox, Label("Play from"), list, now, note, new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 18, 0, 0), Children = { save, no } } }) s.Children.Add(e);
-        Content = new StackPanel { Children = { new TitleBar { Title = Title, ShowMaximize = false, ShowMinimize = false }, s } };
+        Content = new StackPanel { Children = { new TitleBar { Title = Title, ShowMaximize = false, ShowMinimize = false }, s } }; Util.General.ThemeHandler.ApplyTheme();
     }
     private static TextBlock Label(string t) { TextBlock l = CountersPage.Text(t, 12, dim: true); l.Margin = new Thickness(0, 12, 0, 4); return l; }
 }

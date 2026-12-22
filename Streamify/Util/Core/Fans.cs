@@ -24,6 +24,7 @@ namespace Streamify.Util.Core
         public int Quiz { get; set; }
         public int Damage { get; set; }
         public int Crowns { get; set; }
+        public int Bingos { get; set; }
         public int Requests { get; set; }
         [JsonIgnore] public string Rank => Streams >= 100 ? "Legend" : Streams >= 60 ? "Headliner" : Streams >= 30 ? "Roadie" : Streams >= 15 ? "Front row" : Streams >= 5 ? "Regular" : "New face";
     }
@@ -103,7 +104,7 @@ namespace Streamify.Util.Core
 
         internal static string Card(Fan f)
         {
-            List<string> l = [$"{f.Rank}"]; if (f.Streams > 0) l.Add($"{f.Streams} stream{(f.Streams == 1 ? "" : "s")}"); if (f.Streak > 1) l.Add($"{f.Streak} in a row"); if (f.Requests > 0) l.Add($"{f.Requests} song{(f.Requests == 1 ? "" : "s")} requested"); if (f.Quiz > 0) l.Add($"{f.Quiz} quiz points"); if (f.Damage > 0) l.Add($"{f.Damage:N0} boss damage"); if (f.Crowns > 0) l.Add($"{f.Crowns} boss crown{(f.Crowns == 1 ? "" : "s")}");
+            List<string> l = [$"{f.Rank}"]; if (f.Streams > 0) l.Add($"{f.Streams} stream{(f.Streams == 1 ? "" : "s")}"); if (f.Streak > 1) l.Add($"{f.Streak} in a row"); if (f.Requests > 0) l.Add($"{f.Requests} song{(f.Requests == 1 ? "" : "s")} requested"); if (f.Quiz > 0) l.Add($"{f.Quiz} quiz points"); if (f.Damage > 0) l.Add($"{f.Damage:N0} boss damage"); if (f.Crowns > 0) l.Add($"{f.Crowns} boss crown{(f.Crowns == 1 ? "" : "s")}"); if (f.Bingos > 0) l.Add($"{f.Bingos} bingo{(f.Bingos == 1 ? "" : "s")}");
             return string.Join(", ", l) + ".";
         }
         public static List<Fan> Top(int n) => Data.People.Values.Where(f => f.Streams > 0).OrderByDescending(f => f.Streams).ThenByDescending(f => f.Streak).ThenByDescending(f => f.Messages).Take(n).ToList();

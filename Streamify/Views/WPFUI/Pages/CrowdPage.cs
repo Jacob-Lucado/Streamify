@@ -21,6 +21,7 @@ public sealed class CrowdPage : Page
     private readonly TextBlock _vote = CountersPage.Text("", 13, bold: true); private readonly Button _voteGo = new() { Content = "Start a vote", Appearance = ControlAppearance.Primary, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
     private readonly TextBlock _boss = CountersPage.Text("", 13, bold: true), _stage = CountersPage.Text("", 12, dim: true); private readonly Button _fight = new() { Appearance = ControlAppearance.Primary };
+    private readonly TextBlock _bingo = CountersPage.Text("", 13, bold: true); private readonly Button _bingoGo = new() { Appearance = ControlAppearance.Primary }; private readonly System.Windows.Controls.Primitives.UniformGrid _cells = new() { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; private string _cellsNow = "";
     private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
 
     public CrowdPage()
@@ -45,6 +46,12 @@ public sealed class CrowdPage : Page
         _fight.Click += (_, _) => { if (Boss.On) Boss.Stop(); else Boss.Start(); };
         WrapPanel hard = new() { Margin = new Thickness(0, 8, 0, 12), Children = { Named("How tough", Pick("How tough", [("easy", "Easy"), ("normal", "Normal"), ("hard", "Hard")], d.BossLevel, v => d.BossLevel = v)), Named("Time to beat it", Pick("Time to beat it", [("120", "2 minutes"), ("180", "3 minutes"), ("300", "5 minutes")], d.BossSeconds, v => d.BossSeconds = v)), Named("By itself, when chat's been calm for", Pick("By itself, when chat's been calm for", [("0", "Never"), ("10", "10 minutes"), ("20", "20 minutes"), ("30", "30 minutes")], d.BossQuiet, v => d.BossQuiet = v)) } }; _boss.Margin = new Thickness(0, 12, 0, 0);
         all.Children.Add(Card("Boss fight", "A monster shows up on stream and chat beats it together. Every message is a hit, and subs, cheers and raids hit harder. Whoever did the most damage picks the next song with !pick. It gets tougher the more people are chatting.", hard, _fight, _boss));
+
+        // bingo
+        BingoFile bf = Bingo.Data; _bingoGo.Click += (_, _) => { if (Bingo.On) Bingo.Stop(); else Bingo.Start(); }; Button edit = new() { Content = "Edit squares", Icon = new SymbolIcon(SymbolRegular.Edit24), Margin = new Thickness(8, 0, 0, 0) }; edit.Click += (_, _) => new BingoWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+        ToggleSwitch again = new() { Content = "Start a new board by itself after a bingo", IsChecked = bf.Again, Margin = new Thickness(0, 12, 0, 12) }; again.Click += (_, _) => { bf.Again = again.IsChecked == true; Bingo.Save(); };
+        _bingo.Margin = new Thickness(0, 10, 0, 0);
+        all.Children.Add(Card("Stream bingo", "A board of things that could happen on your stream. Viewers type !bingo and a number to call what's next, and everyone with a square in the first full line wins. Click a square when it happens, or let raids, subs and your counters tick it.", new WrapPanel { Children = { Named("Board", Pick("Board", [("3", "3 by 3"), ("4", "4 by 4")], bf.Size, v => { bf.Size = v; Bingo.Save(); })) } }, again, new WrapPanel { Children = { _bingoGo, edit } }, _bingo, _cells));
 
         // the next song
         _voteGo.Click += (_, _) => NextVote.Start(); _vote.Margin = new Thickness(0, 10, 0, 0); _voteGo.Margin = new Thickness(0, 10, 0, 0);
@@ -95,12 +102,13 @@ public sealed class CrowdPage : Page
     private void Draw()
     {
         CrowdFile d = Crowd.Data;
-        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: letter boxes for the quiz, walk-ups and the boss.";
+        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: letter boxes for the quiz, walk-ups, votes, bingo and the boss.";
         _fight.Content = Boss.On ? "Call it off" : "Start a boss fight"; _boss.Text = Boss.Status.Length > 0 ? Boss.Status : d.BossWins > 0 ? $"Chat has beaten {d.BossWins} boss{(d.BossWins == 1 ? "" : "es")} so far." : ""; _boss.Visibility = _boss.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
 
         _vote.Text = NextVote.Said; _vote.Visibility = _vote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; _voteGo.IsEnabled = !NextVote.On;
+        DrawBingo();
         _fans.Children.Clear(); List<Fan> fans = Fans.Top(10);
         if (fans.Count == 0) _fans.Children.Add(CountersPage.Text("Nobody yet. It starts counting with your next stream.", 13));
         foreach (Fan f in fans)
@@ -125,6 +133,20 @@ public sealed class CrowdPage : Page
         foreach (LovedSong s in songs.Take(8)) _songs.Children.Add(Row(s));
         List<LovedSong> low = songs.Skip(8).Where(s => s.Score < 42).TakeLast(3).ToList();
         if (low.Count > 0) { TextBlock h = CountersPage.Text("These quiet the room", 13, bold: true); h.Margin = new Thickness(0, 12, 0, 4); _songs.Children.Add(h); foreach (LovedSong s in low) _songs.Children.Add(Row(s)); }
+    }
+
+    private void DrawBingo()
+    {
+        Board b = Bingo.Data.Now; _bingoGo.Content = Bingo.On ? "End this board" : "Start a board"; int calls = b?.Calls.Count ?? 0;
+        _bingo.Text = Bingo.Said.Length > 0 ? Bingo.Said : Bingo.On ? $"{b.Cells.Count(c => c.On)} of {b.Cells.Count} happened, {calls} viewer{(calls == 1 ? " is" : "s are")} waiting on a square." : ""; _bingo.Visibility = _bingo.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        string now = b == null ? "" : b.Id + string.Concat(b.Cells.Select((c, i) => $"{c.On}{b.Calls.Count(x => x.Value == i)}")) + b.Line.Count; if (now == _cellsNow) return; _cellsNow = now;
+        _cells.Children.Clear(); _cells.Visibility = b == null ? Visibility.Collapsed : Visibility.Visible; if (b == null) return; _cells.Columns = b.Size;
+        for (int i = 0; i < b.Cells.Count; i++)
+        {
+            int n = i, waiting = b.Calls.Count(x => x.Value == n); Cell c = b.Cells[i];
+            StackPanel s = new() { VerticalAlignment = VerticalAlignment.Center }; s.Children.Add(new TextBlock { Text = c.Text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, FontSize = 12, FontWeight = FontWeights.SemiBold }); s.Children.Add(new TextBlock { Text = waiting > 0 ? $"{n + 1}, {waiting} waiting" : $"{n + 1}", TextAlignment = TextAlignment.Center, FontSize = 11, Opacity = 0.75 });
+            Button e = new() { Content = s, Width = 146, Height = 76, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(6), Appearance = c.On ? ControlAppearance.Primary : ControlAppearance.Secondary, IsEnabled = b.Line.Count == 0 || b.Line.Contains(n) }; AutomationProperties.SetName(e, $"Square {n + 1}, {c.Text}{(c.On ? ", happened" : "")}"); e.Click += (_, _) => Bingo.Tick(n); _cells.Children.Add(e);
+        }
     }
 
     private static DockPanel Row(LovedSong s)

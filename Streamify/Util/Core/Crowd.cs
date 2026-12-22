@@ -77,13 +77,14 @@ namespace Streamify.Util.Core
             WalkUps.OnChat(user, message ?? "", sub, vip, mod || broadcaster);
             NameTune.OnChat(user, message ?? "", mod || broadcaster);
             Boss.OnChat(user ?? "", message ?? "");
+            Bingo.OnChat(user ?? "", message ?? "", mod || broadcaster);
             NextVote.OnChat(user ?? "", message ?? "");
             Fans.OnChat(user, message ?? "", broadcaster || IsBot(user));
             SongLove.OnChat(message ?? "");
         });
         private static readonly HashSet<string> Bots = new(["nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "sery_bot", "soundalerts", "kofistreambot", "botrixoficial", "streamstickers", "tangiabot"], StringComparer.OrdinalIgnoreCase);
         private static bool IsBot(string user) => Bots.Contains(user ?? "") || string.Equals(user, Configuration.Settings.TwitchBotUser?.DisplayName, StringComparison.OrdinalIgnoreCase);
-        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); SongLove.Tick(); }
+        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); Bingo.EverySecond(); SongLove.Tick(); }
         internal static string KeyOf(TrackInfo s) => string.IsNullOrWhiteSpace(s?.Title) ? "" : $"{s.Artists}|{s.Title}";
     }
 
