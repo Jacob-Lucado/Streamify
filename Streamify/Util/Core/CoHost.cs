@@ -69,7 +69,7 @@ namespace Streamify.Util.Core
         public static void Start()
         {
             if (_tick != null) return;
-            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Dj.Tick(); }; _tick.Start();
+            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Crowd.Tick(); Dj.Tick(); }; _tick.Start();
             // a new sound, counter, list or Action can be said right away
             _soon = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) }; _soon.Tick += (_, _) => { _soon.Stop(); Voice.Apply(); };
             void Soon() { if (Current.Voice) Application.Current?.Dispatcher.BeginInvoke(() => { _soon.Stop(); _soon.Start(); }); }
@@ -175,7 +175,7 @@ namespace Streamify.Util.Core
                 List<SavedSong> can = Favorites.In(list).Where(QueueAdd.CanAdd).ToList();
                 if (can.Count == 0) { Said = $"Nothing on {list} can play on this source."; return; }
                 // not one of the last ones again, unless the list is that short
-                SavedSong pick = can.Where(x => !Lately.Contains(x.Text)).OrderBy(_ => Random.Shared.Next()).FirstOrDefault() ?? can[Random.Shared.Next(can.Count)];
+                SavedSong pick = SongLove.Pick(can.Where(x => !Lately.Contains(x.Text)).ToList()) ?? can[Random.Shared.Next(can.Count)];
                 Lately.Add(pick.Text); while (Lately.Count > Math.Min(15, Math.Max(1, can.Count - 1))) Lately.RemoveAt(0);
                 string answer = await QueueAdd.AddAsync(pick);
                 Said = $"{pick.Text}, from {list}{(why.Length > 0 ? $". {why}." : ".")}";

@@ -534,6 +534,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Crowd"
+                    TargetPageTag="crowd"
+                    TargetPageType="{x:Type pages:CrowdPage}"
+                    ToolTip="Walk-up music for viewers, name that tune, and the songs your chat loves">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="PeopleAudience24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Counters"
                     TargetPageTag="counters"
                     TargetPageType="{x:Type pages:CountersPage}"

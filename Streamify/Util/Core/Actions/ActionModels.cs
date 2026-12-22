@@ -109,6 +109,7 @@ namespace Streamify.Util.Core.Actions
             new("favorite", "Queue one of your favorites at random", "Music", "From this list (blank for all of them)"),
             new("fade", "Fade the music out, or back in", "Music"),
             new("requests", "Open or close song requests", "Music", "open, close or toggle"),
+            new("tune", "Start or end name that tune", "Music"),
             new("moment", "Mark this moment", "Counters", "What to call it"),
             new("counter", "Change a counter", "Counters", "The counter's name", "+1, -1, a number, or reset"),
             new("clock", "Start or stop a timer", "Counters", "The timer's name", "start, pause, reset, or minutes to count down"),

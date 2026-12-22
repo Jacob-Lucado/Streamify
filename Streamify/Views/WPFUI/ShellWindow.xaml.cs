@@ -508,7 +508,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         {
             Type page = start[open + 1].ToLowerInvariant() switch
             {
-                "queue" => typeof(Pages.QueuePage), "favorites" => typeof(Pages.FavoritesPage), "soundboard" => typeof(Pages.SoundboardPage), "counters" => typeof(Pages.CountersPage), "cohost" => typeof(Pages.CoHostPage), "history" => typeof(Pages.HistoryPage), "actions" => typeof(Pages.ActionsPage),
+                "queue" => typeof(Pages.QueuePage), "favorites" => typeof(Pages.FavoritesPage), "soundboard" => typeof(Pages.SoundboardPage), "counters" => typeof(Pages.CountersPage), "cohost" => typeof(Pages.CoHostPage), "crowd" => typeof(Pages.CrowdPage), "history" => typeof(Pages.HistoryPage), "actions" => typeof(Pages.ActionsPage),
                 "studio" => typeof(Pages.StudioPage), "soundcloud" => typeof(Pages.SoundCloudPage), "settings" => typeof(Pages.SettingsPage), _ => null
             };
             if (page != null) _ = Dispatcher.BeginInvoke(() => RootNavigationView.Navigate(page), DispatcherPriority.ContextIdle);

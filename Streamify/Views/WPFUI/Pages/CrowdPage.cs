@@ -1,0 +1,112 @@
+using Streamify.Util.Core;
+using Streamify.Util.General;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Wpf.Ui.Controls;
+using Button = Wpf.Ui.Controls.Button;
+using TextBlock = System.Windows.Controls.TextBlock;
+using TextBox = Wpf.Ui.Controls.TextBox;
+
+namespace Streamify.Views.WPFUI.Pages;
+
+/// <summary>Walk-up music for viewers, name that tune, and the songs chat likes best.</summary>
+public sealed class CrowdPage : Page
+{
+    private readonly StackPanel _people = new() { Margin = new Thickness(0, 10, 0, 0) }, _songs = new() { Margin = new Thickness(0, 10, 0, 0) };
+    private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
+    private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
+
+    public CrowdPage()
+    {
+        Title = "Crowd"; ScrollViewer.SetCanContentScroll(this, false); CrowdFile d = Crowd.Data;
+        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        all.Children.Add(CountersPage.Text("Crowd", 28, bold: true));
+        TextBlock sub = CountersPage.Text("Ways to make your viewers part of the show.", dim: true); sub.Margin = new Thickness(0, 2, 0, 14); all.Children.Add(sub);
+
+        // name that tune
+        _go.Click += (_, _) => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); };
+        WrapPanel opts = new() { Margin = new Thickness(0, 8, 0, 0), Children = { Named("Songs in a game", Pick("Songs in a game", [("5", "5"), ("10", "10"), ("20", "20")], d.Rounds, v => d.Rounds = v)), Named("Time to guess", Pick("Time to guess", [("60", "1 minute"), ("90", "1.5 minutes"), ("150", "2.5 minutes")], d.GuessSeconds, v => d.GuessSeconds = v)) } };
+        ToggleSwitch skip = Switch("Go to the next song after each answer", d.TuneSkips, v => d.TuneSkips = v); skip.Margin = new Thickness(0, 12, 0, 12);
+        _score.Margin = new Thickness(0, 4, 0, 0); _tune.Margin = new Thickness(0, 12, 0, 0);
+        all.Children.Add(Card("Name that tune", "Plays with your own music. The song stays a secret on your overlays, in the text files and in !song until someone in chat types its name. The title is worth 3 points, 5 when they're quick, and the artist 1. Hints come by themselves. Covers and names still show in your music player, so keep that off the stream.", opts, skip, _go, _tune, _score));
+
+        // walk-ups
+        TextBox who = new() { PlaceholderText = "Viewer's name", Width = 170, MaxLength = 25 }, hello = new() { PlaceholderText = "Say in chat, like: {user} is here!", Width = 250, MaxLength = 200 }; AutomationProperties.SetName(who, "Viewer's name"); AutomationProperties.SetName(hello, "Say in chat");
+        ComboBox pad = new() { Width = 180, DisplayMemberPath = "Name", ItemsSource = Soundboard.Data.Pads.ToList(), SelectedIndex = Soundboard.Data.Pads.Count > 0 ? 0 : -1 }; AutomationProperties.SetName(pad, "Their sound");
+        Button add = new() { Content = "Add", Appearance = ControlAppearance.Primary, VerticalAlignment = VerticalAlignment.Bottom };
+        add.Click += (_, _) =>
+        {
+            if (who.Text.Trim().Length == 0) { _note.Text = "Type the viewer's name first."; return; }
+            if (pad.SelectedItem is not SoundPad p) { _note.Text = "Add a sound on the Soundboard page first."; return; }
+            WalkUps.Set(who.Text, p.Id, hello.Text); who.Text = hello.Text = _note.Text = "";
+        };
+        WrapPanel form = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("Viewer", who), Named("Their sound", pad), Named("Hello (you don't have to)", hello), add } };
+        WrapPanel walk = new() { Children = { Named("Who can pick their own with !walkup", Pick("Who can pick their own", [("off", "Nobody, only me"), ("vips", "VIPs"), ("subs", "Subs and VIPs"), ("everyone", "Everyone")], d.WalkPick, v => d.WalkPick = v)), Named("Longest it plays", Pick("Longest it plays", [("5", "5 seconds"), ("8", "8 seconds"), ("15", "15 seconds")], d.WalkSeconds, v => d.WalkSeconds = v)) } };
+        ToggleSwitch on = Switch("Play walk-ups", d.WalkUps, v => d.WalkUps = v); on.Margin = new Thickness(0, 10, 0, 2);
+        all.Children.Add(Card("Walk-up music", "Like a fighter coming to the ring. The first time someone chats in a stream, their own sound plays from your soundboard and the music steps back for it.", on, walk, form, _note, _people));
+
+        all.Children.Add(Card("What your chat loves", "Streamify notices how lively chat gets during each song and what people say about it. The co-host's DJ plays the loved ones more often. It needs a few streams to get good.", _songs));
+
+        Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
+        Loaded += (_, _) => { Crowd.Changed += Draw; Draw(); }; Unloaded += (_, _) => Crowd.Changed -= Draw;
+    }
+
+    private static ToggleSwitch Switch(string text, bool now, Action<bool> set) { ToggleSwitch t = new() { Content = text, IsChecked = now }; t.Click += (_, _) => { set(t.IsChecked == true); Crowd.Save(); }; return t; }
+    private static StackPanel Named(string label, FrameworkElement e) { e.Margin = new Thickness(0, 4, 0, 0); return new StackPanel { Margin = new Thickness(0, 6, 12, 0), Children = { CountersPage.Text(label, 12, dim: true), e } }; }
+    private static ComboBox Pick<T>(string name, (string Id, string Text)[] opts, T now, Action<T> set)
+    {
+        ComboBox c = new() { Width = 180 }; AutomationProperties.SetName(c, name);
+        foreach ((string id, string text) in opts) c.Items.Add(new ComboBoxItem { Content = text, Tag = id, IsSelected = id == now.ToString() });
+        if (c.SelectedIndex < 0) c.SelectedIndex = 0;
+        c.SelectionChanged += (_, _) => { if (c.SelectedItem is ComboBoxItem { Tag: string id }) { set((T)Convert.ChangeType(id, typeof(T))); Crowd.Save(); } }; return c;
+    }
+    private static Border Card(string title, string text, params UIElement[] rest)
+    {
+        TextBlock t = CountersPage.Text(text, 12, dim: true); t.Margin = new Thickness(0, 3, 0, 0);
+        StackPanel s = new() { Children = { CountersPage.Text(title, 16, bold: true), t } }; foreach (UIElement e in rest) s.Children.Add(e);
+        Border b = new() { Margin = new Thickness(0, 0, 0, 12), Padding = new Thickness(18, 14, 18, 16), CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Child = s };
+        b.SetResourceReference(Border.BackgroundProperty, "CardBackgroundFillColorDefaultBrush"); b.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush"); return b;
+    }
+    private static Button Small(SymbolRegular icon, string name, Action go) { Button b = new() { Icon = new SymbolIcon(icon), Appearance = ControlAppearance.Transparent, Padding = new Thickness(7, 4, 7, 4), ToolTip = name }; AutomationProperties.SetName(b, name); b.Click += (_, _) => go(); DockPanel.SetDock(b, Dock.Right); return b; }
+
+    private void Draw()
+    {
+        CrowdFile d = Crowd.Data;
+        _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
+
+        _people.Children.Clear();
+        foreach (WalkUp w in d.People.OrderBy(p => p.User, StringComparer.OrdinalIgnoreCase))
+        {
+            string sound = Soundboard.Data.Pads.FirstOrDefault(p => p.Id == w.Pad)?.Name ?? "their sound is gone, pick another";
+            DockPanel r = new() { Margin = new Thickness(0, 2, 0, 2) };
+            r.Children.Add(Small(SymbolRegular.Dismiss24, $"Remove {w.User}", () => { d.People.Remove(w); Crowd.Save(); })); r.Children.Add(Small(SymbolRegular.Play24, $"Try {w.User}'s walk-up", () => WalkUps.Play(w)));
+            TextBlock t = CountersPage.Text("", 14); t.Inlines.Add(new System.Windows.Documents.Run(w.User) { FontWeight = FontWeights.SemiBold }); t.Inlines.Add(new System.Windows.Documents.Run($"   {sound}{(w.Hello.Length > 0 ? $", \"{w.Hello}\"" : "")}")); t.VerticalAlignment = VerticalAlignment.Center; r.Children.Add(t);
+            _people.Children.Add(r);
+        }
+
+        _songs.Children.Clear();
+        List<LovedSong> songs = d.Songs.Values.OrderByDescending(s => s.Score).ToList();
+        if (songs.Count == 0) { _songs.Children.Add(CountersPage.Text("Nothing yet. It fills up while you stream with chat around.", 13)); return; }
+        foreach (LovedSong s in songs.Take(8)) _songs.Children.Add(Row(s));
+        List<LovedSong> low = songs.Skip(8).Where(s => s.Score < 42).TakeLast(3).ToList();
+        if (low.Count > 0) { TextBlock h = CountersPage.Text("These quiet the room", 13, bold: true); h.Margin = new Thickness(0, 12, 0, 4); _songs.Children.Add(h); foreach (LovedSong s in low) _songs.Children.Add(Row(s)); }
+    }
+
+    private static DockPanel Row(LovedSong s)
+    {
+        DockPanel r = new() { Margin = new Thickness(0, 4, 0, 4) }; SavedSong keep = new() { Title = s.Title, Artist = s.Artist, Url = s.Url, Cover = s.Cover };
+        if (!Favorites.Has(s.Title, s.Artist)) r.Children.Add(Small(SymbolRegular.Heart24, $"Keep {s.Title}", () => { Favorites.Add(keep); Crowd.Tell(); }));
+        if (QueueAdd.CanAdd(keep)) r.Children.Add(Small(SymbolRegular.Add24, $"Queue {s.Title}", () => _ = QueueAdd.AddAsync(keep)));
+        TextBlock n = CountersPage.Text($"{s.Score:0}", 15, bold: true); n.Width = 40; n.VerticalAlignment = VerticalAlignment.Center; r.Children.Add(n);
+        Border fill = new() { Height = 6, Width = Math.Max(4, s.Score), CornerRadius = new CornerRadius(3), HorizontalAlignment = HorizontalAlignment.Left }; fill.SetResourceReference(Border.BackgroundProperty, s.Score >= 50 ? "SystemAccentColorPrimaryBrush" : "TextFillColorTertiaryBrush");
+        Border bar = new() { Width = 100, Height = 6, CornerRadius = new CornerRadius(3), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Child = fill }; bar.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); r.Children.Add(bar);
+        TextBlock t = CountersPage.Text($"{s.Title}   ", 14); t.Inlines.Add(new System.Windows.Documents.Run($"{s.Artist}, {s.Plays} play{(s.Plays == 1 ? "" : "s")}") { FontSize = 12 }); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; r.Children.Add(t);
+        return r;
+    }
+}

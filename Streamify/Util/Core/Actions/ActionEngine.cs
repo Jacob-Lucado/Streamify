@@ -100,6 +100,7 @@ namespace Streamify.Util.Core.Actions
             Soundboard.OnChat(user, message, sub, vip, mod, broadcaster);
             Counters.OnChat(user, message, mod, broadcaster);
             Room.OnChat(user, message);
+            Crowd.OnChat(user, message, first, sub, vip, mod, broadcaster);
             Moments.OnChat(user, message, mod, broadcaster);
         }
 
@@ -211,8 +212,8 @@ namespace Streamify.Util.Core.Actions
                 string key = m.Groups[1].Value.ToLowerInvariant(), arg = m.Groups[2].Value;
                 switch (key)
                 {
-                    case "song": return song?.Title ?? "";
-                    case "artist": return song?.Artists ?? "";
+                    case "song": return NameTune.Hiding ? NameTune.Title : song?.Title ?? "";
+                    case "artist": return NameTune.Hiding ? "" : song?.Artists ?? "";
                     case "requester": return GlobalObjects.Requester ?? "";
                     case "time": return DateTime.Now.ToString("h:mm tt");
                     case "date": return DateTime.Now.ToString("MMMM d");
@@ -268,6 +269,7 @@ namespace Streamify.Util.Core.Actions
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
+                case "tune": await OnUi(() => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); return true; }); break;
                 case "stopsounds": await OnUi(() => { Soundboard.Stop(); return true; }); break;
                 case "popup": await OnUi(() => { Views.WPFUI.PopUpWindow.Show("Streamify", A, B ?? "", null); return true; }); break;
                 case "obsscene": await Obs.Scene(A); break;

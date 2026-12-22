@@ -64,6 +64,7 @@ namespace Streamify.Views.WPFUI
             Page("Soundboard", SymbolRegular.GridDots24, typeof(SoundboardPage), "sounds pads effects");
             Page("Co-host", SymbolRegular.Headset24, typeof(CoHostPage), "voice control speech dj mood chapters moments highlights youtube vod");
             l.Add(new("Mark this moment", "Co-host", SymbolRegular.Pin24, "highlight clip chapter", () => Moments.Mark("Marked by hand")));
+            Page("Crowd", SymbolRegular.PeopleAudience24, typeof(CrowdPage), "walk up entrance music name that tune quiz guess game loved songs");
             Page("Counters", SymbolRegular.NumberSymbol24, typeof(CountersPage), "deaths wins timer countdown stopwatch starting soon");
             foreach (Counter c in Counters.Data.Counters) l.Add(new($"{c.Name} up", "Counter", SymbolRegular.NumberSymbol24, "add plus", () => Counters.Add(c, c.Step)));
             foreach (Clock c in Counters.Data.Clocks) l.Add(new($"{(c.Running ? "Pause" : "Start")} {c.Name}", "Timer", SymbolRegular.Timer24, "countdown", () => Counters.Toggle(c)));

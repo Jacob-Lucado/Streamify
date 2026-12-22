@@ -1596,6 +1596,7 @@ namespace Streamify.Util.Core
 
         private static async Task UpdateWebServerResponse(TrackInfo track)
         {
+            if (NameTune.Secret(track)) track = new TrackInfo { Title = NameTune.Title, Artists = NameTune.Artist, SongId = "guess", Url = "", IsPlaying = track.IsPlaying, DurationMs = track.DurationMs, DurationTotal = track.DurationTotal, DurationPercentage = track.DurationPercentage, Progress = track.Progress };
             if (track.Albums == null)
                 track.Albums = new List<Image>();
 

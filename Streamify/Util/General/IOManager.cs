@@ -21,6 +21,7 @@ namespace Streamify.Util.General
 
         public static void WriteOutput(string songPath, string currSong)
         {
+            currSong = Streamify.Util.Core.NameTune.File(songPath, currSong);
             if (currSong == null)
             {
                 File.WriteAllText(songPath, "");
@@ -187,6 +188,7 @@ namespace Streamify.Util.General
 
         public static async Task DownloadCover(string cover, string coverPath)
         {
+            cover = Streamify.Util.Core.NameTune.Cover(coverPath, cover);
             string coverTemp = $"{GlobalObjects.RootDirectory}/tmp_{Path.GetFileName(coverPath)}";
             Logger.Debug(LogSource.Core, $"[IOManager.DownloadCover] Started with cover: {cover?.Substring(0, Math.Min(80, cover?.Length ?? 0))}... => {coverPath}");
 

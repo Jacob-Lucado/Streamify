@@ -72,7 +72,7 @@ namespace Streamify.Util.Core
             await SongGate.WaitAsync();
             try
             {
-                if (Settings.Upload && await StreamifyApi.PostSongAsync(Json.Serialize(payload)) == null && !retry)
+                if (Settings.Upload && await StreamifyApi.PostSongAsync(Json.Serialize(NameTune.Masked(payload))) == null && !retry)
                 {
                     // refused or the site hiccuped: try once more shortly, unless a newer song has gone out by then
                     _ = Task.Run(async () =>

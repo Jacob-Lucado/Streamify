@@ -112,7 +112,7 @@ namespace Streamify.Util.Core
                 _songKey = key;
                 Session.Note($"Song: {s.Artists} - {s.Title}");
                 Moments.OnSong(s);
-                if (!first && Current.PopSongs)
+                if (!first && Current.PopSongs && !NameTune.Hiding)
                 {
                     RequestObject r = GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId);
                     PopUpWindow.Show(string.IsNullOrWhiteSpace(r?.Requester) ? "Now playing" : $"Now playing, for {r.Requester}", s.Title, s.Artists ?? "", s.Albums?.FirstOrDefault()?.Url);

@@ -4257,6 +4257,7 @@ public static class TwitchHandler
 
     private static string GetCurrentSong()
     {
+        if (NameTune.Hiding) return "It's a secret until someone guesses it. Type the song's name!";
         string currentSong = Settings.Commands.First(c => c.CommandType == Enums.CommandType.Song).Response;
 
         currentSong = currentSong.Format(
@@ -4290,6 +4291,7 @@ public static class TwitchHandler
 
     private static string GetCurrentSongTitle()
     {
+        if (NameTune.Hiding) return NameTune.Title;
         string song = "";
         Application.Current.Dispatcher.Invoke(() =>
         {
