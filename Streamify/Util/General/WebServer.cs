@@ -185,7 +185,7 @@ namespace Streamify.Util.General
             public async Task<string> QueueAddAsync(QueueAddData data)
             {
                 string trackId = await TwitchHandler.GetTrackIdFromInput(data.Track);
-                return await TwitchHandler.AddSongFromWebsocket(trackId, data.Requester ?? "");
+                return await TwitchHandler.AddSongFromWebsocket(trackId, data.Requester ?? "", Enums.PlayerType.Spotify);
             }
 
             public async Task<string> SetVolumeAsync(int value)
@@ -265,7 +265,7 @@ namespace Streamify.Util.General
                 if (string.IsNullOrEmpty(videoId))
                     return "No valid YouTube video ID found.";
 
-                return await TwitchHandler.AddSongFromWebsocket(videoId, data.Requester ?? string.Empty);
+                return await TwitchHandler.AddSongFromWebsocket(videoId, data.Requester ?? string.Empty, Enums.PlayerType.Pear);
             }
 
             public async Task<string> SetVolumeAsync(int value)
@@ -319,7 +319,7 @@ namespace Streamify.Util.General
         /// <summary>SoundCloud plays inside Streamify, so these go straight to its player.</summary>
         private sealed class SoundCloudOps : IPlayerOps
         {
-            public Task<string> QueueAddAsync(QueueAddData data) => TwitchHandler.AddSongFromWebsocket(data.Track ?? "", data.Requester ?? "");
+            public Task<string> QueueAddAsync(QueueAddData data) => TwitchHandler.AddSongFromWebsocket(data.Track ?? "", data.Requester ?? "", Enums.PlayerType.SoundCloud);
 
             public async Task<string> SetVolumeAsync(int value)
             {
@@ -395,11 +395,46 @@ namespace Streamify.Util.General
         /// <summary>A song request sent from the Steam Value Checker request page. Same path as any other queue add, so the same rules apply.</summary>
         public static Task<string> AddFromWebRequestAsync(string track, string requester, bool approved = false) =>
             !approved && Streamify.Util.Core.Approvals.On ? Streamify.Util.Core.Approvals.HoldWebAsync(track, requester) :
-            GetPlayerOps().QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
+            OpsFor(track).QueueAddAsync(new QueueAddData { Track = track, Requester = requester });
 
-        private static IPlayerOps GetPlayerOps()
+        /// <summary>The song that's on is a guest from another source, so the buttons are for that one.</summary>
+        private sealed class GuestOps : IPlayerOps
         {
-            switch (Settings.Player)
+            public Task<string> QueueAddAsync(QueueAddData data) => OpsFor(data.Track).QueueAddAsync(data);
+            public async Task<string> SetVolumeAsync(int value) { int v = MathUtils.Clamp(value, 0, 100); await Streamify.Util.Core.Guests.SetVolumeAsync(v); return $"Volume set to {v}%"; }
+            public async Task<string> VolumeStepAsync(int change) => await SetVolumeAsync(await Streamify.Util.Core.Guests.GetVolumeAsync() + change);
+            public async Task<string> SkipAsync() { await Streamify.Util.Core.Guests.SkipAsync(); return "Song skipped."; }
+            public async Task<string> PreviousAsync() { await Streamify.Util.Core.Guests.RestartAsync(); return "Playing from the start."; }
+            public async Task<string> TogglePlayPauseAsync(string action)
+            {
+                bool play = string.Equals(action, "play", StringComparison.OrdinalIgnoreCase) || !string.Equals(action, "pause", StringComparison.OrdinalIgnoreCase) && !Streamify.Util.Core.Guests.IsPlaying;
+                await Streamify.Util.Core.Guests.PlayAsync(play); return play ? "Playback resumed." : "Playback paused.";
+            }
+            public Task<string> SendToChatAsync() { TwitchHandler.SendCurrSong(); return Task.FromResult("Current song sent to chat."); }
+        }
+        private static readonly IPlayerOps Guest = new GuestOps();
+
+        /// <summary>Who adds a request: the source it's from when that can play, otherwise the streamer's own player.</summary>
+        private static IPlayerOps OpsFor(string track) => OpsOf(Streamify.Util.Core.Guests.Route(track ?? ""));
+
+        /// <summary>"pause", "play" or "next" for the streamer's own player, also while a guest is on.</summary>
+        internal static async Task HomePlayerAsync(string what)
+        {
+            IPlayerOps o = OpsOf(Settings.Player);
+            try
+            {
+                if (what == "pause") { await o.TogglePlayPauseAsync("pause"); return; }
+                if (what == "next") { await o.SkipAsync(); await Task.Delay(1200); }
+                await o.TogglePlayPauseAsync("play");
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Core, $"The player didn't answer to {what}: {ex.Message}"); }
+        }
+
+        private static IPlayerOps GetPlayerOps() => Streamify.Util.Core.Guests.On ? Guest : OpsOf(Settings.Player);
+
+        private static IPlayerOps OpsOf(Enums.PlayerType player)
+        {
+            switch (player)
             {
                 case Enums.PlayerType.Spotify:
                     return Spotify;
@@ -811,8 +846,7 @@ namespace Streamify.Util.General
             QueueAddData queueData = command.Data.ToObject<QueueAddData>();
             if (queueData == null) return "Invalid data for queue_add.";
 
-            IPlayerOps ops = GetPlayerOps();
-            return await ops.QueueAddAsync(queueData);
+            return await OpsFor(queueData.Track).QueueAddAsync(queueData);
         }
 
         private static async Task<string> HandleVolSetAsync(WebSocketCommand command)

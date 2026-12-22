@@ -114,15 +114,17 @@ namespace Streamify.Util.Core
     /// <summary>Puts a song in the queue from inside the app, whichever source is picked. Always answers with something to show.</summary>
     internal static class QueueAdd
     {
-        public static bool Supported => Settings.Player is Enums.PlayerType.Spotify or Enums.PlayerType.Pear or Enums.PlayerType.SoundCloud;
+        public static bool Supported => Guests.Home != null || Guests.Any;
 
-        public static string Hint => Settings.Player switch
+        public static string Hint => Guests.Any ? (Guests.Home is null or Enums.RequestPlayerType.SoundCloud && !Guests.Takes(Enums.RequestPlayerType.Spotify) ? "Paste a link" : "Type a song, or paste a link") + $" from {Names(Guests.All.Append(Guests.Home ?? Enums.RequestPlayerType.Other))}" : Settings.Player switch
         {
             Enums.PlayerType.SoundCloud => "Paste a SoundCloud track link",
             Enums.PlayerType.Pear => "Type a song, or paste a YouTube link",
             Enums.PlayerType.Spotify => "Type a song, or paste a Spotify link",
             _ => "Adding songs needs Spotify, YouTube Music or SoundCloud"
         };
+
+        private static string Names(IEnumerable<Enums.RequestPlayerType> t) { List<string> l = t.Where(x => x != Enums.RequestPlayerType.Other).OrderBy(x => x).Select(x => x.ToString()).ToList(); return l.Count < 2 ? string.Concat(l) : string.Join(", ", l.Take(l.Count - 1)) + " or " + l[^1]; }
 
         public static async Task<string> AddAsync(string text)
         {
@@ -131,7 +133,7 @@ namespace Streamify.Util.Core
             if (!Supported) return "This source can't take songs. Pick Spotify, YouTube Music or SoundCloud on Home.";
             try
             {
-                if (Settings.Player == Enums.PlayerType.SoundCloud) return await SoundCloudPlayer.AddToQueueAsync(text) ?? "Added to the queue.";
+                if (Settings.Player == Enums.PlayerType.SoundCloud && Guests.Route(text) == Enums.PlayerType.SoundCloud) return await SoundCloudPlayer.AddToQueueAsync(text) ?? "Added to the queue.";
                 string answer = await WebServer.RunCommandAsync("queue_add", new JObject { ["track"] = text, ["requester"] = Settings.TwitchUser?.DisplayName ?? "" });
                 await GlobalObjects.QueueUpdateQueueWindow();
                 return string.IsNullOrWhiteSpace(answer) ? "Added to the queue." : answer.Trim();
@@ -144,14 +146,14 @@ namespace Streamify.Util.Core
         }
 
         /// <summary>SoundCloud can only be given its own links. The others can look a song up by name.</summary>
-        public static bool CanAdd(SavedSong song) => Supported && (Settings.Player != Enums.PlayerType.SoundCloud || song.Source == "SoundCloud");
+        public static bool CanAdd(SavedSong song) => Supported && (Fits(song) || Guests.Home is Enums.RequestPlayerType.Spotify or Enums.RequestPlayerType.YouTube || Guests.Takes(Enums.RequestPlayerType.Spotify));
+        private static bool Fits(SavedSong song) => song.Source.Length > 0 && (Guests.Home?.ToString() == song.Source || Guests.Takes(song.Source));
 
         /// <summary>A song from favorites or history. Its link is used when it fits the player, otherwise the name is looked up.</summary>
         public static Task<string> AddAsync(SavedSong song)
         {
-            string fits = Settings.Player switch { Enums.PlayerType.SoundCloud => "SoundCloud", Enums.PlayerType.Pear => "YouTube", _ => "Spotify" };
-            if (song.Source == fits) return AddAsync(song.Url);
-            if (!CanAdd(song) && Supported) return Task.FromResult("SoundCloud needs the song's own link, and this one isn't from SoundCloud.");
+            if (Fits(song)) return AddAsync(song.Url);
+            if (!CanAdd(song) && Supported) return Task.FromResult("Nothing that's on can play this one. Turn on requests from every source on the Queue page.");
             return AddAsync($"{song.Artist} {song.Title}");
         }
     }

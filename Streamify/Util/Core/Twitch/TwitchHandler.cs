@@ -127,11 +127,11 @@ public static class TwitchHandler
     /// Sets a request that passed every check aside until the streamer approves it. Approving runs the same request again,
     /// so the song is checked against the queue as it is by then.
     /// </summary>
-    private static async Task<bool> HoldForApprovalAsync(string input, string title, string artist, string length, string cover, string id, TwitchRequestUser e, Enums.SongRequestSource source, RewardInfo reward, TwitchUser user)
+    private static async Task<bool> HoldForApprovalAsync(Enums.PlayerType from, string input, string title, string artist, string length, string cover, string id, TwitchRequestUser e, Enums.SongRequestSource source, RewardInfo reward, TwitchUser user)
     {
         HeldRequest held = new()
         {
-            Player = Settings.Player, Input = input, Title = title ?? "", Artist = artist ?? "", Length = length ?? "", Cover = cover, TrackId = id ?? "",
+            Player = from, Input = input, Title = title ?? "", Artist = artist ?? "", Length = length ?? "", Cover = cover, TrackId = id ?? "",
             Requester = e.DisplayName, User = e, Source = source, Reward = reward, Levels = user?.UserLevels
         };
         string no = await Approvals.HoldAsync(Approvals.From(held));
@@ -333,10 +333,10 @@ public static class TwitchHandler
             Logger.Log(LogLevel.Debug, LogSource.Debug, $"Max Songs Check after {TimeSpan.FromMilliseconds(sw.ElapsedMilliseconds).TotalSeconds}s");
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(trackId, track.Name, string.Join(", ", track.Artists.Take(4).Select(a => a.Name)), FormattedTime(track.DurationMs), track.Album?.Images?.FirstOrDefault()?.Url, track.Id,
+                return await HoldForApprovalAsync(Enums.PlayerType.Spotify, trackId, track.Name, string.Join(", ", track.Artists.Take(4).Select(a => a.Name)), FormattedTime(track.DurationMs), track.Album?.Images?.FirstOrDefault()?.Url, track.Id,
                     e, source, reward, user);
 
-            if (!Settings.AddSrtoPlaylistOnly)
+            if (!Settings.AddSrtoPlaylistOnly && !Guests.Takes(Enums.RequestPlayerType.Spotify))
             {
                 if (!await SpotifyApiHandler.AddToQueue("spotify:track:" + track.Id))
                 {
@@ -430,9 +430,9 @@ public static class TwitchHandler
         return queued;
     }
 
-    public static async Task<string> AddSongFromWebsocket(string trackId, string requester = "")
+    public static async Task<string> AddSongFromWebsocket(string trackId, string requester = "", Enums.PlayerType? via = null)
     {
-        switch (Settings.Player)
+        switch (via ?? Settings.Player)
         {
             case Enums.PlayerType.Spotify:
                 {
@@ -444,7 +444,7 @@ public static class TwitchHandler
                     if (!valid)
                         return message;
 
-                    if (!Settings.AddSrtoPlaylistOnly &&
+                    if (!Settings.AddSrtoPlaylistOnly && !Guests.Takes(Enums.RequestPlayerType.Spotify) &&
                         !await SpotifyApiHandler.AddToQueue("spotify:track:" + track.Id))
                         return "Could not add the song to the Spotify queue. Make sure Spotify is open and playing on a device.";
 
@@ -484,6 +484,17 @@ public static class TwitchHandler
                         Albumcover = thumbnail
                     };
 
+                    if (Guests.Takes(Enums.RequestPlayerType.YouTube))
+                    {
+                        (bool plays, string name, string by) = await Guests.VideoAsync(videoId);
+                        if (!plays) return "That video can't be played outside YouTube. Try another upload of it.";
+                        if (name.Length > 0) { req.Title = name; req.Artist = by; }
+                        try { if (string.IsNullOrEmpty(Settings.YoutubeApiKey) && await StreamifyApi.GetYoutubeData(videoId) is { } d) { req.Artist = d.Artists?.FirstOrDefault() ?? ""; req.Title = string.IsNullOrWhiteSpace(d.Title) ? req.Title : d.Title; req.Length = d.Duration ?? ""; } }
+                        catch (Exception ex) { Logger.Debug(LogSource.Songrequest, $"YouTube details: {ex.Message}"); }
+                        await UploadToQueue(req);
+                        return $"{req.Title} has been added to the queue.";
+                    }
+
                     bool ok = await PearApi.EnqueueAsync(req.Trackid, Enums.InsertPosition.InsertAfterCurrentVideo);
                     if (ok)
                     {
@@ -521,7 +532,7 @@ public static class TwitchHandler
                         Albumcover = sc.ArtworkUrl
                     };
                     await UploadToQueue(req);
-                    await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
+                    if (Settings.Player == Enums.PlayerType.SoundCloud) await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
                     return $"{sc.Artist} - {sc.Title} has been added to the queue.";
                 }
 
@@ -1393,7 +1404,7 @@ public static class TwitchHandler
             return;
         }
 
-        switch (Settings.Player)
+        switch (Guests.Route(userInput))
         {
             case Enums.PlayerType.Spotify:
                 Logger.Info(LogSource.Songrequest,
@@ -1541,7 +1552,7 @@ public static class TwitchHandler
             return;
         }
 
-        switch (Settings.Player)
+        switch (Guests.Route(userInput))
         {
             case Enums.PlayerType.Spotify:
                 Logger.Info(LogSource.Songrequest,
@@ -1668,7 +1679,7 @@ public static class TwitchHandler
             }
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(url, sc.Title, sc.Artist, "", sc.ArtworkUrl, sc.TrackUrl, e, source, reward, user);
+                return await HoldForApprovalAsync(Enums.PlayerType.SoundCloud, url, sc.Title, sc.Artist, "", sc.ArtworkUrl, sc.TrackUrl, e, source, reward, user);
 
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
             SimpleTwitchUser requestUser = x.Users.Length > 0 ? x.Users[0].ToSimpleUser() : null;
@@ -1696,7 +1707,7 @@ public static class TwitchHandler
 
             queued = true;
             await UploadToQueue(req);
-            await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
+            if (Settings.Player == Enums.PlayerType.SoundCloud) await SoundCloudPlayer.RequestAddedFromAnyThreadAsync();
 
             int userReqCount = CountUserRequestsInQueue(e.UserId, e.DisplayName);
             response = CreateSuccessResponse(sr, e.DisplayName, cmd.Response, userReqCount, user.UserLevels).Replace("{ttp}", "");
@@ -1751,6 +1762,14 @@ public static class TwitchHandler
             }
 
             sr = normalizedSearch;
+            bool guest = Guests.Takes(Enums.RequestPlayerType.YouTube);
+
+            if (guest && !(await Guests.VideoAsync(sr.VideoId)).Ok)
+            {
+                await SendChatMessage($"@{e.DisplayName} that video can't be played outside YouTube. Try another upload of it.");
+                await CheckAndRefund(source, reward, Enums.RefundCondition.SongUnavailable, e);
+                return false;
+            }
 
             if (IsTrackTooLong(sr, e, out string response))
             {
@@ -1809,7 +1828,7 @@ public static class TwitchHandler
             string length = sr.Duration;
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(sr.VideoId is { Length: 11 } id ? "https://www.youtube.com/watch?v=" + id : userInput, sr.Title, artists, length, sr.ThumbnailUrl, sr.VideoId, e, source, reward, user);
+                return await HoldForApprovalAsync(Enums.PlayerType.Pear, sr.VideoId is { Length: 11 } id ? "https://www.youtube.com/watch?v=" + id : userInput, sr.Title, artists, length, sr.ThumbnailUrl, sr.VideoId, e, source, reward, user);
 
             // Get the Requester Twitch User Object from the api
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
@@ -1840,7 +1859,7 @@ public static class TwitchHandler
                 return false;
             }
 
-            bool ok = await PearApi.EnqueueAsync(req.Trackid, Enums.InsertPosition.InsertAfterCurrentVideo);
+            bool ok = guest || await PearApi.EnqueueAsync(req.Trackid, Enums.InsertPosition.InsertAfterCurrentVideo);
             if (!ok)
             {
                 Logger.Log(LogLevel.Error, LogSource.Pear, "Error adding the song to the Pear queue.");
@@ -1872,7 +1891,7 @@ public static class TwitchHandler
             response = response.Replace("{ttp}", "");
             SendOrAnnounceMessage(response, cmd);
             await CheckAndRefund(source, reward, Enums.RefundCondition.OnSuccess, e);
-            await EnsureOrderAsync();
+            if (!guest) await EnsureOrderAsync();
         }
         catch (Exception ex)
         {
@@ -1990,6 +2009,10 @@ public static class TwitchHandler
 
         switch (Settings.Player)
         {
+            case var _ when Guests.On:
+                skipSucceeded = await Guests.SkipAsync();
+                break;
+
             case Enums.PlayerType.Spotify:
                 skipSucceeded = await SpotifyApiHandler.SkipSong();
                 break;
@@ -2211,6 +2234,10 @@ public static class TwitchHandler
         {
             switch (Settings.Player)
             {
+                case var _ when Guests.On:
+                    await Guests.PlayAsync(false);
+                    break;
+
                 case Enums.PlayerType.Spotify:
                     await SpotifyApiHandler.PlayPause(Enums.PlaybackAction.Pause);
 
@@ -2250,6 +2277,10 @@ public static class TwitchHandler
         {
             switch (Settings.Player)
             {
+                case var _ when Guests.On:
+                    await Guests.PlayAsync(true);
+                    break;
+
                 case Enums.PlayerType.Spotify:
                     await SpotifyApiHandler.PlayPause(Enums.PlaybackAction.Play);
                     break;
@@ -2440,6 +2471,14 @@ public static class TwitchHandler
 
         switch (Settings.Player)
         {
+            case var _ when Guests.Takes(reqObj.PlayerType):
+                await Guests.RemoveAsync(reqObj);
+                break;
+
+            case Enums.PlayerType.SoundCloud:
+                await SoundCloudPlayer.RemoveFromAnyThreadAsync(reqObj);
+                break;
+
             case Enums.PlayerType.Spotify:
                 GlobalObjects.SkipList.Add(reqObj);
 
@@ -2491,7 +2530,6 @@ public static class TwitchHandler
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
-            case Enums.PlayerType.SoundCloud:
             case Enums.PlayerType.BrowserCompanion:
                 await SendChatMessage("This player type does not support queue removal via API song requests.");
                 return;
@@ -2613,6 +2651,10 @@ public static class TwitchHandler
 
         switch (Settings.Player)
         {
+            case var _ when Guests.On:
+                await Guests.SkipAsync();
+                break;
+
             case Enums.PlayerType.Spotify:
                 await SpotifyApiHandler.SkipSong();
                 break;
@@ -3013,7 +3055,7 @@ public static class TwitchHandler
         }
 
         bool queued;
-        switch (Settings.Player)
+        switch (Guests.Route(requestInput))
         {
             case Enums.PlayerType.Spotify:
                 Logger.Info(LogSource.Songrequest,
@@ -3064,6 +3106,7 @@ public static class TwitchHandler
             if (!IsUserAllowed(cmd.AllowedUserLevels, cmdParams, message.IsBroadcaster, cmd, message.ChatterUserId)) return;
             int? vol = Settings.Player switch
             {
+                _ when Guests.On => await SetGuestVolume(message.Message.Text),
                 Enums.PlayerType.Spotify => await SetSpotifyVolume(message.Message.Text),
                 Enums.PlayerType.Pear => await SetPearVolume(message.Message.Text),
                 Enums.PlayerType.SoundCloud => await SetSoundCloudVolume(message.Message.Text),
@@ -3087,6 +3130,14 @@ public static class TwitchHandler
             if (!IsUserAllowed(cmd.AllowedUserLevels, cmdParams, message.IsBroadcaster, cmd, message.ChatterUserId)) return;
             switch (Settings.Player)
             {
+                case var _ when Guests.On:
+                    response = response.Replace("{vol}", $"{await Guests.GetVolumeAsync()}");
+                    break;
+
+                case Enums.PlayerType.SoundCloud:
+                    response = response.Replace("{vol}", $"{SoundCloudPlayer.Volume}");
+                    break;
+
                 case Enums.PlayerType.Spotify:
                     CurrentlyPlayingContext spotifyPlaybackAsync = await SpotifyApiHandler.GetPlayback();
                     response = response.Replace("{vol}", spotifyPlaybackAsync?.Device.VolumePercent.ToString());
@@ -3102,7 +3153,6 @@ public static class TwitchHandler
                 case Enums.PlayerType.FooBar2000:
                 case Enums.PlayerType.Vlc:
                 case Enums.PlayerType.Qobuz:
-                case Enums.PlayerType.SoundCloud:
                 case Enums.PlayerType.BrowserCompanion:
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -3157,6 +3207,10 @@ public static class TwitchHandler
         if (SkipVotes.Count < skipCount) return;
         switch (Settings.Player)
         {
+            case var _ when Guests.On:
+                await Guests.SkipAsync();
+                break;
+
             case Enums.PlayerType.Spotify:
                 await SpotifyApiHandler.SkipSong();
                 break;
@@ -3318,21 +3372,7 @@ public static class TwitchHandler
     // ReSharper disable once UnusedParameter.Local
     private static async Task<bool> HandleYtmRequest(ChannelChatMessage message, string requestInput, TwitchCommandParams cmdParams, TwitchCommand cmd)
     {
-        switch (Settings.Player)
-        {
-            case Enums.PlayerType.Pear:
-                return await AddYtSong(requestInput, TwitchRequestUser.FromChatmessage(message), Enums.SongRequestSource.Command, cmdParams.ExistingUser);
-
-            case Enums.PlayerType.Spotify:
-            case Enums.PlayerType.WindowsPlayback:
-            case Enums.PlayerType.FooBar2000:
-            case Enums.PlayerType.Vlc:
-            case Enums.PlayerType.Qobuz:
-            case Enums.PlayerType.SoundCloud:
-            case Enums.PlayerType.BrowserCompanion:
-            default:
-                return false;
-        }
+        return await AddYtSong(requestInput, TwitchRequestUser.FromChatmessage(message), Enums.SongRequestSource.Command, cmdParams.ExistingUser);
     }
 
     #endregion CommandHandlers
@@ -4588,6 +4628,7 @@ public static class TwitchHandler
         {
             eligible.Add(active.Value);
         }
+        eligible.UnionWith(Guests.All);
 
         return eligible;
     }
@@ -4695,6 +4736,9 @@ public static class TwitchHandler
         return new RequestInputClassification("free_form", null, RequestInputConfidence.None);
     }
 
+    /// <summary>What a link in a request is from, or null for a name.</summary>
+    internal static Enums.RequestPlayerType? LinkKind(string input) => string.IsNullOrWhiteSpace(input) ? null : IsExplicitSpotifyRequest(input.Trim()) ? Enums.RequestPlayerType.Spotify : IsExplicitYoutubeRequest(input) ? Enums.RequestPlayerType.YouTube : null;
+
     private static bool IsExplicitSpotifyRequest(string input)
     {
         return input.StartsWith("spotify:track:", StringComparison.OrdinalIgnoreCase)
@@ -4749,6 +4793,7 @@ public static class TwitchHandler
         {
             Enums.RequestPlayerType.Spotify => "Spotify",
             Enums.RequestPlayerType.YouTube => "YouTube Music",
+            Enums.RequestPlayerType.SoundCloud => "SoundCloud",
             _ => "Unknown"
         };
     }
@@ -5483,6 +5528,14 @@ public static class TwitchHandler
         return vol;
     }
 
+    private static async Task<int?> SetGuestVolume(string msg)
+    {
+        string[] w = msg.Split(' ');
+        if (w.Length <= 1 || !int.TryParse(w[1], out int v)) return null;
+        v = MathUtils.Clamp(v, 0, 100); await Guests.SetVolumeAsync(v);
+        return v;
+    }
+
     private static async Task<int?> SetSoundCloudVolume(string msg)
     {
         string[] split = msg.Split(' ');
@@ -5777,6 +5830,10 @@ public static class TwitchHandler
             await SendChatMessage($"{matchedChoice} won with {winPercentage}%! Skipping song...");
             switch (Settings.Player)
             {
+                case var _ when Guests.On:
+                    await Guests.SkipAsync();
+                    break;
+
                 case Enums.PlayerType.Spotify:
                     NotifySpotifyRelatedActivity();
                     await SpotifyApiHandler.SkipSong();

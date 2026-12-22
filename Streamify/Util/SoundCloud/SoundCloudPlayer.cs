@@ -387,6 +387,7 @@ namespace Streamify.Util.SoundCloud
         public static Task PauseFromAnyThreadAsync() => OnUi(Pause);
         public static Task PreviousFromAnyThreadAsync() => OnUi(Previous);
         public static Task SetVolumeFromAnyThreadAsync(int volume) => OnUi(() => SetVolume(volume));
+        public static Task RemoveFromAnyThreadAsync(RequestObject r) => OnUi(async () => { await RemoveAsync(r); return true; });
         public static Task RequestAddedFromAnyThreadAsync() => OnUi(OnRequestAdded);
 
         // ----- requests -----
@@ -468,7 +469,7 @@ namespace Streamify.Util.SoundCloud
         {
             EnsureStarted();
             EnsurePreload();
-            if (IsReady && _playingRequest == null && (!IsPlaying || _baseDone)) _ = AdvanceAsync(advanceBase: false);
+            if (IsReady && !Guests.Holds && _playingRequest == null && (!IsPlaying || _baseDone)) _ = AdvanceAsync(advanceBase: false);
             Notify();
         }
 

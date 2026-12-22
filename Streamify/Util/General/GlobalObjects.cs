@@ -203,6 +203,7 @@ namespace Streamify.Util.General
                     try
                     {
                         await UpdateQueueWindow();
+                        if (Guests.On || Guests.Any) await Application.Current.Dispatcher.InvokeAsync(Guests.Merge);
                         tcs.SetResult(true);
                     }
                     catch (Exception ex)

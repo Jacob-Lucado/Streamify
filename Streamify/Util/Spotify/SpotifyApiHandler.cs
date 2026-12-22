@@ -94,7 +94,7 @@ namespace Streamify.Util.Spotify
         /// Spotify Web API is only used while Spotify is the selected player.
         /// Other players (Pear, foobar2000, VLC, and so on) must not refresh tokens or open a client.
         /// </summary>
-        public static bool IsSelectedPlayer => Settings.Player == PlayerType.Spotify;
+        public static bool IsSelectedPlayer => Settings.Player == PlayerType.Spotify || Guests.WantsSpotify;
 
         /// <summary>
         /// Drops the live Spotify client and token-refresh timer without clearing saved credentials.
@@ -2091,6 +2091,19 @@ namespace Streamify.Util.Spotify
             {
                 Logger.LogExc(ex);
             }
+        }
+
+        /// <summary>Plays one song from the start. False when Spotify isn't open or doesn't want to.</summary>
+        public static async Task<bool> PlayTrack(string trackId)
+        {
+            if (Client == null) return false;
+            try
+            {
+                using CancellationTokenSource cts = new(TimeSpan.FromSeconds(8));
+                await ApiCallMeter.RunAsync("Player.ResumePlayback", () => Client.Player.ResumePlayback(new PlayerResumePlaybackRequest { DeviceId = Settings.SpotifyDeviceId, Uris = ["spotify:track:" + trackId], PositionMs = 0 }, cts.Token), SoftLimitPerminute, cts.Token);
+                return true;
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Spotify, $"Couldn't play {trackId}: {ex.Message}"); return false; }
         }
 
         public static async Task PlayFromPlaylist(string playlistId)

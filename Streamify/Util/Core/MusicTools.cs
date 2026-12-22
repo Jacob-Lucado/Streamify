@@ -384,6 +384,7 @@ namespace Streamify.Util.Core
 
         private static void Put(double gain)
         {
+            Guests.SetGain(gain);
             if (_soundCloud) { SoundCloudPlayer.SetGainFromAnyThread(gain); return; }
             if (_held is not { } held) return;
             foreach ((_, SimpleAudioVolume slider, float normal) in held) try { slider.Volume = (float)Math.Clamp(normal * gain, 0, 1); } catch { } // that program closed

@@ -249,7 +249,8 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
             return false;
 
         if (string.Equals(req.PlayerType, "Spotify", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(req.PlayerType, "YouTube", StringComparison.OrdinalIgnoreCase))
+            || string.Equals(req.PlayerType, "YouTube", StringComparison.OrdinalIgnoreCase)
+            || Guests.Takes(req.PlayerType))
             return true;
 
         return Settings.Player is PlayerType.Spotify or PlayerType.Pear or PlayerType.SoundCloud;
@@ -298,6 +299,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
     private async Task SkipAsync(RequestObject req)
     {
         if (req == null) return;
+        if (await Guests.RemoveAsync(req)) return;
 
         if (Settings.Player == PlayerType.SoundCloud)
         {
@@ -393,6 +395,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
 
     private async Task PlayPauseAsync()
     {
+        if (Guests.On) { bool on = !Guests.IsPlaying; await Guests.PlayAsync(on); IsPlaying = on; return; }
         switch (Settings.Player)
         {
             case PlayerType.Spotify:
@@ -415,6 +418,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
 
     private async Task BackAsync()
     {
+        if (Guests.On) { await Guests.RestartAsync(); return; }
         // Same logic as original: double-click within 3s = previous track, else restart current
         // Simplified: just restart/previous based on player
         switch (Settings.Player)
@@ -434,6 +438,7 @@ public sealed class QueueWindowViewModel : INotifyPropertyChanged
 
     private async Task NextAsync()
     {
+        if (Guests.On) { await Guests.SkipAsync(); return; }
         switch (Settings.Player)
         {
             case PlayerType.Spotify:

@@ -42,6 +42,7 @@ namespace Streamify.Util.Core
         {
             try
             {
+                if (Guests.On) return await Guests.GetVolumeAsync();
                 return Settings.Player switch
                 {
                     Enums.PlayerType.SoundCloud => SoundCloudPlayer.Volume,

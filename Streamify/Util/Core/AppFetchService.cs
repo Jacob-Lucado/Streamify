@@ -88,8 +88,10 @@ public static class AppFetchService
 
         if (selected == PlayerType.Spotify)
             await SpotifyApiHandler.Auth().ConfigureAwait(true);
-        else
+        else if (!Guests.WantsSpotify)
             SpotifyApiHandler.ReleaseInactivePlayerSession();
+        else if (SpotifyApiHandler.Client == null)
+            await SpotifyApiHandler.Auth().ConfigureAwait(true);
 
         // Picking SoundCloud opens its page, so it's obvious where to paste your music. Leaving it stops the player.
         if (selected == PlayerType.SoundCloud && previous != PlayerType.SoundCloud)
@@ -116,6 +118,9 @@ public static class AppFetchService
         ApplySpotifyFetchTimerInterval();
         RaiseIdleBackoffChanged();
     }
+
+    /// <summary>What a guest is playing goes out the same way as a song from the streamer's player.</summary>
+    internal static Task PublishGuestAsync(Streamify.Models.Spotify.TrackInfo song, RequestPlayerType from) => Sf.FetchGuest(song, from);
 
     private static void SyncPearAutoConnect()
     {
@@ -239,6 +244,7 @@ public static class AppFetchService
     private static async Task RunGetCurrentSongAsync()
     {
         PlayerType player = Settings.Player;
+        if (Guests.Holds) { StreamifyService.KeepAlive(); return; }
         try
         {
             switch (player)

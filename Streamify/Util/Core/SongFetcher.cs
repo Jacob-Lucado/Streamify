@@ -869,10 +869,36 @@ namespace Streamify.Util.Core
             if (isTrackChange)
             {
                 GlobalObjects.CurrentSong = tr;
-                await WriteSongInfo(tr);
+                await WriteSongInfo(tr, Enums.RequestPlayerType.SoundCloud);
                 return;
             }
             SyncSameSong(tr);
+        }
+
+        /// <summary>A request from another source that plays between the streamer's own songs (see Guests).</summary>
+        public async Task FetchGuest(TrackInfo tr, Enums.RequestPlayerType from)
+        {
+            await UpdateWebServerResponse(tr);
+            if (GlobalObjects.CurrentSong?.SongId != tr.SongId) { GlobalObjects.CurrentSong = tr; await WriteSongInfo(tr, from); }
+            else SyncSameSong(tr);
+        }
+
+        /// <summary>Where a song plays, for the little box on the overlays. An app Windows only knows by its id gets its usual name.</summary>
+        internal static string SourceName(Enums.RequestPlayerType from)
+        {
+            if (from != Enums.RequestPlayerType.Other) return from.ToString();
+            switch (Settings.Player)
+            {
+                case Enums.PlayerType.Vlc: return "VLC";
+                case Enums.PlayerType.FooBar2000: return "foobar2000";
+                case Enums.PlayerType.Qobuz: return "Qobuz";
+                case Enums.PlayerType.WindowsPlayback:
+                    string id = Settings.WindowsMediaSessionAumid ?? "";
+                    foreach ((string part, string name) in new[] { ("spotify", "Spotify"), ("applemusic", "Apple Music"), ("itunes", "Apple Music"), ("tidal", "TIDAL"), ("deezer", "Deezer"), ("amazon", "Amazon Music"), ("youtube", "YouTube"), ("vlc", "VLC"), ("foobar", "foobar2000"), ("qobuz", "Qobuz"), ("musicbee", "MusicBee"), ("aimp", "AIMP"), ("winamp", "Winamp") })
+                        if (id.Contains(part, StringComparison.OrdinalIgnoreCase)) return name;
+                    break;
+            }
+            return "Other";
         }
 
         /// <summary>
@@ -1219,7 +1245,7 @@ namespace Streamify.Util.Core
                 song = song,
                 cover = cover,
                 song_id = songId,
-                playertype = Enum.GetName(typeof(Enums.RequestPlayerType), playerType),
+                playertype = string.IsNullOrEmpty(title) ? "Other" : SourceName(playerType),
                 Artists = artists,
                 Title = title,
                 Requester = requester,
@@ -1363,6 +1389,7 @@ namespace Streamify.Util.Core
             string s_title = songInfo.Title ?? "";
             string s_uri = songInfo.SongId ?? "";
             string s_url = songInfo.Url ?? "";
+            string s_source = SourceName(playerType) is "Other" ? "" : SourceName(playerType);
 
             currentSongOutput = currentSongOutput.Format(
                 single_artist => s_singleArtist,
@@ -1370,7 +1397,8 @@ namespace Streamify.Util.Core
                 title => s_title,
                 extra => "",
                 uri => s_uri,
-                url => s_url
+                url => s_url,
+                source => s_source
             ).Format();
 
             if (_isLocalTrack && string.IsNullOrEmpty(songInfo.Artists))
@@ -1901,6 +1929,7 @@ namespace Streamify.Util.Core
         /// </summary>
         private async Task ReconcilePearNowPlayingAsync()
         {
+            if (Guests.Holds) return;
             if (DateTimeOffset.UtcNow < _pearHttpNextPollAt)
                 return;
 
@@ -2254,7 +2283,7 @@ namespace Streamify.Util.Core
 
         private async Task OnPearWebSocketMessageAsync(string msg)
         {
-            if (string.IsNullOrWhiteSpace(msg))
+            if (string.IsNullOrWhiteSpace(msg) || Guests.Holds)
                 return;
 
             await _pearWsProcessLock.WaitAsync().ConfigureAwait(false);

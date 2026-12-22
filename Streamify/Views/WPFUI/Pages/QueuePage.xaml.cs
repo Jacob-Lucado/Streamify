@@ -117,6 +117,12 @@ public partial class QueuePage : Page
             queueWindow.Topmost = on;
     }
 
+    private void Sources_Click(object sender, RoutedEventArgs e)
+    {
+        new SourcesWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+        BoxAdd.PlaceholderText = Util.Core.QueueAdd.Hint; BoxAdd.IsEnabled = BtnAdd.IsEnabled = Util.Core.QueueAdd.Supported;
+    }
+
     // ----- requests waiting for a yes -----
     private void OnWaiting(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {

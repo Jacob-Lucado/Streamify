@@ -301,6 +301,11 @@ public static class AppStartup
     {
         try
         {
+            if (Settings.Player != Enums.PlayerType.Spotify && Streamify.Util.Core.Guests.WantsSpotify)
+            {
+                await SpotifyApiHandler.Auth(); // for requests from Spotify
+                return;
+            }
             if (Settings.Player != Enums.PlayerType.Spotify)
             {
                 Logger.Info(LogSource.Spotify,

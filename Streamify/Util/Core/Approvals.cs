@@ -5,6 +5,7 @@ using Streamify.Util.General;
 using Streamify.Util.SoundCloud;
 using Streamify.Util.Spotify;
 using Streamify.Views.WPFUI;
+using Streamify.Util.Core.APIs;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -99,7 +100,7 @@ namespace Streamify.Util.Core
         {
             HeldRequest h = r.Held;
             if (h == null) return null;
-            if (h.Player != Configuration.Settings.Player) return $"{r.Title} was requested for {Name(h.Player)}. Switch back to that on Home to add it, or decline it.";
+            if (h.Player != Configuration.Settings.Player && !Guests.Takes(h.Player switch { Enums.PlayerType.Pear => Enums.RequestPlayerType.YouTube, Enums.PlayerType.SoundCloud => Enums.RequestPlayerType.SoundCloud, _ => Enums.RequestPlayerType.Spotify })) return $"{r.Title} was requested for {Name(h.Player)}. Switch back to that on Home to add it, or decline it.";
             return !h.Web && TwitchHandler.TwitchApi == null ? "Streamify isn't connected to Twitch yet. Try again in a moment." : null;
         }
 
@@ -152,10 +153,10 @@ namespace Streamify.Util.Core
         /// <summary>A request from the web request page. The answer is shown to the viewer there.</summary>
         public static async Task<string> HoldWebAsync(string track, string requester)
         {
-            string title = track, artist = "", cover = null, id = track;
+            string title = track, artist = "", cover = null, id = track; Enums.PlayerType from = Guests.Route(track);
             try
             {
-                switch (Configuration.Settings.Player)
+                switch (from)
                 {
                     case Enums.PlayerType.SoundCloud:
                         string url = SoundCloudPlayer.FindUrl(track);
@@ -168,10 +169,13 @@ namespace Streamify.Util.Core
                         if (t == null) return "Spotify didn't find that song.";
                         title = t.Name; artist = string.Join(", ", t.Artists.Take(4).Select(a => a.Name)); cover = t.Album?.Images?.FirstOrDefault()?.Url; id = t.Id;
                         break;
+                    case Enums.PlayerType.Pear when TwitchHandler.ExtractYouTubeVideoIdFromText(track) is { Length: > 0 } v:
+                        id = v; cover = $"https://i.ytimg.com/vi/{v}/hqdefault.jpg"; if (await StreamifyApi.GetYoutubeData(v) is { } yt) { title = yt.Title; artist = yt.Artists?.FirstOrDefault() ?? ""; }
+                        break;
                 }
             }
             catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Looking up a web request: {ex.Message}"); }
-            string no = await HoldAsync(From(new HeldRequest { Player = Configuration.Settings.Player, Web = true, Input = track, Title = title, Artist = artist, Cover = cover, TrackId = id, Requester = requester }));
+            string no = await HoldAsync(From(new HeldRequest { Player = from, Web = true, Input = track, Title = title, Artist = artist, Cover = cover, TrackId = id, Requester = requester }));
             return no == null ? "Sent. It gets added as soon as the streamer says yes." : char.ToUpperInvariant(no[0]) + no[1..];
         }
 

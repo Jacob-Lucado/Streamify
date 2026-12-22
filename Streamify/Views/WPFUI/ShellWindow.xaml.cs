@@ -489,6 +489,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         Util.Core.HelpDesk.Start();
         Util.Core.Counters.Start();
         Util.Core.CoHost.Start();
+        Util.Core.Guests.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();
@@ -603,6 +604,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         QueueWindow.CloseIfOpen();
         MiniPlayerWindow.CloseWithApp();
         Util.Core.CoHost.Stop();
+        Util.Core.Guests.Stop();
         Util.Core.MusicTools.Stop();
         PopUpWindow.CloseAll();
         Util.Core.AppFetchService.Stop();
