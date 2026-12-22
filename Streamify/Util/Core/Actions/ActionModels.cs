@@ -89,6 +89,8 @@ namespace Streamify.Util.Core.Actions
             new("timerdone", "A countdown ends", "Schedule", "The timer's name on the Counters page (blank for any)"),
             new("voice", "I say something", "Input", "What you say after the wake word, like: let's go live, start the show (turn on voice on the Co-host page)"),
             new("hotkey", "Keyboard shortcut", "Input", "Like Ctrl+Shift+F9 (works even while a game has focus)"),
+            new("gameopen", "A game or program opens", "Input", "The program, like eldenring.exe"),
+            new("gameclose", "A game or program closes", "Input", "The program, like eldenring.exe"),
             new("obsscene", "OBS switched scene", "OBS", "Scene name (blank for any)"),
             new("start", "Streamify starts", "Streamify"),
             new("websocket", "Called from a Stream Deck or the local API", "Streamify", "(nothing needed) call run_action with this action's name"),

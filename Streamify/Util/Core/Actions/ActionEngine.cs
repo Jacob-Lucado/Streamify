@@ -141,6 +141,7 @@ namespace Streamify.Util.Core.Actions
                 case "giftsub": return int.TryParse(a.GetValueOrDefault("count"), out int c) && c >= Min();
                 case "resub": return int.TryParse(a.GetValueOrDefault("months"), out int m) && m >= Min();
                 case "voice": return (t.Value ?? "").Split(',').Any(x => string.Equals(Voice.Plain(x), a.GetValueOrDefault("said"), StringComparison.OrdinalIgnoreCase));
+                case "gameopen" or "gameclose": return string.Equals(Follow.Program(t.Value), a.GetValueOrDefault("program"), StringComparison.OrdinalIgnoreCase);
                 case "mood": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("mood"), StringComparison.OrdinalIgnoreCase);
                 case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
@@ -202,7 +203,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {

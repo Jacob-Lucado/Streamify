@@ -31,6 +31,8 @@ namespace Streamify.Util.Core
         public string Calm { get; set; } = "";
         public string Steady { get; set; } = "";
         public string Hype { get; set; } = "";
+        /// <summary>Lists for a game or an OBS scene. They go before the mood.</summary>
+        public List<MusicRule> Rules { get; set; } = [];
         /// <summary>Chat picks between three of them instead of the DJ picking one.</summary>
         public bool Vote { get; set; }
 
@@ -75,12 +77,12 @@ namespace Streamify.Util.Core
         public static void Start()
         {
             if (_tick != null) return;
-            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Crowd.Tick(); Dj.Tick(); }; _tick.Start();
+            _tick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; _tick.Tick += (_, _) => { Room.Tick(); Crowd.Tick(); Follow.Tick(); Dj.Tick(); }; _tick.Start();
             // a new sound, counter, list or Action can be said right away
             _soon = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) }; _soon.Tick += (_, _) => { _soon.Stop(); Voice.Apply(); };
             void Soon() { if (Current.Voice) Application.Current?.Dispatcher.BeginInvoke(() => { _soon.Stop(); _soon.Start(); }); }
             Soundboard.Changed += Soon; Counters.Changed += Soon; Favorites.Changed += Soon; ActionEngine.Changed += Soon;
-            Moments.Start(); Voice.Apply();
+            Moments.Start(); Follow.Start(); Voice.Apply();
         }
         public static void Stop() { _tick?.Stop(); Voice.Stop(); Moments.Save(); Fans.Save(); }
     }
@@ -162,7 +164,7 @@ namespace Streamify.Util.Core
         private static readonly List<string> Lately = [];
         public static string Said { get; private set; } = "";
 
-        public static string ListFor(string mood) => mood switch { "hype" => CoHost.Current.Hype, "calm" => CoHost.Current.Calm, _ => CoHost.Current.Steady } ?? "";
+        public static string ListFor(string mood) => Follow.Active is { List.Length: > 0 } r ? r.List : mood switch { "hype" => CoHost.Current.Hype, "calm" => CoHost.Current.Calm, _ => CoHost.Current.Steady } ?? "";
 
         public static void Tick()
         {
@@ -177,7 +179,17 @@ namespace Streamify.Util.Core
             if (GlobalObjects.ReqList.Any(r => r.Trackid != s.SongId)) return;
             string list = ListFor(Room.Mood);
             if (vote && list.Length > 0 && left > 25_000 && NextVote.Start(Math.Min(30, left / 1000 - 14))) return;
-            if (list.Length > 0) _ = QueueFrom(list, $"The room is {Room.Mood}");
+            if (list.Length > 0) _ = QueueFrom(list, Why());
+        }
+        private static string Why() => Follow.Active is { List.Length: > 0 } r ? r.Kind == "scene" ? $"The {r.Name} scene is live" : $"{r.Name} is open" : $"The room is {Room.Mood}";
+
+        /// <summary>A game opened or a scene went live that wants its music now. Someone's request never gets skipped for it.</summary>
+        public static async Task SwitchTo(MusicRule r)
+        {
+            if (_busy || !QueueAdd.Supported || NameTune.On || NextVote.On || !PlayerControls.LooksPlaying || GlobalObjects.ReqList.Count > 0) return;
+            if (!await QueueFrom(r.List, Why())) return;
+            await Task.Delay(1500); // players need a moment before the new song is next in line
+            if (ReferenceEquals(Follow.Active, r)) await PlayerControls.SkipAsync();
         }
 
         /// <summary>Songs that could come next from a list, without the last few.</summary>
@@ -188,13 +200,13 @@ namespace Streamify.Util.Core
         }
         public static void Remember(SavedSong s) { Lately.Add(s.Text); while (Lately.Count > 15) Lately.RemoveAt(0); }
 
-        public static async Task QueueFrom(string list, string why = "")
+        public static async Task<bool> QueueFrom(string list, string why = "")
         {
             _busy = true;
             try
             {
                 List<SavedSong> can = Favorites.In(list).Where(QueueAdd.CanAdd).ToList();
-                if (can.Count == 0) { Said = $"Nothing on {list} can play on this source."; return; }
+                if (can.Count == 0) { Said = $"Nothing on {list} can play on this source."; return false; }
                 // not one of the last ones again, unless the list is that short
                 SavedSong pick = SongLove.Pick(can.Where(x => !Lately.Contains(x.Text)).ToList()) ?? can[Random.Shared.Next(can.Count)];
                 Lately.Add(pick.Text); while (Lately.Count > Math.Min(15, Math.Max(1, can.Count - 1))) Lately.RemoveAt(0);
@@ -202,8 +214,9 @@ namespace Streamify.Util.Core
                 Said = $"{pick.Text}, from {list}{(why.Length > 0 ? $". {why}." : ".")}";
                 ActionEngine.AddFeed("🎧", $"DJ picked {pick.Title}", why.Length > 0 ? $"{why}, from {list}" : $"from {list}");
                 Logger.Info(LogSource.Core, $"DJ: {pick.Text} from {list} ({why}): {answer}");
+                return true;
             }
-            catch (Exception ex) { Logger.Warning(LogSource.Core, $"DJ: {ex.Message}"); }
+            catch (Exception ex) { Logger.Warning(LogSource.Core, $"DJ: {ex.Message}"); return false; }
             finally { _busy = false; }
         }
     }
@@ -288,6 +301,13 @@ namespace Streamify.Util.Core
         }
 
         /// <summary>Keeps this moment. When no stream is being logged, this starts a log, so a mark is never lost.</summary>
+        /// <summary>A chapter without the pop-up and the replay, like a game that was opened. Only while a stream is being logged.</summary>
+        public static void Note(string text)
+        {
+            if (Now == null || Now.Items.LastOrDefault(m => m.Kind == "mark")?.Text == text) return;
+            Now.Items.Add(new Moment { At = Math.Max(0, (DateTime.Now - Now.Started).TotalSeconds), Kind = "mark", Text = text }); Save(); Changed?.Invoke();
+        }
+
         public static void Mark(string text, bool auto = false)
         {
             if (Now == null) { if (auto) return; Begin(); }

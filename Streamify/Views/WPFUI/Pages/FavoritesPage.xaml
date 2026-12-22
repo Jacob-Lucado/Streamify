@@ -13,7 +13,10 @@
     </Page.Resources>
     <DockPanel Margin="24,16,24,16">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock FontSize="28" FontWeight="SemiBold" Text="Favorites" />
+            <DockPanel>
+                <ui:HyperlinkButton DockPanel.Dock="Right" Padding="8,4" VerticalAlignment="Center" Content="How it works" Icon="{ui:SymbolIcon BookOpen24}" NavigateUri="https://steamvaluechecker.com/streamify/help/player-and-library" />
+                <TextBlock FontSize="28" FontWeight="SemiBold" Text="Favorites" />
+            </DockPanel>
             <TextBlock x:Name="TxtCount" Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

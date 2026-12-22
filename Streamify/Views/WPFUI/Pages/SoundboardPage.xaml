@@ -19,6 +19,7 @@
                 <TextBlock VerticalAlignment="Center" FontSize="28" FontWeight="SemiBold" Text="Soundboard" />
                 <ui:Button DockPanel.Dock="Right" Appearance="Primary" Click="Add_Click" Content="Add sounds" Icon="{ui:SymbolIcon Add24}" />
                 <ui:Button DockPanel.Dock="Right" Margin="0,0,8,0" Click="StopAll_Click" Content="Stop all" Icon="{ui:SymbolIcon Stop24}" />
+                <ui:HyperlinkButton DockPanel.Dock="Right" Padding="8,4" VerticalAlignment="Center" Content="How it works" Icon="{ui:SymbolIcon BookOpen24}" NavigateUri="https://steamvaluechecker.com/streamify/help/soundboard" />
             </DockPanel>
             <TextBlock Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Click a pad to play it, click again to stop. Right-click one for its shortcut, volume, loop and more. Drag them around to sort." TextWrapping="Wrap" />
             <WrapPanel>

@@ -34,7 +34,7 @@ public sealed class CoHostPage : Page
 
         // the room and the DJ
         StackPanel room = new() { Children = { Head("The room right now"), _mood, _rate, _line } };
-        StackPanel dj = new() { Children = { Switch("Let the co-host pick songs by mood", s.Dj, v => { s.Dj = v; CoHost.Save(); }), Gap(CountersPage.Text("Near the end of a song it adds one from your favorites that fits how chat feels. Song requests always go first.", 12, dim: true), 4, 4), _lists, Gap(Switch("Let chat vote between three", s.Vote, v => { s.Vote = v; CoHost.Save(); }, "Chat types 1, 2 or 3. The Crowd stage overlay shows it on stream"), 12), Gap(_dj, 10) } };
+        StackPanel dj = new() { Children = { Switch("Let the co-host pick songs by mood", s.Dj, v => { s.Dj = v; CoHost.Save(); }), Gap(CountersPage.Text("Near the end of a song it adds one from your favorites that fits how chat feels. Song requests always go first.", 12, dim: true), 4, 4), _lists, _rules, Gap(Switch("Let chat vote between three", s.Vote, v => { s.Vote = v; CoHost.Save(); }, "Chat types 1, 2 or 3. The Crowd stage overlay shows it on stream"), 12), Gap(_dj, 10) } };
         all.Children.Add(Two(Card(room), Card(dj)));
 
         // voice
@@ -55,8 +55,8 @@ public sealed class CoHostPage : Page
         all.Children.Add(Card(keep));
 
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
-        Loaded += (_, _) => { Room.Changed += OnRoom; Voice.Changed += OnVoice; Moments.Changed += DrawMoments; Favorites.Changed += DrawLists; _listsNow = null; DrawLists(); OnRoom(); OnVoice(); DrawMoments(); };
-        Unloaded += (_, _) => { Room.Changed -= OnRoom; Voice.Changed -= OnVoice; Moments.Changed -= DrawMoments; Favorites.Changed -= DrawLists; };
+        Loaded += (_, _) => { Room.Changed += OnRoom; Voice.Changed += OnVoice; Moments.Changed += DrawMoments; Favorites.Changed += DrawLists; Follow.Changed += DrawRules; _listsNow = null; DrawLists(); DrawRules(); OnRoom(); OnVoice(); DrawMoments(); };
+        Unloaded += (_, _) => { Room.Changed -= OnRoom; Voice.Changed -= OnVoice; Moments.Changed -= DrawMoments; Favorites.Changed -= DrawLists; Follow.Changed -= DrawRules; };
     }
 
     // ----- small pieces -----
@@ -88,10 +88,30 @@ public sealed class CoHostPage : Page
     }
     private void OnVoice() { _voice.Text = CoHost.Current.Voice ? Voice.Status : ""; _heard.Text = CoHost.Current.Voice ? Voice.LastHeard : ""; }
 
+    private readonly StackPanel _rules = new();
+    private void DrawRules()
+    {
+        _rules.Children.Clear(); List<string> names = Favorites.Lists; List<MusicRule> all = CoHost.Current.Rules; if (names.Count == 0 && all.Count == 0) return;
+        _rules.Children.Add(Gap(CountersPage.Text("For a game or an OBS scene", 13, bold: true), 14));
+        if (all.Count == 0) _rules.Children.Add(CountersPage.Text("Boss music for one game, quiet songs on your starting screen. These go before the mood.", 12, dim: true));
+        foreach (MusicRule r in all.ToList())
+        {
+            DockPanel d = new() { Margin = new Thickness(0, 6, 0, 0) };
+            Button gone = new() { Icon = new SymbolIcon(SymbolRegular.Dismiss16), Appearance = ControlAppearance.Transparent, Padding = new Thickness(6), ToolTip = "Remove" }, edit = new() { Icon = new SymbolIcon(SymbolRegular.Edit16), Appearance = ControlAppearance.Transparent, Padding = new Thickness(6), ToolTip = "Change" };
+            AutomationProperties.SetName(gone, $"Remove {r.Name}"); AutomationProperties.SetName(edit, $"Change {r.Name}");
+            gone.Click += (_, _) => { all.Remove(r); CoHost.Save(); Follow.Again(); DrawRules(); }; edit.Click += (_, _) => { new RuleWindow(r, false) { Owner = Window.GetWindow(this) }.ShowDialog(); DrawRules(); };
+            DockPanel.SetDock(gone, Dock.Right); DockPanel.SetDock(edit, Dock.Right); d.Children.Add(gone); d.Children.Add(edit);
+            bool on = ReferenceEquals(Follow.Active, r), missing = !names.Contains(r.List, StringComparer.OrdinalIgnoreCase);
+            TextBlock t = CountersPage.Text($"{r.Name}: {(missing ? "its list is gone, pick another" : r.List)}{(on ? ", on now" : "")}", 13, bold: on); t.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(t); _rules.Children.Add(d);
+        }
+        if (names.Count == 0) return;
+        Button add = new() { Content = "Add a game or scene", Icon = new SymbolIcon(SymbolRegular.Add16) }; add.Click += (_, _) => { new RuleWindow(new MusicRule(), true) { Owner = Window.GetWindow(this) }.ShowDialog(); DrawRules(); }; _rules.Children.Add(Gap(add, 8));
+    }
+
     private void DrawLists()
     {
         List<string> names = Favorites.Lists; string key = string.Join("|", names); if (key == _listsNow) return;
-        _listsNow = key; _lists.Children.Clear(); CoHostSettings s = CoHost.Current;
+        _listsNow = key; DrawRules(); _lists.Children.Clear(); CoHostSettings s = CoHost.Current;
         if (names.Count == 0) { _lists.Children.Add(Gap(CountersPage.Text("Make a list or two on the Favorites page first, like \"Chill\" and \"Hype\".", 13), 8)); return; }
         void Line(string label, string now, Action<string> set)
         {

@@ -9,7 +9,10 @@
     ScrollViewer.VerticalScrollBarVisibility="Disabled">
     <DockPanel Margin="24,16,24,16">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-            <TextBlock FontSize="28" FontWeight="SemiBold" Text="Actions" />
+            <DockPanel>
+                <ui:HyperlinkButton DockPanel.Dock="Right" Padding="8,4" VerticalAlignment="Center" Content="How it works" Icon="{ui:SymbolIcon BookOpen24}" NavigateUri="https://steamvaluechecker.com/streamify/help/actions" />
+                <TextBlock FontSize="28" FontWeight="SemiBold" Text="Actions" />
+            </DockPanel>
             <TextBlock Margin="0,4,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="When something happens on stream, do something: chat commands, follows, raids, song changes, timers and hotkeys can send messages, play sounds, switch OBS scenes and control your music." TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left" />
             <StackPanel x:Name="Tabs" Orientation="Horizontal" />
         </StackPanel>
