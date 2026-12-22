@@ -9,6 +9,9 @@ public partial class HelpPage : Page
     public HelpPage()
     {
         InitializeComponent();
+        TglRemember.IsChecked = Util.Core.Session.Remember;
+        TglRemember.Click += (_, _) => Util.Core.Session.Remember = TglRemember.IsChecked == true;
+        BtnForget.Click += (_, _) => { Util.Core.Session.Forget(); BtnForget.Content = "Forgotten"; };
         Loaded += HelpPage_Loaded;
         Unloaded += HelpPage_Unloaded;
         IsVisibleChanged += HelpPage_IsVisibleChanged;
@@ -84,7 +87,9 @@ public partial class HelpPage : Page
 
     private void BtnFaq_Click(object sender, RoutedEventArgs e) => AppActions.OpenFaq();
 
-    private void BtnGitHub_Click(object sender, RoutedEventArgs e) => AppActions.OpenGitHubIssues();
+    private void BtnReport_Click(object sender, RoutedEventArgs e) => AppActions.ReportProblem();
+
+    private void BtnAnswers_Click(object sender, RoutedEventArgs e) => HelpWindow.Open(answers: true);
 
     private void BtnDiscord_Click(object sender, RoutedEventArgs e) => AppActions.OpenDiscord();
 

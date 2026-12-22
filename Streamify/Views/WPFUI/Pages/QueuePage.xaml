@@ -104,6 +104,7 @@
                 <ui:ToggleSwitch x:Name="TglApprove" Margin="0,0,18,0" Click="Approve_Toggled" Content="Approve requests first" ToolTip="Viewers' requests wait here until you say yes" />
                 <CheckBox x:Name="ChkTrust" Click="Approve_Toggled" Content="Except from mods and VIPs" />
             </WrapPanel>
+            <TextBlock x:Name="TxtApproveNote" Margin="2,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
             <StackPanel x:Name="PnlWaiting" Margin="0,8,0,0" Visibility="Collapsed">
                 <DockPanel Margin="0,0,0,6" LastChildFill="False">
                     <TextBlock x:Name="TxtWaiting" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />

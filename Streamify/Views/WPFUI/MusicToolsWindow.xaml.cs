@@ -23,7 +23,7 @@ namespace Streamify.Views.WPFUI
         {
             if (_open != null) { _open.Activate(); return; }
             _open = new MusicToolsWindow { Owner = Application.Current.MainWindow };
-            _open.Show();
+            _open.Show(); Session.WindowOpened("tools", true);
         }
 
         public MusicToolsWindow()
@@ -44,7 +44,7 @@ namespace Streamify.Views.WPFUI
             _tick.Tick += (_, _) => Paint();
             _save.Tick += (_, _) => { _save.Stop(); MusicTools.Save(); };
             Loaded += (_, _) => { MusicTools.Mic.Preview(true); Paint(); _tick.Start(); };
-            Closed += (_, _) => { _open = null; _tick.Stop(); if (_save.IsEnabled) { _save.Stop(); MusicTools.Save(); } MusicTools.Mic.Preview(false); };
+            Closed += (_, _) => { _open = null; Session.WindowOpened("tools", false); _tick.Stop(); if (_save.IsEnabled) { _save.Stop(); MusicTools.Save(); } MusicTools.Mic.Preview(false); };
         }
 
         private static void Pick(ComboBox box, string tag) => box.SelectedItem = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == tag) ?? box.Items[1];

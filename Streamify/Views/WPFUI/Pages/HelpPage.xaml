@@ -179,7 +179,7 @@
                                     </StackPanel>
                                 </Grid>
                             </ui:Button>
-                            <ui:Button Click="BtnGitHub_Click" Style="{StaticResource HelpActionButton}">
+                            <ui:Button Click="BtnReport_Click" Style="{StaticResource HelpActionButton}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -199,12 +199,42 @@
                                             FontSize="13"
                                             FontWeight="SemiBold"
                                             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                            Text="{DynamicResource menu_github}" />
+                                            Text="Report a problem or ask for help" />
                                         <TextBlock
                                             Margin="0,2,0,0"
                                             FontSize="12"
                                             Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                                            Text="{DynamicResource window_help_github_desc}"
+                                            Text="Write to us from here. The answer comes back in the app."
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                            </ui:Button>
+                            <ui:Button Click="BtnAnswers_Click" Style="{StaticResource HelpActionButton}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource HelpIconBadge}">
+                                        <ui:SymbolIcon
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Symbol="MailInbox24" />
+                                    </Border>
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                            Text="Answers from support" />
+                                        <TextBlock
+                                            Margin="0,2,0,0"
+                                            FontSize="12"
+                                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                            Text="What you sent before, and the replies."
                                             TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
@@ -245,6 +275,15 @@
                                     </StackPanel>
                                 </Grid>
                             </ui:Button>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Style="{StaticResource HelpCard}">
+                        <StackPanel Margin="10,6,10,8">
+                            <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Your session" />
+                            <ui:ToggleSwitch x:Name="TglRemember" Margin="0,8,0,0" AutomationProperties.Name="Pick up where I left off" Content="Pick up where I left off" />
+                            <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="Streamify opens on the page, tabs, searches and windows you had, with anything you were typing. It stays on this PC." TextWrapping="Wrap" />
+                            <ui:Button x:Name="BtnForget" Margin="0,10,0,0" Content="Forget it all" />
                         </StackPanel>
                     </ui:Card>
 

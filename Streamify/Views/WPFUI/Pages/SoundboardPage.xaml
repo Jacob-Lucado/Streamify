@@ -20,7 +20,7 @@
                 <ui:Button DockPanel.Dock="Right" Appearance="Primary" Click="Add_Click" Content="Add sounds" Icon="{ui:SymbolIcon Add24}" />
                 <ui:Button DockPanel.Dock="Right" Margin="0,0,8,0" Click="StopAll_Click" Content="Stop all" Icon="{ui:SymbolIcon Stop24}" />
             </DockPanel>
-            <TextBlock Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Click a pad to play it, click again to stop. Right-click one for its shortcut, volume and color." TextWrapping="Wrap" />
+            <TextBlock Margin="0,2,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Click a pad to play it, click again to stop. Right-click one for its shortcut, volume, loop and more. Drag them around to sort." TextWrapping="Wrap" />
             <WrapPanel>
                 <StackPanel Margin="0,0,12,6" Orientation="Horizontal">
                     <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="12" Text="Plays on" />
@@ -31,7 +31,26 @@
                     <ComboBox x:Name="CbAlso" Width="170" AutomationProperties.Name="Also on" DisplayMemberPath="Name" SelectionChanged="Device_Changed" />
                 </StackPanel>
                 <ui:ToggleSwitch x:Name="TglQuiet" Margin="0,0,0,6" VerticalAlignment="Center" Click="Quiet_Click" Content="Quieter music while a sound plays" />
+                <ui:ToggleSwitch x:Name="TglEven" Margin="12,0,0,6" VerticalAlignment="Center" Click="Quiet_Click" Content="Even out loudness" ToolTip="Quiet and loud files play at about the same level" />
             </WrapPanel>
+            <WrapPanel>
+                <ui:ToggleSwitch x:Name="TglChat" Margin="0,0,12,6" VerticalAlignment="Center" Click="Chat_Changed" Content="Let chat play sounds" />
+                <WrapPanel x:Name="PnlChat" Visibility="Collapsed">
+                    <TextBlock Margin="0,0,8,6" VerticalAlignment="Center" FontSize="12" Text="with" />
+                    <ui:TextBox x:Name="BoxCommand" Width="110" Margin="0,0,8,6" AutomationProperties.Name="Chat command" ClearButtonEnabled="False" LostFocus="Chat_Changed" />
+                    <ComboBox x:Name="CbWho" Width="150" Margin="0,0,8,6" AutomationProperties.Name="Who can play sounds" SelectionChanged="Chat_Changed">
+                        <ComboBoxItem Content="Everyone" Tag="everyone" /><ComboBoxItem Content="Subs, VIPs and mods" Tag="subs" /><ComboBoxItem Content="Only mods" Tag="mods" />
+                    </ComboBox>
+                    <ComboBox x:Name="CbEvery" Width="175" Margin="0,0,8,6" AutomationProperties.Name="How often" SelectionChanged="Chat_Changed">
+                        <ComboBoxItem Content="Any time" Tag="0" /><ComboBoxItem Content="Every 15 seconds" Tag="15" /><ComboBoxItem Content="Every 30 seconds" Tag="30" /><ComboBoxItem Content="Every minute" Tag="60" /><ComboBoxItem Content="Every 5 minutes" Tag="300" />
+                    </ComboBox>
+                </WrapPanel>
+            </WrapPanel>
+            <TextBlock x:Name="TxtChat" Margin="0,0,0,4" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
+            <DockPanel x:Name="PnlTabs" Margin="0,4,0,0" LastChildFill="False">
+                <WrapPanel x:Name="Tabs" />
+                <ui:TextBox x:Name="BoxFind" DockPanel.Dock="Right" Width="180" AutomationProperties.Name="Find a pad" Icon="{ui:SymbolIcon Search24}" PlaceholderText="Find a pad" TextChanged="Find_Changed" />
+            </DockPanel>
             <TextBlock x:Name="TxtNote" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
         </StackPanel>
         <Grid>

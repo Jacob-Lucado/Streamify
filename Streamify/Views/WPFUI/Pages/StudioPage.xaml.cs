@@ -33,7 +33,7 @@ public partial class StudioPage : Page
         ("App link", "/streamify?tab=account", Wpf.Ui.Controls.SymbolRegular.Link24),
     };
     private static string TabFor(string path) => Pages.Select(p => p.path).Where(p => path == p || path.StartsWith(p + "/") || path.StartsWith(p + "&") || (!p.Contains('?') && path.StartsWith(p + "?"))).OrderByDescending(p => p.Length).FirstOrDefault();
-    private static string _lastPath = "/streamify";
+    private static string _lastPath = Util.Core.Session.Get("studio.path") is { Length: > 0 } p && TabFor(p) != null ? p : "/streamify";
     private bool _ready;
 
     public StudioPage()
@@ -149,6 +149,7 @@ public partial class StudioPage : Page
     private void Highlight()
     {
         string on = TabFor(_lastPath);
+        if (on != null) Util.Core.Session.Set("studio.path", on); // the tab only, the rest of the address can hold private ids
         foreach (Wpf.Ui.Controls.Button b in Sections.Children)
             b.Appearance = (string)b.Tag == on ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
     }

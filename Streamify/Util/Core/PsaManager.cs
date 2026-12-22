@@ -24,6 +24,7 @@ internal static class PsaManager
     private static bool _toastHooked;
     private static bool _refreshing;
     private static List<Psa> _psas = [];
+    private static List<Psa> _local = []; // answers from support, only for this person
 
     public static IReadOnlyList<Psa> Current
     {
@@ -81,7 +82,7 @@ internal static class PsaManager
                 if (fetched != null)
                 {
                     List<Psa> debugKeep = _psas.Where(p => p.Id < 0).ToList();
-                    _psas = fetched;
+                    _psas = [.. _local, .. fetched];
                     if (_psas.Count == 0 && debugKeep.Count > 0)
                         _psas = debugKeep;
                 }
@@ -101,6 +102,18 @@ internal static class PsaManager
         {
             _refreshing = false;
         }
+    }
+
+    public static void SetLocal(List<Psa> notes)
+    {
+        lock (Sync)
+        {
+            if (notes.Select(n => n.Id).SequenceEqual(_local.Select(n => n.Id))) return;
+            _psas = [.. notes, .. _psas.Where(p => _local.All(l => l.Id != p.Id))];
+            _local = notes;
+        }
+        RaiseListUpdated();
+        RaiseChanged();
     }
 
     public static int GetUnreadCount()

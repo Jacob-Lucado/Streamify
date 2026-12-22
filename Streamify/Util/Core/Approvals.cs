@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using SpotifyAPI.Web;
 using Streamify.Util.Core.Twitch;
 using Streamify.Util.General;
@@ -7,12 +8,32 @@ using Streamify.Views.WPFUI;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 
 namespace Streamify.Util.Core
 {
+    /// <summary>What's needed to pick a waiting request up again after Streamify was closed. Kept in waiting.json.</summary>
+    public sealed class HeldRequest
+    {
+        public Enums.PlayerType Player { get; set; }
+        public bool Web { get; set; }
+        /// <summary>What the viewer sent, to run the request again.</summary>
+        public string Input { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Artist { get; set; } = "";
+        public string Length { get; set; } = "";
+        public string Cover { get; set; }
+        public string TrackId { get; set; } = "";
+        public string Requester { get; set; } = "";
+        public TwitchRequestUser User { get; set; }
+        public Enums.SongRequestSource Source { get; set; }
+        public RewardInfo Reward { get; set; }
+        public List<int> Levels { get; set; }
+    }
+
     /// <summary>A song request that's waiting for the streamer to say yes.</summary>
     public sealed class WaitingRequest
     {
@@ -23,6 +44,7 @@ namespace Streamify.Util.Core
         public string Requester { get; init; } = "";
         /// <summary>The player's own id for the song, so nobody can ask for the same one twice.</summary>
         public string TrackId { get; init; } = "";
+        internal HeldRequest Held { get; init; }
         internal Func<Task> OnApprove { get; init; }
         internal Func<Task> OnDecline { get; init; }
         public string Under => string.Join(", ", new[] { Artist, Length }.Where(s => !string.IsNullOrWhiteSpace(s)));
@@ -39,6 +61,52 @@ namespace Streamify.Util.Core
 
         /// <summary>Oldest first. Only touched on the UI thread.</summary>
         public static ObservableCollection<WaitingRequest> Waiting { get; } = [];
+
+        private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "waiting.json");
+
+        private static void Save()
+        {
+            try
+            {
+                List<HeldRequest> all = Waiting.Select(w => w.Held).Where(h => h != null).ToList();
+                if (all.Count == 0) File.Delete(FilePath); else File.WriteAllText(FilePath, JsonConvert.SerializeObject(all, Formatting.Indented));
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Couldn't save the waiting requests: {ex.Message}"); }
+        }
+
+        /// <summary>Brings back what was waiting when Streamify was closed. Call once at startup, on the UI thread.</summary>
+        public static void Restore()
+        {
+            try
+            {
+                if (File.Exists(FilePath))
+                    foreach (HeldRequest h in JsonConvert.DeserializeObject<List<HeldRequest>>(File.ReadAllText(FilePath)) ?? [])
+                        if (h != null) Waiting.Add(From(h));
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Couldn't read the waiting requests: {ex.Message}"); }
+            Waiting.CollectionChanged += (_, _) => Save();
+        }
+
+        internal static WaitingRequest From(HeldRequest h) => new()
+        {
+            Title = h.Title ?? "", Artist = h.Artist ?? "", Length = h.Length ?? "", Cover = h.Cover, TrackId = h.TrackId ?? "", Requester = h.Requester ?? "", Held = h,
+            OnApprove = h.Web ? () => WebServer.AddFromWebRequestAsync(h.Input, h.Requester, approved: true) : () => TwitchHandler.ApproveHeldAsync(h),
+            OnDecline = h.Web ? null : () => TwitchHandler.DeclineHeldAsync(h)
+        };
+
+        /// <summary>Why this one can't be approved right now, or null when it can.</summary>
+        private static string Blocked(WaitingRequest r)
+        {
+            HeldRequest h = r.Held;
+            if (h == null) return null;
+            if (h.Player != Configuration.Settings.Player) return $"{r.Title} was requested for {Name(h.Player)}. Switch back to that on Home to add it, or decline it.";
+            return !h.Web && TwitchHandler.TwitchApi == null ? "Streamify isn't connected to Twitch yet. Try again in a moment." : null;
+        }
+
+        private static string Name(Enums.PlayerType p) => p switch { Enums.PlayerType.Pear => "YouTube Music", _ => p.ToString() };
+
+        /// <summary>Something the streamer should read, like why a request couldn't be added.</summary>
+        public static event Action<string> Said;
 
         public static bool On => MusicTools.Current.ApproveFirst;
 
@@ -63,7 +131,10 @@ namespace Streamify.Util.Core
 
         public static async Task ApproveAsync(WaitingRequest r)
         {
-            if (r == null || !Waiting.Remove(r)) return;
+            if (r == null) return;
+            if (Blocked(r) is { } why) { Said?.Invoke(why); return; }
+            if (!Waiting.Remove(r)) return;
+            Said?.Invoke("");
             try { await Task.Run(r.OnApprove); }
             catch (Exception ex) { Logger.Error(LogSource.Songrequest, $"Couldn't add the approved request {r.Title}", ex); }
         }
@@ -100,7 +171,7 @@ namespace Streamify.Util.Core
                 }
             }
             catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Looking up a web request: {ex.Message}"); }
-            string no = await HoldAsync(new WaitingRequest { Title = title, Artist = artist, Cover = cover, TrackId = id, Requester = requester, OnApprove = () => WebServer.AddFromWebRequestAsync(track, requester, approved: true) });
+            string no = await HoldAsync(From(new HeldRequest { Player = Configuration.Settings.Player, Web = true, Input = track, Title = title, Artist = artist, Cover = cover, TrackId = id, Requester = requester }));
             return no == null ? "Sent. It gets added as soon as the streamer says yes." : char.ToUpperInvariant(no[0]) + no[1..];
         }
 

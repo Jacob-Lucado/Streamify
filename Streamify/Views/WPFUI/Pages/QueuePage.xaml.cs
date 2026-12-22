@@ -16,6 +16,7 @@ public partial class QueuePage : Page
     public QueuePage()
     {
         InitializeComponent();
+        Util.Core.Session.Keep(BoxAdd, "queue.add");
         _viewModel = new QueueWindowViewModel();
         DataContext = _viewModel;
         Loaded += QueuePage_Loaded;
@@ -45,6 +46,7 @@ public partial class QueuePage : Page
         TglApprove.IsChecked = Util.Core.MusicTools.Current.ApproveFirst; ChkTrust.IsChecked = Util.Core.MusicTools.Current.ApproveTrustMods;
         ListWaiting.ItemsSource = Util.Core.Approvals.Waiting;
         Util.Core.Approvals.Waiting.CollectionChanged += OnWaiting; OnWaiting(null, null);
+        Util.Core.Approvals.Said += OnApproveSaid; OnApproveSaid("");
         BoxAdd.PlaceholderText = Util.Core.QueueAdd.Hint;
         BoxAdd.IsEnabled = BtnAdd.IsEnabled = Util.Core.QueueAdd.Supported;
     }
@@ -53,6 +55,7 @@ public partial class QueuePage : Page
     {
         QueueWindow.DetachedChanged -= OnDetachedChanged;
         Util.Core.Approvals.Waiting.CollectionChanged -= OnWaiting;
+        Util.Core.Approvals.Said -= OnApproveSaid;
     }
 
     private void OnDetachedChanged()
@@ -123,10 +126,18 @@ public partial class QueuePage : Page
         ChkTrust.Visibility = Util.Core.MusicTools.Current.ApproveFirst ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    // Twitch only lets an app return points for rewards that app made
+    private void OnApproveSaid(string text)
+    {
+        if (string.IsNullOrEmpty(text) && Util.Core.MusicTools.Current.ApproveFirst)
+            text = "Declining gives channel points back when the reward was made in Streamify (Settings, Channel point rewards). Twitch doesn't let apps return points for other rewards, or Bits.";
+        TxtApproveNote.Text = text; TxtApproveNote.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void Approve_Toggled(object sender, RoutedEventArgs e)
     {
         Util.Core.MusicTools.Current.ApproveFirst = TglApprove.IsChecked == true; Util.Core.MusicTools.Current.ApproveTrustMods = ChkTrust.IsChecked == true;
-        Util.Core.MusicTools.Save(); OnWaiting(null, null);
+        Util.Core.MusicTools.Save(); OnWaiting(null, null); OnApproveSaid("");
     }
 
     private void Approve_Click(object sender, RoutedEventArgs e) => _ = Util.Core.Approvals.ApproveAsync((sender as FrameworkElement)?.Tag as Util.Core.WaitingRequest);

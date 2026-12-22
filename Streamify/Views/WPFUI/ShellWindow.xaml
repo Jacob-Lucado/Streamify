@@ -425,6 +425,7 @@
             OpenPaneLength="150"
             PaneClosed="RootNavigationView_OnPaneClosed"
             PaneDisplayMode="{x:Static shell:ShellWindow.InitialPaneDisplayMode}"
+            Navigated="RootNavigationView_OnNavigated"
             PaneOpened="RootNavigationView_OnPaneOpened"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
             ScrollViewer.PanningMode="None"

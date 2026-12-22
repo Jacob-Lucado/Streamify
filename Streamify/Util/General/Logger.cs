@@ -229,6 +229,8 @@ namespace Streamify.Util.General
             // Console (uses your existing AppendConsole formatting with time + (1) etc.)
             AppendConsole(consolePayload, source);
 
+            if (level >= LogLevel.Error) Streamify.Util.Core.Session.Note($"Error: {message}{(exception == null ? "" : $" ({exception.GetType().Name}: {exception.Message})")}");
+
             // File
             WriteToFile(entryTimestamp, level, source, message, exception);
         }

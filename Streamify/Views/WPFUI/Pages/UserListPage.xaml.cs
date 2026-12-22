@@ -32,6 +32,7 @@ public partial class UserListPage : Page
         // The default view is shared and outlives this page; drop any filter from a previous instance.
         _view.Filter = null;
         DgvViewers.ItemsSource = _view;
+        Util.Core.Session.Keep(TbSearch, "viewers.find");
 
         _cooldownTimer.Tick += (_, _) => RefreshCooldowns();
         Loaded += (_, _) =>

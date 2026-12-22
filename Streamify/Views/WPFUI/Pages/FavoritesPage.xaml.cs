@@ -14,6 +14,7 @@ public partial class FavoritesPage : Page
     public FavoritesPage()
     {
         InitializeComponent();
+        Session.Keep(Box, "favorites.find");
         Loaded += (_, _) => { Favorites.Changed += Fill; BtnShuffle.IsEnabled = QueueAdd.Supported; Fill(); };
         Unloaded += (_, _) => Favorites.Changed -= Fill;
     }

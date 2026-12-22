@@ -474,6 +474,8 @@ namespace Streamify
             if (!args.IsTerminating)
                 return;
 
+            Util.Core.Session.Crashed(ex); // the next start offers to send it
+
             ShowCrashPromptAndMaybeRestart(ex);
         }
 
@@ -493,7 +495,7 @@ namespace Streamify
                     "Streamify ran into a problem and needs to close.\n\n" +
                     detail + "\n\n" +
                     "Would you like to open the log file directory?\n" +
-                    "Feel free to submit the log file in our Discord.",
+                    "Next time Streamify opens you can send us a report about it.",
                     "Streamify just crashed :(",
                     errorIcon: true);
 

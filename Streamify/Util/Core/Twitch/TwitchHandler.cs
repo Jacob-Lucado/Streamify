@@ -127,27 +127,47 @@ public static class TwitchHandler
     /// Sets a request that passed every check aside until the streamer approves it. Approving runs the same request again,
     /// so the song is checked against the queue as it is by then.
     /// </summary>
-    private static async Task<bool> HoldForApprovalAsync(string title, string artist, string length, string cover, string id, TwitchRequestUser e, Enums.SongRequestSource source, RewardInfo reward, Func<Task> add)
+    private static async Task<bool> HoldForApprovalAsync(string input, string title, string artist, string length, string cover, string id, TwitchRequestUser e, Enums.SongRequestSource source, RewardInfo reward, TwitchUser user)
     {
-        async Task GiveBack()
+        HeldRequest held = new()
         {
-            if (source == Enums.SongRequestSource.Reward && reward != null)
-                await RefundChannelPoints(reward.RewardId, reward.RedemptionId, e, Enums.RefundCondition.SongBlocked, true);
-        }
-        string no = await Approvals.HoldAsync(new WaitingRequest
-        {
-            Title = title ?? "", Artist = artist ?? "", Length = length ?? "", Cover = cover, TrackId = id ?? "", Requester = e.DisplayName,
-            OnApprove = () => { e.Approved = true; return add(); },
-            OnDecline = async () => { await GiveBack(); await SendChatMessage($"@{e.DisplayName} {title} didn't make it into the queue this time."); }
-        });
+            Player = Settings.Player, Input = input, Title = title ?? "", Artist = artist ?? "", Length = length ?? "", Cover = cover, TrackId = id ?? "",
+            Requester = e.DisplayName, User = e, Source = source, Reward = reward, Levels = user?.UserLevels
+        };
+        string no = await Approvals.HoldAsync(Approvals.From(held));
         if (no != null)
         {
             await SendChatMessage($"@{e.DisplayName} {no}");
-            await GiveBack();
+            await GiveBackAsync(held);
             return false;
         }
         await SendChatMessage($"@{e.DisplayName} got it! {title} plays once it's approved.");
         return true;
+    }
+
+    private static async Task GiveBackAsync(HeldRequest h)
+    {
+        if (h.Source == Enums.SongRequestSource.Reward && h.Reward != null)
+            await RefundChannelPoints(h.Reward.RewardId, h.Reward.RedemptionId, h.User, Enums.RefundCondition.SongBlocked, true);
+    }
+
+    internal static async Task ApproveHeldAsync(HeldRequest h)
+    {
+        TwitchRequestUser e = h.User; e.Approved = true;
+        TwitchUser user = GlobalObjects.TwitchUsers.FirstOrDefault(u => u.UserId == e.UserId)
+                          ?? new TwitchUser { UserId = e.UserId, DisplayName = e.DisplayName, UserName = e.DisplayName, UserLevels = h.Levels };
+        switch (h.Player)
+        {
+            case Enums.PlayerType.SoundCloud: await AddSoundCloudSong(h.Input, e, h.Source, user, h.Reward); break;
+            case Enums.PlayerType.Pear: await AddYtSong(h.Input, e, h.Source, user, h.Reward); break;
+            default: await AddSong(h.Input, e, h.Source, user, h.Reward); break;
+        }
+    }
+
+    internal static async Task DeclineHeldAsync(HeldRequest h)
+    {
+        await GiveBackAsync(h);
+        await SendChatMessage($"@{h.User.DisplayName} {h.Title} didn't make it into the queue this time.");
     }
 
     /// <returns>True when the song was added to the player queue (or playlist in playlist-only mode).</returns>
@@ -313,8 +333,8 @@ public static class TwitchHandler
             Logger.Log(LogLevel.Debug, LogSource.Debug, $"Max Songs Check after {TimeSpan.FromMilliseconds(sw.ElapsedMilliseconds).TotalSeconds}s");
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(track.Name, string.Join(", ", track.Artists.Take(4).Select(a => a.Name)), FormattedTime(track.DurationMs), track.Album?.Images?.FirstOrDefault()?.Url, track.Id,
-                    e, source, reward, () => AddSong(trackId, e, source, user, reward));
+                return await HoldForApprovalAsync(trackId, track.Name, string.Join(", ", track.Artists.Take(4).Select(a => a.Name)), FormattedTime(track.DurationMs), track.Album?.Images?.FirstOrDefault()?.Url, track.Id,
+                    e, source, reward, user);
 
             if (!Settings.AddSrtoPlaylistOnly)
             {
@@ -1646,7 +1666,7 @@ public static class TwitchHandler
             }
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(sc.Title, sc.Artist, "", sc.ArtworkUrl, sc.TrackUrl, e, source, reward, () => AddSoundCloudSong(userInput, e, source, user, reward));
+                return await HoldForApprovalAsync(url, sc.Title, sc.Artist, "", sc.ArtworkUrl, sc.TrackUrl, e, source, reward, user);
 
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);
             SimpleTwitchUser requestUser = x.Users.Length > 0 ? x.Users[0].ToSimpleUser() : null;
@@ -1787,7 +1807,7 @@ public static class TwitchHandler
             string length = sr.Duration;
 
             if (!e.Approved && Approvals.Needed(e.IsBroadcaster, user?.UserLevels))
-                return await HoldForApprovalAsync(sr.Title, artists, length, sr.ThumbnailUrl, sr.VideoId, e, source, reward, () => AddYtSong(sr.VideoId is { Length: 11 } id ? "https://www.youtube.com/watch?v=" + id : userInput, e, source, user, reward));
+                return await HoldForApprovalAsync(sr.VideoId is { Length: 11 } id ? "https://www.youtube.com/watch?v=" + id : userInput, sr.Title, artists, length, sr.ThumbnailUrl, sr.VideoId, e, source, reward, user);
 
             // Get the Requester Twitch User Object from the api
             GetUsersResponse x = await TwitchApi.Helix.Users.GetUsersAsync([e.UserId], null, Settings.TwitchAccessToken);

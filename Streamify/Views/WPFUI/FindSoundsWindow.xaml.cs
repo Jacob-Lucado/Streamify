@@ -21,7 +21,7 @@ namespace Streamify.Views.WPFUI
         /// <summary>Opens it, and looks up a link straight away when there is one. A link to a single sound is added right off.</summary>
         public static void Open(string link = null)
         {
-            if (_open == null) { _open = new FindSoundsWindow { Owner = Application.Current.MainWindow }; _open.Show(); } else _open.Activate();
+            if (_open == null) { _open = new FindSoundsWindow { Owner = Application.Current.MainWindow }; _open.Show(); Session.WindowOpened("sounds", true); } else _open.Activate();
             if (link != null) { _open.Box.Text = link; _ = _open.FindAsync(); }
         }
 
@@ -29,9 +29,11 @@ namespace Streamify.Views.WPFUI
         {
             InitializeComponent();
             ThemeHandler.ApplyTheme();
+            Session.Keep(Box, "sounds.find"); if (int.TryParse(Session.Get("sounds.where"), out int w) && w < CbWhere.Items.Count) CbWhere.SelectedIndex = w;
+            CbWhere.SelectionChanged += (_, _) => Session.Set("sounds.where", CbWhere.SelectedIndex.ToString());
             Loaded += (_, _) => Box.Focus();
             PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
-            Closed += (_, _) => { _open = null; _looking?.Cancel(); Soundboard.Stop(Soundboard.Preview); SoundFinder.Forget(); };
+            Closed += (_, _) => { _open = null; Session.WindowOpened("sounds", false); _looking?.Cancel(); Soundboard.Stop(Soundboard.Preview); SoundFinder.Forget(); };
         }
 
         private async Task FindAsync()

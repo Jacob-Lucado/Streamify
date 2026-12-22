@@ -106,6 +106,7 @@ public partial class SettingsPage : Page
         }
 
         SelectNavItemForTag(tabTag);
+        Util.Core.Session.Set("settings.tab", tabTag);
         ShowPanel();
         Panel?.SelectTab(tabTag, elementName);
     }
@@ -335,10 +336,13 @@ public partial class SettingsPage : Page
 
         if (ReferenceEquals(item.Tag, OverviewMarker))
         {
+            Util.Core.Session.Set("settings.tab", "");
             ClearSearchSilently();
             ShowOverview();
             return;
         }
+
+        if (item.Tag is TabItem { Tag: string opened }) { Util.Core.Session.Set("settings.tab", opened); Util.Core.Session.Note($"Settings: {opened}"); }
 
         // Group headers are not selectable destinations
         if (item.Tag is not TabItem tab)

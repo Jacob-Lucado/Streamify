@@ -485,6 +485,8 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         Util.Core.Actions.ActionEngine.Start();
         MiniPlayerWindow.Restore();
         Util.Core.MusicTools.Start();
+        Util.Core.Approvals.Restore();
+        Util.Core.HelpDesk.Start();
         RebuildPsaPanel();
         UpdatePsaBadge();
         UpdatePsaMarkAllReadVisibility();
@@ -496,6 +498,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         // Navigate to Overview once the window and NavigationView are fully loaded
         if (RootNavigationView != null)
             RootNavigationView.Navigate(typeof(Pages.OverviewPage));
+        string lastPage = Util.Core.Session.Get("page"), lastTab = Util.Core.Session.Get("settings.tab");
         // "Streamify.exe --open studio" starts on that page, handy for a shortcut or a Stream Deck button
         string[] start = Environment.GetCommandLineArgs();
         int open = Array.IndexOf(start, "--open");
@@ -507,7 +510,9 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
                 "studio" => typeof(Pages.StudioPage), "soundcloud" => typeof(Pages.SoundCloudPage), "settings" => typeof(Pages.SettingsPage), _ => null
             };
             if (page != null) _ = Dispatcher.BeginInvoke(() => RootNavigationView.Navigate(page), DispatcherPriority.ContextIdle);
+            lastPage = "";
         }
+        _ = Dispatcher.BeginInvoke(() => PickUp(lastPage, lastTab), DispatcherPriority.ContextIdle);
 
         // Migrate legacy history.shr → history.yaml before the fetcher starts writing.
         try
@@ -530,6 +535,37 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         }
     }
 
+    private bool _pickedUp;
+
+    // Opens the page and the windows from last time. A crash gets its report form instead.
+    private void PickUp(string page, string tab)
+    {
+        Util.Core.Session.Note($"Opened Streamify {GlobalObjects.AppVersion}");
+        try
+        {
+            Type t = page.Length == 0 || page == nameof(Pages.OverviewPage) ? null : typeof(ShellWindow).Assembly.GetType($"Streamify.Views.WPFUI.Pages.{page}");
+            if (t == typeof(Pages.SoundCloudPage) && Settings.Player != PlayerType.SoundCloud) t = null;
+            if (t == typeof(Pages.SettingsPage) && tab.Length > 0) _ = OpenSettingsTabAsync(tab);
+            else if (t != null) RootNavigationView.Navigate(t);
+            if (IsVisible)
+                foreach (string w in Util.Core.Session.OpenWindows)
+                    if (w == "tools") MusicToolsWindow.Open(); else if (w == "sounds") FindSoundsWindow.Open(); else if (w == "queue") QueueWindow.ShowOrActivate();
+        }
+        catch (Exception ex) { Logger.Warning(LogSource.Core, $"Picking up where you left off: {ex.Message}"); }
+        _pickedUp = true;
+        string crash = Util.Core.Session.TakeCrash();
+        if (crash.Length > 0) HelpWindow.Open(crash);
+    }
+
+    private void RootNavigationView_OnNavigated(NavigationView sender, NavigatedEventArgs args)
+    {
+        if (!_pickedUp && args.Page is Pages.OverviewPage) return; // that's the app starting
+        string name = args.Page?.GetType().Name ?? "";
+        if (name.Length == 0) return;
+        Util.Core.Session.Page = name.Replace("Page", "").Replace("Overview", "Home"); Util.Core.Session.Set("page", name);
+        Util.Core.Session.Note($"Page: {name.Replace("Page", "").Replace("Overview", "Home")}");
+    }
+
     private void ShellWindow_OnStateChanged(object sender, EventArgs e)
     {
         if (WindowState == WindowState.Minimized && Settings.Systray)
@@ -545,6 +581,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             return;
         }
 
+        Util.Core.Session.Close();
         HidePremiumReminder();
         _nowPlayingTimer?.Stop();
         TeardownSpotifyPersistentIssueBanner();
@@ -1022,7 +1059,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void MenuFaq_OnClick(object sender, RoutedEventArgs e) => AppActions.OpenFaq();
 
-    private void MenuGitHub_OnClick(object sender, RoutedEventArgs e) => AppActions.OpenGitHubIssues();
+    private void MenuGitHub_OnClick(object sender, RoutedEventArgs e) => AppActions.ReportProblem();
 
     private void MenuDiscord_OnClick(object sender, RoutedEventArgs e) => AppActions.OpenDiscord();
 

@@ -50,6 +50,7 @@ public partial class QueueWindow
         Current = new QueueWindow();
         DetachedChanged?.Invoke();
         Current.Show();
+        Util.Core.Session.WindowOpened("queue", true);
     }
 
     public static void CloseIfOpen()
@@ -60,6 +61,7 @@ public partial class QueueWindow
     private void OnClosed(object sender, EventArgs e)
     {
         Closed -= OnClosed;
+        Util.Core.Session.WindowOpened("queue", false);
         if (ReferenceEquals(Current, this))
             Current = null;
         GlobalObjects.DetachQueue = false;

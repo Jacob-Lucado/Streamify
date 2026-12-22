@@ -97,6 +97,7 @@ namespace Streamify.Util.Core.Actions
             Fire("anychat", args);
             Fire("keyword", args);
             if (message.StartsWith("!")) Fire("command", args);
+            Soundboard.OnChat(user, message, sub, vip, mod, broadcaster);
         }
 
         public static void OnStreamOnline() { _live = true; lock (ChattedThisStream) ChattedThisStream.Clear(); AddFeed("🔴", "Stream went live"); Fire("online", new()); }

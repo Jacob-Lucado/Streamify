@@ -92,6 +92,7 @@ namespace Streamify.Util.SoundCloud
         private static bool _baseDone;                // the streamer's music is a single track that has finished
         private static int _baseCount;
         private static bool _advancing;
+        private static bool _spotRead; private static (long Id, int Ms) _spot; private static DateTime _spotSavedAt; // where the song was when Streamify closed
         private static bool _startupLoad;             // the music loaded paused at startup (not a Play press)
         private static DateTime _indexSavedAt = DateTime.MinValue;
 
@@ -216,6 +217,7 @@ namespace Streamify.Util.SoundCloud
             SlotRequest.Clear(); SlotRef.Clear(); SlotReady.Clear(); EndHandled.Clear(); _active = null; _baseLoaded = false;
             Run($"window.scVolume({Loudness}); window.scFade({Saved.CrossfadeSeconds * 1000}); window.scShuffle({(Saved.Shuffle ? "true" : "false")})");
             _startupLoad = true;
+            if (!_spotRead) { _spotRead = true; string[] at = Session.Get("soundcloud.spot").Split('|'); if (at.Length == 2 && long.TryParse(at[0], out long id) && int.TryParse(at[1], out int ms)) _spot = (id, ms); }
             if (!string.IsNullOrEmpty(Saved.BaseUrl)) Run($"window.scBase({Js(Saved.BaseUrl)}, false, {Math.Max(0, Saved.BaseIndex)})");
             else IsReady = true;
             EnsurePreload();
@@ -665,6 +667,16 @@ namespace Streamify.Util.SoundCloud
                         Url = (string)so["url"],
                         DurationMs = (int?)so["duration"] ?? 0
                     } : null;
+                    if (isBase && IsPlaying && Current != null)
+                    {
+                        if (_spot.Id != 0)
+                        {
+                            // the first Play after opening carries on where the song was
+                            (long Id, int Ms) spot = _spot; _spot = default;
+                            if (spot.Id == Current.Id && spot.Ms > 8000 && PositionMs < 8000 && spot.Ms < Current.DurationMs - 10_000) { Seek(spot.Ms); PositionMs = spot.Ms; }
+                        }
+                        else if ((DateTime.UtcNow - _spotSavedAt).TotalSeconds > 5) { _spotSavedAt = DateTime.UtcNow; Session.Set("soundcloud.spot", $"{Current.Id}|{PositionMs}"); }
+                    }
                     if (wasPlaying != IsPlaying || oldId != (Current?.Id ?? 0)) Notify();
                     break;
                 }

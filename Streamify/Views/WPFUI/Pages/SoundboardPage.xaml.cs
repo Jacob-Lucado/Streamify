@@ -21,10 +21,15 @@ public partial class SoundboardPage : Page
     private sealed record Place(string Id, string Name);
     private static readonly (string Name, string Hex)[] Colors = [("Blue", "#3B82F6"), ("Purple", "#8B5CF6"), ("Pink", "#EC4899"), ("Red", "#EF4444"), ("Orange", "#F97316"), ("Green", "#22A559"), ("Teal", "#0D9488"), ("Gray", "#64748B")];
     private bool _filling;
+    /// <summary>The group on screen. New sounds land in it. Empty is All.</summary>
+    internal static string Tab { get => _tab ??= Session.Get("soundboard.tab"); private set { _tab = value; Session.Set("soundboard.tab", value); } }
+    private static string _tab;
+    private SoundPad _held; private Point _heldAt;
 
     public SoundboardPage()
     {
         InitializeComponent();
+        Session.Keep(BoxFind, "soundboard.find");
         Loaded += (_, _) => { Soundboard.Changed += OnChanged; Fill(); Draw(); Focus(); };
         Unloaded += (_, _) => Soundboard.Changed -= OnChanged;
     }
@@ -40,14 +45,31 @@ public partial class SoundboardPage : Page
         CbDevice.ItemsSource = places.Prepend(new Place("", "The one Windows uses")).ToList(); CbAlso.ItemsSource = places.Prepend(new Place("", "Nowhere else")).ToList();
         CbDevice.SelectedItem = CbDevice.Items.OfType<Place>().FirstOrDefault(p => p.Id == d.Device) ?? CbDevice.Items[0];
         CbAlso.SelectedItem = CbAlso.Items.OfType<Place>().FirstOrDefault(p => p.Id == d.Also) ?? CbAlso.Items[0];
-        TglQuiet.IsChecked = d.QuietMusic;
+        TglQuiet.IsChecked = d.QuietMusic; TglEven.IsChecked = d.Even; TglChat.IsChecked = d.Chat; BoxCommand.Text = d.ChatCommand;
+        CbWho.SelectedItem = CbWho.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == d.ChatWho) ?? CbWho.Items[0];
+        CbEvery.SelectedItem = CbEvery.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == d.ChatEvery.ToString()) ?? CbEvery.Items[1];
+        ShowChat();
         _filling = false;
     }
 
     private void Draw()
     {
+        List<SoundPad> all = Soundboard.Data.Pads;
+        List<string> groups = all.Select(p => p.Group ?? "").Where(g => g.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (!groups.Contains(Tab, StringComparer.OrdinalIgnoreCase)) Tab = "";
+        Tabs.Children.Clear();
+        if (groups.Count > 0)
+            foreach (string g in groups.Prepend(""))
+            {
+                Wpf.Ui.Controls.Button t = new() { Content = g.Length == 0 ? "All" : g, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(12, 5, 12, 5), Appearance = g.Equals(Tab, StringComparison.OrdinalIgnoreCase) ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent };
+                AutomationProperties.SetName(t, "Group " + (g.Length == 0 ? "All" : g));
+                t.Click += (_, _) => { Tab = g; Draw(); };
+                Tabs.Children.Add(t);
+            }
+        BoxFind.Visibility = all.Count > 8 ? Visibility.Visible : Visibility.Collapsed;
+        string find = all.Count > 8 ? BoxFind.Text.Trim() : "";
         Pads.Children.Clear();
-        foreach (SoundPad p in Soundboard.Data.Pads) Pads.Children.Add(Pad(p));
+        foreach (SoundPad p in all.Where(p => (Tab.Length == 0 || string.Equals(p.Group, Tab, StringComparison.OrdinalIgnoreCase)) && p.Name.Contains(find, StringComparison.CurrentCultureIgnoreCase))) Pads.Children.Add(Pad(p));
         PnlEmpty.Visibility = Soundboard.Data.Pads.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -57,7 +79,7 @@ public partial class SoundboardPage : Page
         Color c; try { c = (Color)ColorConverter.ConvertFromString(p.Color); } catch { c = System.Windows.Media.Colors.SteelBlue; }
         StackPanel text = new() { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = p.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxHeight = 40, TextTrimming = TextTrimming.CharacterEllipsis });
-        string under = on ? "Playing" : p.Key.Length > 0 ? KeyWindow.Nice(p.Key) : "";
+        string under = on ? (p.Loop ? "Playing on repeat" : "Playing") : string.Join("  ", new[] { p.Key.Length > 0 ? KeyWindow.Nice(p.Key) : "", p.Loop ? "Loops" : "" }.Where(x => x.Length > 0));
         if (under.Length > 0) text.Children.Add(new TextBlock { Text = under, FontSize = 11, Foreground = Brushes.White, Opacity = .85, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 3, 0, 0) });
         // its own simple look, so the color stays the pad's when the mouse is over it
         FrameworkElementFactory box = new(typeof(Border), "Box"); box.SetValue(Border.CornerRadiusProperty, new CornerRadius(12)); box.SetValue(Border.PaddingProperty, new Thickness(10)); box.SetValue(Border.BorderThicknessProperty, new Thickness(3));
@@ -70,6 +92,25 @@ public partial class SoundboardPage : Page
         AutomationProperties.SetName(b, "Pad " + p.Name);
         b.Click += (_, _) => { Note(""); Soundboard.Toggle(p); };
         b.ContextMenu = Menu(p);
+        // drag a pad onto another to put it there
+        b.PreviewMouseLeftButtonDown += (_, e) => { _held = p; _heldAt = e.GetPosition(this); };
+        b.PreviewMouseMove += (_, e) =>
+        {
+            if (_held != p || e.LeftButton != System.Windows.Input.MouseButtonState.Pressed) return;
+            Vector moved = e.GetPosition(this) - _heldAt;
+            if (Math.Abs(moved.X) < 8 && Math.Abs(moved.Y) < 8) return;
+            _held = null; DragDrop.DoDragDrop(b, new DataObject(typeof(SoundPad), p), DragDropEffects.Move);
+        };
+        b.AllowDrop = true;
+        b.DragOver += (_, e) => { if (!e.Data.GetDataPresent(typeof(SoundPad))) return; e.Effects = DragDropEffects.Move; e.Handled = true; };
+        b.Drop += (_, e) =>
+        {
+            if (e.Data.GetData(typeof(SoundPad)) is not SoundPad from) return;
+            e.Handled = true;
+            if (from == p) return;
+            List<SoundPad> list = Soundboard.Data.Pads; int to = list.IndexOf(p);
+            list.Remove(from); list.Insert(Math.Min(to, list.Count), from); Soundboard.Save();
+        };
         return b;
     }
 
@@ -99,11 +140,14 @@ public partial class SoundboardPage : Page
         Item(m, "Use a different sound", () =>
         {
             string file = Pick(false).FirstOrDefault(); if (file == null) return;
-            try { p.File = Soundboard.CopyIn(file); p.Start = p.End = 0; Soundboard.Save(); Note(""); } catch (Exception ex) { Note(ex.Message); }
+            try { p.File = Soundboard.CopyIn(file); p.Start = p.End = 0; p.Gain = null; Soundboard.Save(); Note(""); } catch (Exception ex) { Note(ex.Message); }
         });
-        int at = Soundboard.Data.Pads.IndexOf(p);
-        if (at > 0) Item(m, "Move left", () => { Soundboard.Data.Pads.Remove(p); Soundboard.Data.Pads.Insert(at - 1, p); Soundboard.Save(); });
-        if (at < Soundboard.Data.Pads.Count - 1) Item(m, "Move right", () => { Soundboard.Data.Pads.Remove(p); Soundboard.Data.Pads.Insert(at + 1, p); Soundboard.Save(); });
+        MenuItem group = Item(m, "Group", null);
+        foreach (string g in Soundboard.Data.Pads.Select(x => x.Group ?? "").Where(g => g.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(g => g)) Item(group, g, () => { p.Group = g; Soundboard.Save(); }, string.Equals(p.Group, g, StringComparison.OrdinalIgnoreCase));
+        Item(group, "New group", async () => { string n = (await AppDialog.PromptAsync("New group", "What should it be called?"))?.Trim(); if (!string.IsNullOrEmpty(n)) { p.Group = n.Length > 24 ? n[..24] : n; Soundboard.Save(); } });
+        if (!string.IsNullOrEmpty(p.Group)) Item(group, "No group", () => { p.Group = ""; Soundboard.Save(); });
+        Item(m, "Loop until stopped", () => { p.Loop = !p.Loop; Soundboard.Stop(p.Id); Soundboard.Save(); }, p.Loop);
+        Item(m, "Chat can play it", () => { p.Chat = !p.Chat; Soundboard.Save(); }, p.Chat);
         m.Items.Add(new Separator());
         Item(m, "Remove", () => Soundboard.Remove(p));
         return m;
@@ -157,7 +201,27 @@ public partial class SoundboardPage : Page
     private void StopAll_Click(object sender, RoutedEventArgs e) => Soundboard.Stop();
     private void Page_DragOver(object sender, DragEventArgs e) { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.UnicodeText) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
     private void Page_Drop(object sender, DragEventArgs e) { if (e.Data.GetData(DataFormats.FileDrop) is string[] files) AddFiles(files.Where(System.IO.File.Exists).ToList()); else if (e.Data.GetData(DataFormats.UnicodeText) is string link && SoundFinder.IsLink(link)) FindSoundsWindow.Open(link.Trim()); }
-    private void Quiet_Click(object sender, RoutedEventArgs e) { Soundboard.Data.QuietMusic = TglQuiet.IsChecked == true; Soundboard.Save(); }
+    private void Quiet_Click(object sender, RoutedEventArgs e) { Soundboard.Data.QuietMusic = TglQuiet.IsChecked == true; Soundboard.Data.Even = TglEven.IsChecked == true; Soundboard.Save(); }
+    private void Find_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Draw(); }
+
+    private void ShowChat()
+    {
+        SoundboardFile d = Soundboard.Data;
+        PnlChat.Visibility = TxtChat.Visibility = d.Chat ? Visibility.Visible : Visibility.Collapsed;
+        TxtChat.Text = $"Viewers type {d.ChatCommand} and a pad's name, or {d.ChatCommand}s for the list. Mods and you don't have to wait.";
+    }
+
+    private void Chat_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_filling) return;
+        SoundboardFile d = Soundboard.Data;
+        d.Chat = TglChat.IsChecked == true;
+        string c = BoxCommand.Text.Trim().Split(' ')[0]; if (c.Length > 0 && c[0] != '!') c = "!" + c;
+        d.ChatCommand = c.Length > 1 ? c : "!sound"; BoxCommand.Text = d.ChatCommand;
+        d.ChatWho = (string)(CbWho.SelectedItem as ComboBoxItem)?.Tag ?? "everyone";
+        if (int.TryParse((string)(CbEvery.SelectedItem as ComboBoxItem)?.Tag, out int every)) d.ChatEvery = every;
+        ShowChat(); Soundboard.Save();
+    }
 
     private void Device_Changed(object sender, SelectionChangedEventArgs e)
     {

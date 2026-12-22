@@ -71,6 +71,8 @@ namespace Streamify.Views.WPFUI
                 l.Add(new(name, "Setting", SymbolRegular.Settings24, words + " settings", () => _ = shell.OpenSettingsTabAsync(tag)));
             foreach (StreamAction a in ActionEngine.Data.Actions.Where(a => !string.IsNullOrWhiteSpace(a.Name))) l.Add(new(a.Name, "Run action", SymbolRegular.Flash24, "", () => ActionEngine.RunByName(a.Name, null, "Quick search")));
             l.Add(new("Open the queue in its own window", "Window", SymbolRegular.Open24, "pop out", () => QueueWindow.ShowOrActivate()));
+            l.Add(new("Report a problem or ask for help", "Help", SymbolRegular.Bug24, "support bug feedback idea contact", () => HelpWindow.Open()));
+            l.Add(new("Answers from support", "Help", SymbolRegular.MailInbox24, "replies help tickets", () => HelpWindow.Open(answers: true)));
             l.Add(new("Check for updates", "Streamify", SymbolRegular.ArrowSync24, "version new", () => AppActions.CheckForUpdates(notifyIfCurrent: true)));
             return l;
         }

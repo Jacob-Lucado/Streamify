@@ -24,6 +24,13 @@ public partial class HistoryPage : Page
         _viewModel = new HistoryViewModel();
         InitializeComponent();
         DataContext = _viewModel;
+        // the way it was left
+        string view = Util.Core.Session.Get("history.view");
+        if (view.Length > 0)
+            foreach (Wpf.Ui.Controls.Button b in Views.Children) { b.Appearance = (string)b.Tag == view ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent; if ((string)b.Tag == view) _viewModel.View = view; }
+        foreach (ComboBoxItem i in CbDays.Items) if ((string)i.Tag == Util.Core.Session.Get("history.days")) { CbDays.SelectedItem = i; _viewModel.Days = int.Parse((string)i.Tag, CultureInfo.InvariantCulture); }
+        Util.Core.Session.Keep(BoxSearch, "history.find"); _viewModel.Search = BoxSearch.Text;
+        ShowParts();
         _viewModel.DatesLoaded += OnDatesLoaded;
         _viewModel.DisplayMonthChanged += RefreshBlackoutDates;
         Loaded += HistoryPage_Loaded;
@@ -115,7 +122,7 @@ public partial class HistoryPage : Page
     {
         if (sender is not Wpf.Ui.Controls.Button { Tag: string view }) return;
         BoxSearch.Text = ""; _viewModel.Search = "";
-        _viewModel.View = view;
+        _viewModel.View = view; Util.Core.Session.Set("history.view", view);
         foreach (Wpf.Ui.Controls.Button b in Views.Children) b.Appearance = (string)b.Tag == view ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
         ShowParts();
     }
@@ -130,7 +137,7 @@ public partial class HistoryPage : Page
 
     private void CbDays_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (IsLoaded && CbDays.SelectedItem is ComboBoxItem { Tag: string days }) _viewModel.Days = int.Parse(days, CultureInfo.InvariantCulture);
+        if (IsLoaded && CbDays.SelectedItem is ComboBoxItem { Tag: string days }) { _viewModel.Days = int.Parse(days, CultureInfo.InvariantCulture); Util.Core.Session.Set("history.days", days); }
     }
 
     // a right-click picks the song under the mouse, so the menu is about that one

@@ -166,8 +166,7 @@ internal static class AppActions
     public static void OpenFaq() =>
         ShellHelper.OpenUrl("https://steamvaluechecker.com/streamify/help/troubleshooting");
 
-    public static void OpenGitHubIssues() =>
-        ShellHelper.OpenUrl("https://steamvaluechecker.com/streamify/help/troubleshooting#still-stuck");
+    public static void ReportProblem() => Streamify.Views.WPFUI.HelpWindow.Open();
 
     public static void OpenDiscord() =>
         ShellHelper.OpenUrl("https://discord.gg/uCqSXgwSCQ");

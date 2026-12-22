@@ -23,6 +23,14 @@ namespace Streamify.Util.Core
         /// <summary>The part that plays, in seconds. An end of 0 is the end of the file.</summary>
         public double Start { get; set; }
         public double End { get; set; }
+        /// <summary>Plays over and over until it's stopped.</summary>
+        public bool Loop { get; set; }
+        /// <summary>The tab it's on. Empty is only under All.</summary>
+        public string Group { get; set; } = "";
+        /// <summary>Whether chat may play it, when chat may play sounds at all.</summary>
+        public bool Chat { get; set; } = true;
+        /// <summary>How much louder or quieter this file has to be to match the others, in decibels. Null until it's measured.</summary>
+        public double? Gain { get; set; }
     }
 
     internal sealed class SoundboardFile
@@ -33,6 +41,14 @@ namespace Streamify.Util.Core
         /// <summary>A second place to play them, like a virtual cable. Empty is nowhere.</summary>
         public string Also { get; set; } = "";
         public bool QuietMusic { get; set; } = true;
+        /// <summary>Plays quiet and loud files at about the same loudness.</summary>
+        public bool Even { get; set; } = true;
+        public bool Chat { get; set; }
+        public string ChatCommand { get; set; } = "!sound";
+        /// <summary>Seconds between sounds from chat.</summary>
+        public int ChatEvery { get; set; } = 15;
+        /// <summary>"everyone", "subs" or "mods".</summary>
+        public string ChatWho { get; set; } = "everyone";
     }
 
     /// <summary>
@@ -99,7 +115,7 @@ namespace Streamify.Util.Core
                 throw new InvalidOperationException($"Windows can't play {name}. Try it as an mp3 or wav.");
             }
             name = (name ?? "").Replace('_', ' ').Trim(); if (name.Length == 0) name = "Sound";
-            SoundPad p = new() { File = file, Name = name.Length > 40 ? name[..40].Trim() : name, Color = color };
+            SoundPad p = new() { File = file, Name = name.Length > 40 ? name[..40].Trim() : name, Color = color, Group = Views.WPFUI.Pages.SoundboardPage.Tab };
             Data.Pads.Add(p);
             return p;
         }
@@ -143,14 +159,110 @@ namespace Streamify.Util.Core
         /// <summary>Plays a pad, or stops it when it's already going.</summary>
         public static void Toggle(SoundPad p) { if (IsPlaying(p.Id)) Stop(p.Id); else _ = Play(p); }
 
+        // ----- sounds from chat -----
+        private static DateTime _chatPlayed = DateTime.MinValue, _chatListed = DateTime.MinValue;
+
+        /// <summary>"!sound airhorn" plays a pad, "!sounds" lists them.</summary>
+        public static void OnChat(string user, string message, bool sub, bool vip, bool mod, bool broadcaster)
+        {
+            if (!Data.Chat) return;
+            string text = (message ?? "").Trim(), command = Data.ChatCommand.Trim();
+            if (command.Length < 2 || !text.StartsWith(command, StringComparison.OrdinalIgnoreCase)) return;
+            string rest = text[command.Length..];
+            List<SoundPad> pads = Data.Pads.Where(p => p.Chat).ToList();
+            if (rest.Trim().Length == 0 || rest.Equals("s", StringComparison.OrdinalIgnoreCase))
+            {
+                if (DateTime.UtcNow - _chatListed < TimeSpan.FromSeconds(20) || pads.Count == 0) return;
+                _chatListed = DateTime.UtcNow;
+                string list = $"Play one with {command} and its name: ";
+                foreach (SoundPad p in pads) { if (list.Length + p.Name.Length > 420) { list += "and more, "; break; } list += p.Name + ", "; }
+                _ = Twitch.TwitchHandler.SayInChatAsync(list.TrimEnd(' ', ','));
+                return;
+            }
+            if (!char.IsWhiteSpace(rest[0])) return; // another command that starts the same
+            bool staff = mod || broadcaster;
+            if (!staff && (Data.ChatWho == "mods" || (Data.ChatWho == "subs" && !sub && !vip))) return;
+            if (!staff && DateTime.UtcNow - _chatPlayed < TimeSpan.FromSeconds(Data.ChatEvery)) return;
+            SoundPad pad = Match(pads, rest.Trim());
+            if (pad == null) return;
+            _chatPlayed = DateTime.UtcNow;
+            Actions.ActionEngine.AddFeed("🔊", $"{user} played {pad.Name}");
+            _ = Play(pad, fromChat: true);
+        }
+
+        /// <summary>The pad someone means: its exact name, or the only one that starts with or has those words.</summary>
+        internal static SoundPad Match(List<SoundPad> pads, string words)
+        {
+            SoundPad exact = pads.FirstOrDefault(p => p.Name.Equals(words, StringComparison.OrdinalIgnoreCase));
+            if (exact != null) return exact;
+            List<SoundPad> some = pads.Where(p => p.Name.StartsWith(words, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (some.Count == 0) some = pads.Where(p => p.Name.Contains(words, StringComparison.OrdinalIgnoreCase)).ToList();
+            return some.Count == 1 ? some[0] : null;
+        }
+
+        // ----- loudness -----
+        /// <summary>
+        /// How many decibels to add so the loud parts of a file land at the same level as everyone else's. Never more than 12
+        /// either way, and never so much that the peaks crackle.
+        /// </summary>
+        private static double Measure(string path)
+        {
+            using MediaFoundationReader r = new(path);
+            ISampleProvider s = r.ToSampleProvider();
+            int block = Math.Max(1, s.WaveFormat.SampleRate * s.WaveFormat.Channels / 20); // 50 ms
+            float[] buffer = new float[block]; List<double> loud = []; double peak = 0; int n;
+            while (loud.Count < 20 * 90 && (n = s.Read(buffer, 0, block)) > 0)
+            {
+                double sum = 0;
+                for (int i = 0; i < n; i++) { double v = Math.Abs(buffer[i]); sum += v * v; if (v > peak) peak = v; }
+                loud.Add(Math.Sqrt(sum / n));
+            }
+            if (loud.Count == 0 || peak < 1e-4) return 0;
+            loud.Sort();
+            double level = 20 * Math.Log10(loud[(int)((loud.Count - 1) * 0.9)] + 1e-9);
+            return Math.Round(Math.Min(Math.Clamp(-16 - level, -12, 12), 20 * Math.Log10(0.98 / peak)), 1);
+        }
+
+        private static double GainOf(SoundPad pad)
+        {
+            if (!Data.Even) return 0;
+            if (pad.Gain == null)
+            {
+                try { pad.Gain = Measure(Path.Combine(Folder, pad.File)); } catch { return 0; }
+                Save();
+            }
+            return pad.Gain.Value;
+        }
+
+        /// <summary>Plays a part of a file over and over.</summary>
+        private sealed class Again(MediaFoundationReader reader, double start, double end) : ISampleProvider
+        {
+            private readonly ISampleProvider _from = reader.ToSampleProvider();
+            private long _left = Length(reader, start, end);
+            public WaveFormat WaveFormat => _from.WaveFormat;
+            private static long Length(MediaFoundationReader r, double start, double end) => (long)(((end > start ? end : r.TotalTime.TotalSeconds) - start) * r.WaveFormat.SampleRate) * r.WaveFormat.Channels;
+            public int Read(float[] buffer, int offset, int count)
+            {
+                int done = 0, empty = 0;
+                while (done < count && empty < 2)
+                {
+                    int n = _left <= 0 ? 0 : _from.Read(buffer, offset + done, (int)Math.Min(count - done, _left));
+                    if (n > 0) { done += n; _left -= n; empty = 0; continue; }
+                    empty++; reader.CurrentTime = TimeSpan.FromSeconds(start); _left = Length(reader, start, end);
+                }
+                return done;
+            }
+        }
+
         public static string LastError { get; private set; } = "";
 
-        public static Task Play(SoundPad pad) => PlayFile(pad.Id, pad.Name, Path.Combine(Folder, pad.File), pad.Volume, pad.Start, pad.End);
+        /// <summary>Chat can't start a loop, or nobody could stop it from there.</summary>
+        public static Task Play(SoundPad pad, bool fromChat = false) => Task.Run(() => PlayFile(pad.Id, pad.Name, Path.Combine(Folder, pad.File), pad.Volume, pad.Start, pad.End, pad.Loop && !fromChat, GainOf(pad)));
 
         /// <summary>The id for listening to something that isn't a pad.</summary>
         public const string Preview = "preview";
 
-        public static Task PlayFile(string padId, string name, string path, int volume, double start = 0, double end = 0) => Task.Run(() =>
+        public static Task PlayFile(string padId, string name, string path, int volume, double start = 0, double end = 0, bool loop = false, double gain = 0) => Task.Run(() =>
         {
             LastError = "";
             Stop(padId);
@@ -168,12 +280,17 @@ namespace Streamify.Util.Core
                     reader = new MediaFoundationReader(path);
                     player = new WasapiOut(device, AudioClientShareMode.Shared, true, 120);
                     ISampleProvider sound = reader.ToSampleProvider();
-                    if (start > 0 || end > 0)
+                    if (loop)
+                    {
+                        if (start > 0) reader.CurrentTime = TimeSpan.FromSeconds(Math.Min(start, reader.TotalTime.TotalSeconds));
+                        sound = new Again(reader, start, end);
+                    }
+                    else if (start > 0 || end > 0)
                     {
                         if (start > 0) reader.CurrentTime = TimeSpan.FromSeconds(Math.Min(start, reader.TotalTime.TotalSeconds));
                         if (end > start) sound = new OffsetSampleProvider(sound) { Take = TimeSpan.FromSeconds(end - start) };
                     }
-                    player.Init(new VolumeSampleProvider(sound) { Volume = (float)Math.Pow(Math.Clamp(volume, 0, 100) / 100.0, 1.6) });
+                    player.Init(new VolumeSampleProvider(sound) { Volume = (float)Math.Pow(Math.Clamp(volume, 0, 100) / 100.0, 1.6) * (float)Math.Pow(10, gain / 20) });
                     Playing p = new(padId, player, reader, device);
                     player.PlaybackStopped += (_, _) => Task.Run(() => { bool mine; lock (Gate) mine = Now.Remove(p); if (mine) { p.Close(); Changed?.Invoke(); } });
                     lock (Gate) Now.Add(p);
