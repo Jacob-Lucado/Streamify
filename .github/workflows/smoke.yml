@@ -60,8 +60,8 @@ jobs:
             if ($page -eq "soundcloud") {
               # the music has to carry on from another page: the time on Home should have moved between these two pictures
               Add-Type 'using System; using System.Runtime.InteropServices; public static class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e); }'
-              function Press($name) { $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name); $e = [Windows.Automation.AutomationElement]::RootElement.FindFirst("Descendants", $c); if (-not $e) { Write-Output "couldn't find $name"; return }; $r = $e.Current.BoundingRectangle; [M]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; [M]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [M]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Write-Output "clicked $name" }
-              Press "No"; Start-Sleep 2; Press "Home"; Start-Sleep 4; Shot "home1"; Start-Sleep 14; Shot "home2"
+              function Press($name) { $c = New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name); $e = [Windows.Automation.AutomationElement]::RootElement.FindFirst("Descendants", $c); if (-not $e) { Write-Output "couldn't find $name"; return }; $r = $e.Current.BoundingRectangle; [M]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null; Start-Sleep -Milliseconds 400; [M]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120; [M]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Write-Output "clicked $name" }
+              Press "No"; Start-Sleep 2; Press "Queue"; Start-Sleep 4; Shot "queue"; Press "Home"; Start-Sleep 4; Shot "home1"; Start-Sleep 14; Shot "home2"; Press "SoundCloud"; Start-Sleep 5; Shot "back"
             }
             Stop-Process -Id $p.Id -Force; Start-Sleep 4 }
           Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 40 }
