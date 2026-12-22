@@ -61,10 +61,19 @@ namespace Streamify.Mac
             try { return new Bitmap(typeof(MainWindow).Assembly.GetManifestResourceStream("icon.png")!); } catch { return null; }
         }
 
+        // the icons are different widths, so each sits in a fixed column to keep the names lined up
+        private static Control NavLabel(string label)
+        {
+            var parts = label.Split("  ", 2);
+            var icon = new TextBlock { Text = parts[0], Width = 22, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBlock { Text = parts[^1], Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            return new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, name } };
+        }
+
         private void AddNav(StackPanel side, string label, Func<Control> make)
         {
             int i = _nav.Count;
-            var b = new Button { Content = label, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 9), CornerRadius = new CornerRadius(9), Background = Brushes.Transparent, Foreground = Ui.Muted, BorderThickness = new Thickness(0), FontSize = 14 };
+            var b = new Button { Content = NavLabel(label), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 9), CornerRadius = new CornerRadius(9), Background = Brushes.Transparent, Foreground = Ui.Muted, BorderThickness = new Thickness(0), FontSize = 14 };
             b.Click += (_, _) => Show(i);
             _nav.Add((b, make));
             side.Children.Add(b);
@@ -134,7 +143,7 @@ namespace Streamify.Mac
             var title = new TextBlock { FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Ui.Text, TextTrimming = TextTrimming.CharacterEllipsis };
             var artist = new TextBlock { FontSize = 15, Foreground = Ui.Muted, TextTrimming = TextTrimming.CharacterEllipsis };
             var srcPill = new TextBlock { FontSize = 12, Foreground = Ui.Accent, FontWeight = FontWeight.SemiBold };
-            var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, Foreground = Ui.Accent, Background = Ui.Track, CornerRadius = new CornerRadius(3) };
+            var bar = new ProgressBar { Minimum = 0, Maximum = 1, Height = 6, MinWidth = 0, Foreground = Ui.Accent, Background = Ui.Track, CornerRadius = new CornerRadius(3) };
             var times = Ui.P("", Ui.Muted, 12);
             var status = Ui.P("", Ui.Muted, 13);
             Button ctl(string glyph, string tip, string what)
@@ -169,7 +178,7 @@ namespace Streamify.Mac
                 var t = _e.Current;
                 title.Text = t?.Title ?? "Nothing playing";
                 artist.Text = t == null ? "Play something in Spotify, Apple Music or a browser tab." : t.Artist;
-                srcPill.Text = t == null ? "" : (t.Playing ? "▶  " : "❚❚  ") + t.Source.ToUpperInvariant();
+                srcPill.Text = t == null ? "" : (t.Playing ? "▶  " : "❚❚  ") + t.Source;
                 bar.Value = t != null && t.DurationMs > 0 ? Math.Clamp((double)t.PositionMs / t.DurationMs, 0, 1) : 0;
                 times.Text = t != null && t.DurationMs > 0 ? $"{Ui.Time(t.PositionMs)} / {Ui.Time(t.DurationMs)}" : "";
                 controls.IsVisible = t?.Source is "Spotify" or "Apple Music";

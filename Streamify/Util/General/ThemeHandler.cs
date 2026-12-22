@@ -130,6 +130,7 @@ internal static class ThemeHandler
         if (!force && !themeChanged && !backdropChanged && !accentChanged)
         {
             ApplyBackdropToWindows(backdrop);
+            PaintWindows(siteLook);
             ThemeBrushes.EnsureAppResources();
             return;
         }
@@ -149,6 +150,7 @@ internal static class ThemeHandler
                 SiteTheme.Apply(dark);
             else
                 SiteTheme.Clear();
+            PaintWindows(siteLook);
 
             ThemeBrushes.EnsureAppResources();
             _appliedTheme = Settings.Theme;
@@ -352,6 +354,29 @@ internal static class ThemeHandler
         if (Enum.TryParse(value, ignoreCase: true, out WindowBackdropType backdrop))
             return backdrop;
         return WindowBackdropType.None;
+    }
+
+    /// <summary>
+    /// WPF-UI copies its own gray onto a window when the backdrop is off, before our palette is in. Pointing the window
+    /// at the brush by name keeps the title bar, side menu and dialogs in our colors.
+    /// </summary>
+    private static void PaintWindows(bool siteLook)
+    {
+        if (Application.Current?.Windows == null || !siteLook)
+            return;
+
+        foreach (Window window in Application.Current.Windows)
+        {
+            if (window is not FluentWindow)
+                continue;
+            window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "ApplicationBackgroundBrush");
+            // WPF-UI may repaint the window once it's on screen, so do it again then
+            window.Dispatcher.BeginInvoke(() =>
+            {
+                if (ParseBackdrop(Settings.WindowBackdrop) == WindowBackdropType.None)
+                    window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "ApplicationBackgroundBrush");
+            }, DispatcherPriority.ContextIdle);
+        }
     }
 
     public static void ApplyBackdropToWindows(WindowBackdropType backdrop)
