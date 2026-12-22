@@ -59,6 +59,7 @@ namespace Streamify.Util.Core
             Add("Approve the oldest request", () => _ = Approvals.ApproveAsync(Approvals.Waiting.FirstOrDefault()), "approve it", "approve the request");
             Add("Decline the oldest request", () => _ = Approvals.DeclineAsync(Approvals.Waiting.FirstOrDefault()), "decline it", "decline the request");
             Add("Mark this moment", () => Moments.Mark("Marked by voice"), "mark that", "mark this", "remember that", "clip that");
+            Add("Start a boss fight", Boss.Start, "start a boss fight", "bring out the boss");
             Add("Start name that tune", NameTune.Start, "start name that tune", "start the music quiz");
             Add("End name that tune", () => NameTune.Stop(), "end name that tune", "end the music quiz");
             Add("Stop every sound", () => Soundboard.Stop(), "stop the sounds", "be quiet");

@@ -86,6 +86,8 @@ namespace Streamify.Util.Core
         private static readonly Queue<(DateTime At, double Weight, string User)> Chat = new();
         private static double _boost; private static DateTime _since = DateTime.UtcNow; private static string _next = "";
         public static double Energy { get; private set; }
+        /// <summary>How many people chatted in the last fifteen minutes.</summary>
+        public static int People { get { lock (Gate) return Chat.Select(c => c.User).Distinct(StringComparer.OrdinalIgnoreCase).Count(); } }
         /// <summary>"calm", "steady" or "hype".</summary>
         public static string Mood { get; private set; } = "calm";
         public static int PerMinute { get; private set; }
@@ -104,6 +106,7 @@ namespace Streamify.Util.Core
         {
             double b = kind switch { "raid" => 60, "giftsub" => 35, "sub" or "resub" => 22, "cheer" => 18, "follow" => 6, _ => 0 };
             if (b > 0) lock (Gate) _boost = Math.Min(80, _boost + b);
+            if (b > 0) Application.Current?.Dispatcher.BeginInvoke(() => Boss.OnEvent(kind, a));
         }
 
         /// <summary>The whole sum, apart from the clock, so it can be checked: messages in the last minute against the usual, plus events.</summary>

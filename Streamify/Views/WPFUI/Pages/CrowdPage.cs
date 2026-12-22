@@ -19,6 +19,7 @@ public sealed class CrowdPage : Page
 {
     private readonly StackPanel _people = new() { Margin = new Thickness(0, 10, 0, 0) }, _songs = new() { Margin = new Thickness(0, 10, 0, 0) };
     private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
+    private readonly TextBlock _boss = CountersPage.Text("", 13, bold: true), _stage = CountersPage.Text("", 12, dim: true); private readonly Button _fight = new() { Appearance = ControlAppearance.Primary };
     private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
 
     public CrowdPage()
@@ -28,12 +29,21 @@ public sealed class CrowdPage : Page
         all.Children.Add(CountersPage.Text("Crowd", 28, bold: true));
         TextBlock sub = CountersPage.Text("Ways to make your viewers part of the show.", dim: true); sub.Margin = new Thickness(0, 2, 0, 14); all.Children.Add(sub);
 
+        // where it shows
+        Button put = new() { Content = "Put it on my stream", Icon = new SymbolIcon(SymbolRegular.Layer24) }; put.Click += (_, _) => { if (Window.GetWindow(this) is ShellWindow shell) StudioPage.OpenAt(shell, "/overlays?show=crowd"); };
+        _stage.Margin = new Thickness(0, 0, 0, 8); all.Children.Add(_stage); put.Margin = new Thickness(0, 0, 0, 14); all.Children.Add(put);
+
         // name that tune
         _go.Click += (_, _) => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); };
         WrapPanel opts = new() { Margin = new Thickness(0, 8, 0, 0), Children = { Named("Songs in a game", Pick("Songs in a game", [("5", "5"), ("10", "10"), ("20", "20")], d.Rounds, v => d.Rounds = v)), Named("Time to guess", Pick("Time to guess", [("60", "1 minute"), ("90", "1.5 minutes"), ("150", "2.5 minutes")], d.GuessSeconds, v => d.GuessSeconds = v)) } };
         ToggleSwitch skip = Switch("Go to the next song after each answer", d.TuneSkips, v => d.TuneSkips = v); skip.Margin = new Thickness(0, 12, 0, 12);
         _score.Margin = new Thickness(0, 4, 0, 0); _tune.Margin = new Thickness(0, 12, 0, 0);
         all.Children.Add(Card("Name that tune", "Plays with your own music. The song stays a secret on your overlays, in the text files and in !song until someone in chat types its name. The title is worth 3 points, 5 when they're quick, and the artist 1. Hints come by themselves. Covers and names still show in your music player, so keep that off the stream.", opts, skip, _go, _tune, _score));
+
+        // boss fights
+        _fight.Click += (_, _) => { if (Boss.On) Boss.Stop(); else Boss.Start(); };
+        WrapPanel hard = new() { Margin = new Thickness(0, 8, 0, 12), Children = { Named("How tough", Pick("How tough", [("easy", "Easy"), ("normal", "Normal"), ("hard", "Hard")], d.BossLevel, v => d.BossLevel = v)), Named("Time to beat it", Pick("Time to beat it", [("120", "2 minutes"), ("180", "3 minutes"), ("300", "5 minutes")], d.BossSeconds, v => d.BossSeconds = v)) } }; _boss.Margin = new Thickness(0, 12, 0, 0);
+        all.Children.Add(Card("Boss fight", "A monster shows up on stream and chat beats it together. Every message is a hit, and subs, cheers and raids hit harder. Whoever did the most damage picks the next song with !pick. It gets tougher the more people are chatting.", hard, _fight, _boss));
 
         // walk-ups
         TextBox who = new() { PlaceholderText = "Viewer's name", Width = 170, MaxLength = 25 }, hello = new() { PlaceholderText = "Say in chat, like: {user} is here!", Width = 250, MaxLength = 200 }; AutomationProperties.SetName(who, "Viewer's name"); AutomationProperties.SetName(hello, "Say in chat");
@@ -77,6 +87,8 @@ public sealed class CrowdPage : Page
     private void Draw()
     {
         CrowdFile d = Crowd.Data;
+        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: letter boxes for the quiz, walk-ups and the boss.";
+        _fight.Content = Boss.On ? "Call it off" : "Start a boss fight"; _boss.Text = Boss.Status.Length > 0 ? Boss.Status : d.BossWins > 0 ? $"Chat has beaten {d.BossWins} boss{(d.BossWins == 1 ? "" : "es")} so far." : ""; _boss.Visibility = _boss.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
 

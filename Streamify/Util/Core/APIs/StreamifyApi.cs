@@ -50,6 +50,9 @@ namespace Streamify.Util.Core.APIs
         /// <summary>A batch of sound levels for the overlay visualizers. The answer says whether any overlay wants them.</summary>
         public static Task<string> PostLevelsAsync(string body) => ApiClient.PostIfSignedIn("levels", body);
 
+        /// <summary>What's happening on the Crowd page, for its overlay. Null when nobody's signed in.</summary>
+        public static Task<string> PostCrowdAsync(string body) => ApiClient.PostIfSignedIn("crowd", body);
+
         /// <summary>Song requests viewers sent from the web request page since the last check (they're handed out once).</summary>
         public static Task<string> TakeWebRequestsAsync() => ApiClient.Post("webrequests/take", "{}");
 

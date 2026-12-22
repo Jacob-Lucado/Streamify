@@ -36,6 +36,10 @@ public partial class StudioPage : Page
     private static string _lastPath = Util.Core.Session.Get("studio.path") is { Length: > 0 } p && TabFor(p) != null ? p : "/streamify";
     private bool _ready;
 
+    /// <summary>Opens Studio on one of its pages.</summary>
+    internal static void OpenAt(ShellWindow shell, string path) { _lastPath = path; shell.Go(typeof(StudioPage)); if (_now is { _ready: true } p) p.Go(path); }
+    private static StudioPage _now;
+
     public StudioPage()
     {
         InitializeComponent();
@@ -49,7 +53,7 @@ public partial class StudioPage : Page
         BtnForward.Click += (_, _) => { if (_ready && Web.CanGoForward) Web.GoForward(); };
         BtnReload.Click += (_, _) => { if (_ready) Web.Reload(); };
         BtnOpenBrowser.Click += (_, _) => ShellHelper.OpenUrl(_ready && Web.Source != null ? Web.Source.ToString() : Site + _lastPath);
-        Loaded += async (_, _) => await Init();
+        Loaded += async (_, _) => { _now = this; await Init(); };
     }
 
     private async System.Threading.Tasks.Task Init()
@@ -78,7 +82,7 @@ public partial class StudioPage : Page
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
-                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet") && !new[] { "/lyrics", "/hype", "/vote", "/alerts", "/requestalerts", "/scene", "/credits", "/camframe", "/upnext", "/wall", "/board" }.Any(x => u.AbsolutePath.StartsWith(x)))
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) && !u.AbsolutePath.StartsWith("/overlay") && !u.AbsolutePath.StartsWith("/visualizer") && !u.AbsolutePath.StartsWith("/pet") && !new[] { "/lyrics", "/hype", "/vote", "/crowdstage", "/alerts", "/requestalerts", "/scene", "/credits", "/camframe", "/upnext", "/wall", "/board" }.Any(x => u.AbsolutePath.StartsWith(x)))
                     core.Navigate(e.Uri);
                 else ShellHelper.OpenUrl(e.Uri);
             };

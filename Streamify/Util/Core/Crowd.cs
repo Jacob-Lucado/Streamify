@@ -36,6 +36,11 @@ namespace Streamify.Util.Core
         public bool TuneSkips { get; set; } = true;
         public Dictionary<string, int> Points { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>"easy", "normal" or "hard".</summary>
+        public string BossLevel { get; set; } = "normal";
+        public int BossSeconds { get; set; } = 180;
+        public int BossWins { get; set; }
+
         public Dictionary<string, LovedSong> Songs { get; set; } = [];
     }
 
@@ -69,16 +74,18 @@ namespace Streamify.Util.Core
             if (first) WalkUps.Enter(user);
             WalkUps.OnChat(user, message ?? "", sub, vip, mod || broadcaster);
             NameTune.OnChat(user, message ?? "", mod || broadcaster);
+            Boss.OnChat(user ?? "", message ?? "");
             SongLove.OnChat(message ?? "");
         });
-        public static void Tick() { NameTune.Tick(); SongLove.Tick(); }
+        public static void Tick() { NameTune.Tick(); Boss.Tick(); SongLove.Tick(); }
         internal static string KeyOf(TrackInfo s) => string.IsNullOrWhiteSpace(s?.Title) ? "" : $"{s.Artists}|{s.Title}";
     }
 
     /// <summary>Walk-up music, like a fighter coming to the ring: a viewer's own sound the first time they chat in a stream.</summary>
     internal static class WalkUps
     {
-        private static readonly Queue<WalkUp> Line = new(); private static bool _on;
+        private static readonly Queue<WalkUp> Line = new(); private static bool _on; private static object _state;
+        public static object State() => _state;
 
         public static void Enter(string user)
         {
@@ -98,8 +105,9 @@ namespace Streamify.Util.Core
                 {
                     SoundPad pad = Soundboard.Data.Pads.FirstOrDefault(p => p.Id == w.Pad);
                     PopUpWindow.Show("Walking in", w.User, pad?.Name ?? "", null); ActionEngine.AddFeed("🚪", $"{w.User} walked in", pad?.Name ?? "");
+                    _state = new { id = Guid.NewGuid().ToString("N"), name = w.User, hello = (w.Hello ?? "").Replace("{user}", w.User), seconds = Math.Clamp(Crowd.Data.WalkSeconds, 4, 12) }; Stage.Soon();
                     if (!string.IsNullOrWhiteSpace(w.Hello)) _ = TwitchHandler.SayInChatAsync(w.Hello.Replace("{user}", w.User));
-                    if (pad == null) continue;
+                    if (pad == null) { await Task.Delay(5000); continue; }
                     _ = Soundboard.Play(pad, fromChat: true);
                     DateTime end = DateTime.UtcNow.AddSeconds(Math.Clamp(Crowd.Data.WalkSeconds, 2, 30));
                     await Task.Delay(600);
@@ -108,7 +116,7 @@ namespace Streamify.Util.Core
                 }
             }
             catch (Exception ex) { Logger.Warning(LogSource.Core, $"Walk-up: {ex.Message}"); }
-            finally { _on = false; }
+            finally { _on = false; _state = null; Stage.Soon(); }
         }
 
         public static void Set(string user, string pad, string hello)
@@ -140,7 +148,7 @@ namespace Streamify.Util.Core
         public const string Title = "Name that tune!", Artist = "Type it in chat";
         private static volatile string _shown = ""; // the song that isn't a secret any more
         private static volatile bool _on;
-        private static string _key = "", _title = "", _artist = "", _said = ""; private static DateTime _since, _skipAt; private static int _hints, _round; private static bool _artistDone;
+        private static string _key = "", _title = "", _artist = "", _said = ""; private static DateTime _since, _skipAt, _endAt; private static int _hints, _round; private static bool _artistDone;
         private static readonly ConcurrentDictionary<string, string> Held = new(StringComparer.OrdinalIgnoreCase);
         public static readonly Dictionary<string, int> Game = new(StringComparer.OrdinalIgnoreCase);
         public static bool On => _on;
@@ -161,11 +169,28 @@ namespace Streamify.Util.Core
             Crowd.Tell();
         }
 
+        /// <summary>For the overlay: letter boxes while it's a secret, then who got it.</summary>
+        public static object State()
+        {
+            if (!_on || _key.Length == 0) return null;
+            int all = Math.Clamp(Crowd.Data.GuessSeconds, 30, 300) * 1000; bool open = _key == _shown; TrackInfo s = GlobalObjects.CurrentSong;
+            if (open && Crowd.KeyOf(s) != _key) return null;
+            return new
+            {
+                round = _round, of = Crowd.Data.Rounds, blanks = Regex.Replace(Slots(_title, _hints > 0), @"\s+", " "), hint = _hints > 1 && _artist.Length > 0 ? $"It's by {_artist}" : _artistDone && _artist.Length > 0 ? $"{_artist}! And the title?" : "",
+                left = (int)Math.Max(0, all - (DateTime.UtcNow - _since).TotalMilliseconds), all, board = Game.OrderByDescending(x => x.Value).Take(5).Select(x => new object[] { x.Key, x.Value }),
+                said = open ? new { who = _by, title = _title, artist = _artist, points = _pts, cover = s?.Albums?.FirstOrDefault()?.Url ?? "" } : null
+            };
+        }
+        private static string _by = ""; private static int _pts;
+        internal static string Slots(string t, bool firsts) { bool start = true; StringBuilder b = new(); foreach (char c in t) { if (char.IsLetterOrDigit(c)) { b.Append(firsts && start ? c : '_'); start = false; } else { b.Append(c == '_' ? '-' : c); start = c == ' '; } } return b.ToString(); }
+
         public static void Stop(bool say = true)
         {
             if (!_on) return;
-            bool secret = Hiding; _shown = Crowd.KeyOf(GlobalObjects.CurrentSong); _on = false; _skipAt = default; if (secret) Unhide();
+            bool secret = Hiding; _shown = Crowd.KeyOf(GlobalObjects.CurrentSong); _on = false; _skipAt = _endAt = default; if (secret) Unhide();
             string top = Board(Game); Status = Game.Count > 0 ? $"Last game: {top}" : "";
+            _key = ""; Stage.Soon();
             if (say) _ = TwitchHandler.SayInChatAsync(Game.Count > 0 ? $"🏆 That's the game! {top}" : "That's the game! Nobody got one this time.");
             Crowd.Save();
         }
@@ -176,6 +201,7 @@ namespace Streamify.Util.Core
         {
             if (!_on) return;
             DateTime now = DateTime.UtcNow;
+            if (_endAt != default && now >= _endAt) { Stop(); return; }
             if (_skipAt != default && now >= _skipAt) { _skipAt = default; _ = PlayerControls.SkipAsync(); }
             string key = Crowd.KeyOf(GlobalObjects.CurrentSong);
             if (key.Length == 0 || key == _shown) return;
@@ -184,12 +210,12 @@ namespace Streamify.Util.Core
                 if (_key.Length > 0 && _key != _shown) _said = ""; // the song before ended without an answer
                 if (_round >= Crowd.Data.Rounds) { Stop(); return; }
                 TrackInfo s = GlobalObjects.CurrentSong; (_title, _artist) = Split(s.Title, s.Artists); _key = key; _since = now; _hints = 0; _artistDone = false; _round++; _skipAt = default;
-                Status = $"Song {_round} of {Crowd.Data.Rounds}. Nobody has it yet."; Crowd.Tell();
+                Status = $"Song {_round} of {Crowd.Data.Rounds}. Nobody has it yet."; _by = ""; _pts = 0; Crowd.Tell(); Stage.Soon();
                 return;
             }
             double sec = (now - _since).TotalSeconds; int all = Math.Clamp(Crowd.Data.GuessSeconds, 30, 300);
-            if (_hints == 0 && sec > all / 3.0) { _hints = 1; _ = TwitchHandler.SayInChatAsync($"💡 Hint: {Blanks(_title)}"); }
-            else if (_hints == 1 && sec > all * 2 / 3.0 && !_artistDone && _artist.Length > 0) { _hints = 2; _ = TwitchHandler.SayInChatAsync($"💡 It's by {_artist}"); _artistDone = true; }
+            if (_hints == 0 && sec > all / 3.0) { _hints = 1; Stage.Soon(); _ = TwitchHandler.SayInChatAsync($"💡 Hint: {Blanks(_title)}"); }
+            else if (_hints == 1 && sec > all * 2 / 3.0 && !_artistDone && _artist.Length > 0) { _hints = 2; Stage.Soon(); _ = TwitchHandler.SayInChatAsync($"💡 It's by {_artist}"); _artistDone = true; }
             else if (sec > all) Reveal($"⏰ Nobody got it. It was {_title}{(_artist.Length > 0 ? $" by {_artist}" : "")}.");
         }
 
@@ -201,19 +227,19 @@ namespace Streamify.Util.Core
             if (GlobalObjects.ReqList.Any(r => r.Trackid == GlobalObjects.CurrentSong?.SongId && string.Equals(r.Requester, user, StringComparison.OrdinalIgnoreCase))) return;
             if (Fits(message, _title))
             {
-                int p = (DateTime.UtcNow - _since).TotalSeconds < 20 ? 5 : 3; Give(user, p);
+                int p = (DateTime.UtcNow - _since).TotalSeconds < 20 ? 5 : 3; Give(user, p); _by = user; _pts = p;
                 Status = $"{user} got song {_round}: {_title}.";
                 Reveal($"🎉 {user} got it! {_title}{(_artist.Length > 0 ? $" by {_artist}" : "")}. +{p}, that's {Game[user]} now.");
             }
-            else if (!_artistDone && Fits(message, _artist)) { _artistDone = true; Give(user, 1); _ = TwitchHandler.SayInChatAsync($"👏 {user} knows the artist. +1. What's the song called?"); Crowd.Tell(); }
+            else if (!_artistDone && Fits(message, _artist)) { _artistDone = true; Give(user, 1); Stage.Soon(); _ = TwitchHandler.SayInChatAsync($"👏 {user} knows the artist. +1. What's the song called?"); Crowd.Tell(); }
         }
 
         private static void Give(string user, int p) { Game[user] = Game.GetValueOrDefault(user) + p; Crowd.Data.Points[user] = Crowd.Data.Points.GetValueOrDefault(user) + p; }
 
         private static void Reveal(string say)
         {
-            _shown = _key; Unhide(); _said = say; _ = TwitchHandler.SayInChatAsync(say); Crowd.Save();
-            if (_round >= Crowd.Data.Rounds) { Stop(); return; }
+            _shown = _key; Unhide(); _said = say; Stage.Soon(); _ = TwitchHandler.SayInChatAsync(say); Crowd.Save();
+            if (_round >= Crowd.Data.Rounds) { _endAt = DateTime.UtcNow.AddSeconds(8); return; } // time for the last answer on screen
             if (Crowd.Data.TuneSkips) _skipAt = DateTime.UtcNow.AddSeconds(12); // long enough to sing along
         }
 

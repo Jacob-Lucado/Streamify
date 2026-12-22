@@ -269,6 +269,7 @@ namespace Streamify.Util.Core.Actions
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
+                case "boss": await OnUi(() => { Boss.Start(); return true; }); break;
                 case "tune": await OnUi(() => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); return true; }); break;
                 case "stopsounds": await OnUi(() => { Soundboard.Stop(); return true; }); break;
                 case "popup": await OnUi(() => { Views.WPFUI.PopUpWindow.Show("Streamify", A, B ?? "", null); return true; }); break;
