@@ -43,6 +43,17 @@ namespace Streamify.Util.Core
         /// <summary>Brings a boss out by itself after chat was calm for this many minutes. 0 is never.</summary>
         public int BossQuiet { get; set; }
 
+        /// <summary>The most songs in a row one viewer keeps the aux for.</summary>
+        public int AuxSongs { get; set; } = 3;
+        /// <summary>Chat can end an aux song early.</summary>
+        public bool AuxBoo { get; set; } = true;
+
+        public int CupSize { get; set; } = 8;
+        public int CupSeconds { get; set; } = 30;
+        /// <summary>A favorites list, "" for all favorites, "*loved" for what chat loves or "*own" for all the streamer's music.</summary>
+        public string CupFrom { get; set; } = "";
+        public Dictionary<string, int> CupWins { get; set; } = [];
+
         public Dictionary<string, LovedSong> Songs { get; set; } = [];
     }
 
@@ -79,13 +90,13 @@ namespace Streamify.Util.Core
             Boss.OnChat(user ?? "", message ?? "");
             Videos.OnChat(user ?? "", message ?? "", sub, vip, mod || broadcaster);
             Bingo.OnChat(user ?? "", message ?? "", mod || broadcaster);
-            NextVote.OnChat(user ?? "", message ?? "");
+            NextVote.OnChat(user ?? "", message ?? ""); Cup.OnChat(user ?? "", message ?? ""); Aux.OnChat(user ?? "", message ?? "", mod || broadcaster, IsBot(user)); Themes.OnChat(message ?? ""); _ = SongFacts.OnChatAsync(message ?? "");
             Fans.OnChat(user, message ?? "", broadcaster || IsBot(user));
             SongLove.OnChat(message ?? "");
         });
         private static readonly HashSet<string> Bots = new(["nightbot", "streamelements", "streamlabs", "moobot", "fossabot", "wizebot", "sery_bot", "soundalerts", "kofistreambot", "botrixoficial", "streamstickers", "tangiabot"], StringComparer.OrdinalIgnoreCase);
         private static bool IsBot(string user) => Bots.Contains(user ?? "") || string.Equals(user, Configuration.Settings.TwitchBotUser?.DisplayName, StringComparison.OrdinalIgnoreCase);
-        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); Bingo.EverySecond(); Videos.Tick(); SongLove.Tick(); }
+        public static void Tick() { NameTune.Tick(); Boss.Tick(); NextVote.Tick(); Bingo.EverySecond(); Videos.Tick(); SongLove.Tick(); Cup.Tick(); Aux.Tick(); Themes.Tick(); Dedications.Tick(); }
         internal static string KeyOf(TrackInfo s) => string.IsNullOrWhiteSpace(s?.Title) ? "" : $"{s.Artists}|{s.Title}";
     }
 

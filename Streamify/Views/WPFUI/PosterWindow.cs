@@ -28,17 +28,22 @@ namespace Streamify.Views.WPFUI
         public static async Task Open(StreamLog log, Window owner)
         {
             BitmapSource pic = await Make(log);
-            new PosterWindow(log, pic) { Owner = owner }.ShowDialog();
+            PosterWindow w = new("Stream poster", $"stream {log.Started:yyyy-MM-dd}", owner); w.Show(pic); w.ShowDialog();
         }
 
-        private PosterWindow(StreamLog log, BitmapSource pic)
+        private BitmapSource pic; private readonly Image _img = new() { Stretch = Stretch.Uniform }; private readonly TextBlock note = Pages.CountersPage.Text("", 12, dim: true); private readonly StackPanel _top = new() { Margin = new Thickness(24, 6, 24, 0) };
+        public void Show(BitmapSource p) { pic = p; _img.Source = p; }
+        public void Note(string t) => note.Text = t;
+        public void Top(UIElement e) => _top.Children.Add(e);
+
+        public PosterWindow(string title, string file, Window owner)
         {
-            Title = "Stream poster"; Height = Math.Min(860, SystemParameters.WorkArea.Height - 30); Width = 660; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            TextBlock note = Pages.CountersPage.Text("", 12, dim: true); note.Margin = new Thickness(0, 8, 0, 0);
-            Button B(string t, bool main, Action go) { Button b = new() { Content = t, Appearance = main ? ControlAppearance.Primary : ControlAppearance.Secondary, Margin = new Thickness(0, 0, 8, 0) }; b.Click += (_, _) => go(); return b; }
+            Title = title; Owner = owner; Height = Math.Min(860, SystemParameters.WorkArea.Height - 30); Width = 660; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            note.Margin = new Thickness(0, 8, 0, 0);
+            Button B(string t, bool main, Action go) { Button b = new() { Content = t, Appearance = main ? ControlAppearance.Primary : ControlAppearance.Secondary, Margin = new Thickness(0, 0, 8, 0) }; b.Click += (_, _) => { if (pic != null) go(); }; return b; }
             StackPanel buttons = new() { Orientation = Orientation.Horizontal, Children = {
                 B("Copy the picture", true, () => { try { Clipboard.SetImage(pic); note.Text = "Copied. Paste it into a post."; } catch { note.Text = "Windows was busy. Try once more."; } }),
-                B("Save it", false, () => { Microsoft.Win32.SaveFileDialog d = new() { Filter = "Picture|*.png", FileName = $"stream {log.Started:yyyy-MM-dd}.png" }; if (d.ShowDialog() == true) { File.WriteAllBytes(d.FileName, Png(pic)); note.Text = "Saved."; } }),
+                B("Save it", false, () => { Microsoft.Win32.SaveFileDialog d = new() { Filter = "Picture|*.png", FileName = file + ".png" }; if (d.ShowDialog() == true) { File.WriteAllBytes(d.FileName, Png(pic)); note.Text = "Saved."; } }),
                 B("Post to Discord", false, async () =>
                 {
                     string hook = CoHost.Current.PosterHook ?? "";
@@ -52,15 +57,15 @@ namespace Streamify.Views.WPFUI
                     }
                     catch (Exception ex) { note.Text = "Couldn't reach Discord. Try again in a minute."; Logger.Warning(LogSource.Core, $"Poster to Discord: {ex.Message}"); }
                 }) } };
-            Image img = new() { Source = pic, Stretch = Stretch.Uniform }; RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-            DockPanel d2 = new(); TitleBar bar = new() { Title = "Stream poster", ShowMaximize = false, ShowMinimize = false }; DockPanel.SetDock(bar, Dock.Top); d2.Children.Add(bar);
-            StackPanel foot = new() { Margin = new Thickness(24, 12, 24, 18), Children = { buttons, note } }; DockPanel.SetDock(foot, Dock.Bottom); d2.Children.Add(foot); d2.Children.Add(new Border { Margin = new Thickness(24, 6, 24, 0), Child = img });
+            RenderOptions.SetBitmapScalingMode(_img, BitmapScalingMode.HighQuality);
+            DockPanel d2 = new(); TitleBar bar = new() { Title = title, ShowMaximize = false, ShowMinimize = false }; DockPanel.SetDock(bar, Dock.Top); d2.Children.Add(bar);
+            StackPanel foot = new() { Margin = new Thickness(24, 12, 24, 18), Children = { buttons, note } }; DockPanel.SetDock(foot, Dock.Bottom); d2.Children.Add(foot); DockPanel.SetDock(_top, Dock.Top); d2.Children.Add(_top); d2.Children.Add(new Border { Margin = new Thickness(24, 6, 24, 0), Child = _img });
             Content = d2; ThemeHandler.ApplyTheme(); PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
         }
 
         public static byte[] Png(BitmapSource s) { PngBitmapEncoder e = new(); e.Frames.Add(BitmapFrame.Create(s)); using MemoryStream m = new(); e.Save(m); return m.ToArray(); }
 
-        private static async Task<BitmapSource> Load(string url)
+        internal static async Task<BitmapSource> Load(string url)
         {
             try
             {

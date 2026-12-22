@@ -22,6 +22,8 @@ public sealed class CrowdPage : Page
     private readonly TextBlock _tune = CountersPage.Text("", 13, bold: true), _score = CountersPage.Text("", 13, dim: true), _note = CountersPage.Text("", 12, dim: true);
     private readonly TextBlock _boss = CountersPage.Text("", 13, bold: true), _stage = CountersPage.Text("", 12, dim: true); private readonly Button _fight = new() { Appearance = ControlAppearance.Primary };
     private readonly TextBlock _bingo = CountersPage.Text("", 13, bold: true); private readonly Button _bingoGo = new() { Appearance = ControlAppearance.Primary }; private readonly System.Windows.Controls.Primitives.UniformGrid _cells = new() { Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left }; private string _cellsNow = "";
+    private readonly TextBlock _aux = CountersPage.Text("", 13, bold: true), _cup = CountersPage.Text("", 13, bold: true); private readonly Button _auxGo = new() { Appearance = ControlAppearance.Primary }, _cupGo = new() { Appearance = ControlAppearance.Primary, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly WrapPanel _jump = new() { Margin = new Thickness(0, 0, 0, 8) };
     private readonly Button _go = new() { Appearance = ControlAppearance.Primary };
 
     public CrowdPage()
@@ -34,6 +36,8 @@ public sealed class CrowdPage : Page
         // where it shows
         Button put = new() { Content = "Put it on my stream", Icon = new SymbolIcon(SymbolRegular.Layer24) }; put.Click += (_, _) => { if (Window.GetWindow(this) is ShellWindow shell) StudioPage.OpenAt(shell, "/overlays?show=crowd"); };
         _stage.Margin = new Thickness(0, 0, 0, 8); all.Children.Add(_stage); put.Margin = new Thickness(0, 0, 0, 14); all.Children.Add(put);
+
+        all.Children.Add(_jump);
 
         // name that tune
         _go.Click += (_, _) => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); };
@@ -57,6 +61,15 @@ public sealed class CrowdPage : Page
         _voteGo.Click += (_, _) => NextVote.Start(); _vote.Margin = new Thickness(0, 10, 0, 0); _voteGo.Margin = new Thickness(0, 10, 0, 0);
         all.Children.Add(Card("Chat picks the next song", "Three songs from your favorites, and chat types 1, 2 or 3. The winner goes in the queue. Start one here, or let the co-host's DJ do it near the end of every song.", _voteGo, _vote));
 
+        // the aux
+        _auxGo.Click += (_, _) => { if (Aux.On) Aux.Stop(); else Aux.Start(); }; Button next = new() { Content = "Pass it on", Margin = new Thickness(8, 0, 0, 0) }; next.Click += (_, _) => Aux.Give(); _aux.Margin = new Thickness(0, 10, 0, 0); ToggleSwitch boo = Switch("Chat can end a song early", d.AuxBoo, v => d.AuxBoo = v); boo.Margin = new Thickness(0, 12, 0, 12);
+        all.Children.Add(Card("Pass the aux", "One viewer at a time picks the music. Viewers type !aux to get in the hat, and whoever comes out sends a song. While it plays, chat types keep or pass. If they like it, that viewer gets another one.", new WrapPanel { Children = { Named("Most songs in a row", Pick("Most songs in a row", [("1", "1"), ("2", "2"), ("3", "3"), ("5", "5")], d.AuxSongs, v => d.AuxSongs = v)) } }, boo, new WrapPanel { Children = { _auxGo, next } }, _aux));
+
+        // the bracket
+        _cupGo.Click += async (_, _) => { if (Cup.On) Cup.Stop(); else { _cupGo.IsEnabled = false; try { await Cup.StartAsync(); } finally { _cupGo.IsEnabled = true; } } }; _cup.Margin = new Thickness(0, 10, 0, 0); _cupGo.Margin = new Thickness(0, 12, 0, 0);
+        (string, string)[] from = [("", "All favorites"), .. Favorites.Lists.Select(l => (l, l)), ("*loved", "What chat loves"), ("*own", "All my own music")];
+        all.Children.Add(Card("Song bracket", "Your songs go head to head, and chat types 1 or 2 until one is left. The winner goes in the queue and stays on the wall of champions.", new WrapPanel { Children = { Named("Songs", Pick("How many songs", [("4", "4"), ("8", "8"), ("16", "16")], d.CupSize, v => d.CupSize = v)), Named("From", Pick("Where the songs come from", from, d.CupFrom ?? "", v => d.CupFrom = v)), Named("Time per match", Pick("Time per match", [("20", "20 seconds"), ("30", "30 seconds"), ("45", "45 seconds"), ("60", "1 minute")], d.CupSeconds, v => d.CupSeconds = v)) } }, _cupGo, _cup));
+
         // walk-ups
         TextBox who = new() { PlaceholderText = "Viewer's name", Width = 170, MaxLength = 25 }, hello = new() { PlaceholderText = "Say in chat, like: {user} is here!", Width = 250, MaxLength = 200 }; AutomationProperties.SetName(who, "Viewer's name"); AutomationProperties.SetName(hello, "Say in chat");
         ComboBox pad = new() { Width = 180, DisplayMemberPath = "Name", ItemsSource = Soundboard.Data.Pads.ToList(), SelectedIndex = Soundboard.Data.Pads.Count > 0 ? 0 : -1 }; AutomationProperties.SetName(pad, "Their sound");
@@ -77,6 +90,8 @@ public sealed class CrowdPage : Page
 
         all.Children.Add(Card("What your chat loves", "Streamify notices how lively chat gets during each song and what people say about it. The co-host's DJ plays the loved ones more often. It needs a few streams to get good.", _songs));
 
+        // straight to a game, now that there are this many
+        foreach (Border b in all.Children.OfType<Border>()) { string n = ((b.Child as StackPanel)?.Children[0] as TextBlock)?.Text ?? ""; Button j = new() { Content = n, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 5, 10, 5) }; j.Click += (_, _) => b.BringIntoView(new Rect(0, 0, 1, 500)); _jump.Children.Add(j); }
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
         Loaded += (_, _) => { Crowd.Changed += Draw; Draw(); }; Unloaded += (_, _) => Crowd.Changed -= Draw;
     }
@@ -102,12 +117,14 @@ public sealed class CrowdPage : Page
     private void Draw()
     {
         CrowdFile d = Crowd.Data;
-        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: letter boxes for the quiz, walk-ups, votes, bingo and the boss.";
+        _stage.Text = !StreamifyAuthService.HasToken ? "Sign in to Streamify to show these on stream with the Crowd stage overlay. Everything still works in chat without it." : Stage.Watching == true ? "The Crowd stage overlay is up, so viewers see all of this." : "The Crowd stage overlay puts all of this on stream: the quiz, votes, the aux, the bracket, dedications, bingo, walk-ups and the boss.";
         _fight.Content = Boss.On ? "Call it off" : "Start a boss fight"; _boss.Text = Boss.Status.Length > 0 ? Boss.Status : d.BossWins > 0 ? $"Chat has beaten {d.BossWins} boss{(d.BossWins == 1 ? "" : "es")} so far." : ""; _boss.Visibility = _boss.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _go.Content = NameTune.On ? "End the game" : "Start a game"; _tune.Text = NameTune.Status; _tune.Visibility = _tune.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _score.Text = NameTune.On ? NameTune.Board(NameTune.Game) : d.Points.Count > 0 ? "All time: " + NameTune.Board(d.Points) : "";
 
         _vote.Text = NextVote.Said; _vote.Visibility = _vote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed; _voteGo.IsEnabled = !NextVote.On;
+        _auxGo.Content = Aux.On ? "Take it back" : "Start"; _aux.Text = Aux.Said; _aux.Visibility = _aux.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _cupGo.Content = Cup.On ? "Call it off" : "Start a bracket"; string champs = string.Join(", ", d.CupWins.OrderByDescending(x => x.Value).Take(3).Select(x => x.Value > 1 ? $"{x.Key} ({x.Value} wins)" : x.Key)); _cup.Text = Cup.Said.Length > 0 ? Cup.Said : champs.Length > 0 ? $"Champions: {champs}." : ""; _cup.Visibility = _cup.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         DrawBingo();
         _fans.Children.Clear(); List<Fan> fans = Fans.Top(10);
         if (fans.Count == 0) _fans.Children.Add(CountersPage.Text("Nobody yet. It starts counting with your next stream.", 13));

@@ -294,7 +294,7 @@ public static class TwitchHandler
                 return false;
             }
 
-            if (!e.Approved && !e.IsBroadcaster && QueueRules.Refuse(track.Id, track.Artists.FirstOrDefault()?.Name, track.Name) is { } notNow)
+            if (!e.Approved && !e.IsBroadcaster && await QueueRules.CheckAsync(track.Id, track.Artists.FirstOrDefault()?.Name, track.Name) is { } notNow)
             {
                 await SendChatMessage($"@{e.DisplayName} {notNow}");
                 await CheckAndRefund(source, reward, Enums.RefundCondition.SongAlreadyInQueue, e);
@@ -450,7 +450,7 @@ public static class TwitchHandler
                     (bool valid, FullTrack track, string message) = await TryGetValidTrack(trackId);
                     if (!valid)
                         return message;
-                    if (QueueRules.RefuseFrom(requester, track.Id, track.Artists.FirstOrDefault()?.Name, track.Name) is { } no) return no;
+                    if (await QueueRules.RefuseFromAsync(requester, track.Id, track.Artists.FirstOrDefault()?.Name, track.Name) is { } no) return no;
 
                     if (!Settings.AddSrtoPlaylistOnly && !Guests.Takes(Enums.RequestPlayerType.Spotify) &&
                         !await SpotifyApiHandler.AddToQueue("spotify:track:" + track.Id))
@@ -498,12 +498,12 @@ public static class TwitchHandler
                         if (name.Length > 0) { req.Title = name; req.Artist = by; }
                         try { if (string.IsNullOrEmpty(Settings.YoutubeApiKey) && await StreamifyApi.GetYoutubeData(videoId) is { } d) { req.Artist = d.Artists?.FirstOrDefault() ?? ""; req.Title = string.IsNullOrWhiteSpace(d.Title) ? req.Title : d.Title; req.Length = d.Duration ?? ""; } }
                         catch (Exception ex) { Logger.Debug(LogSource.Songrequest, $"YouTube details: {ex.Message}"); }
-                        if (QueueRules.RefuseFrom(requester, req.Trackid, req.Artist, req.Title) is { } later) return later;
+                        if (await QueueRules.RefuseFromAsync(requester, req.Trackid, req.Artist, req.Title) is { } later) return later;
                         await UploadToQueue(req);
                         return $"{req.Title} has been added to the queue.";
                     }
 
-                    if (QueueRules.RefuseFrom(requester, req.Trackid, req.Artist, req.Title) is { } no) return no;
+                    if (await QueueRules.RefuseFromAsync(requester, req.Trackid, req.Artist, req.Title) is { } no) return no;
                     bool ok = await PearApi.EnqueueAsync(req.Trackid, Enums.InsertPosition.InsertAfterCurrentVideo);
                     if (ok)
                     {
@@ -527,7 +527,7 @@ public static class TwitchHandler
                     if (GlobalObjects.ReqList.Any(r => r.Trackid == sc.TrackUrl))
                         return "That song is already in the queue ";
                     if (IsBlockedHere(sc.TrackUrl, sc.Artist)) return "That song or artist is blocked on this channel.";
-                    if (QueueRules.RefuseFrom(requester, sc.TrackUrl, sc.Artist, sc.Title) is { } no) return no;
+                    if (await QueueRules.RefuseFromAsync(requester, sc.TrackUrl, sc.Artist, sc.Title) is { } no) return no;
 
                     RequestObject req = new()
                     {
@@ -1403,6 +1403,7 @@ public static class TwitchHandler
             return;
         }
 
+        userInput = Dedications.Take(userName, userInput);
         (userInput, string linkWhy) = await Links.PlayableAsync(userInput);
         if (linkWhy != null)
         {
@@ -1553,6 +1554,7 @@ public static class TwitchHandler
             return;
         }
 
+        userInput = Dedications.Take(userName, userInput);
         (userInput, string linkWhy) = await Links.PlayableAsync(userInput);
         if (linkWhy != null)
         {
@@ -1688,7 +1690,7 @@ public static class TwitchHandler
                 return false;
             }
 
-            if (!e.Approved && !e.IsBroadcaster && QueueRules.Refuse(sr.VideoId, sr.Artists.FirstOrDefault(), sr.Title) is { } notNow)
+            if (!e.Approved && !e.IsBroadcaster && await QueueRules.CheckAsync(sr.VideoId, sr.Artists.FirstOrDefault(), sr.Title) is { } notNow)
             {
                 await SendChatMessage($"@{e.DisplayName} {notNow}");
                 await CheckAndRefund(source, reward, Enums.RefundCondition.SongAlreadyInQueue, e);
@@ -1811,7 +1813,7 @@ public static class TwitchHandler
                 return false;
             }
 
-            if (!e.Approved && !e.IsBroadcaster && QueueRules.Refuse(sr.VideoId, sr.Artists.FirstOrDefault(), sr.Title) is { } notNow)
+            if (!e.Approved && !e.IsBroadcaster && await QueueRules.CheckAsync(sr.VideoId, sr.Artists.FirstOrDefault(), sr.Title) is { } notNow)
             {
                 await SendChatMessage($"@{e.DisplayName} {notNow}");
                 await CheckAndRefund(source, reward, Enums.RefundCondition.SongAlreadyInQueue, e);
@@ -3076,6 +3078,7 @@ public static class TwitchHandler
             return;
         }
 
+        requestInput = Dedications.Take(message.ChatterUserName, requestInput);
         (requestInput, string linkWhy) = await Links.PlayableAsync(requestInput);
         if (linkWhy != null)
         {

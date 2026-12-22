@@ -139,6 +139,14 @@
                 <ui:Button
                     Margin="0,0,8,0"
                     VerticalAlignment="Center"
+                    Appearance="Primary"
+                    Click="BtnYear_Click"
+                    Content="Your year in music"
+                    Icon="{ui:SymbolIcon CalendarStar24}"
+                    ToolTip="Top songs and artists as a picture to post" />
+                <ui:Button
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
                     Appearance="Secondary"
                     Click="BtnRecap_Click"
                     Content="{DynamicResource window_history_open_recap}"

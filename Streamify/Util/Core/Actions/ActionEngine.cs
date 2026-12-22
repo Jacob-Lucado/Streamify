@@ -156,6 +156,7 @@ namespace Streamify.Util.Core.Actions
         {
             Room.OnEvent(kind, args);
             Bingo.OnEvent(kind, args);
+            Lights.OnEvent(kind);
             foreach (var action in Data.Actions.Where(x => x.Enabled).ToList())
             {
                 var copy = new Dictionary<string, string>(args, StringComparer.OrdinalIgnoreCase);
@@ -274,6 +275,10 @@ namespace Streamify.Util.Core.Actions
                 case "clock": if (!await OnUi(() => { if (Counters.FindClock(A) is not { } c) return false; Counters.Do(c, B); return true; })) throw new InvalidOperationException($"There's no timer called {A}."); break;
                 case "moment": await OnUi(() => { Moments.Mark(A.Length > 0 ? A : "Marked by an Action"); return true; }); break;
                 case "bingo": await OnUi(() => { if (A.Trim().Length == 0) return Bingo.Start(); Bingo.Tick(int.TryParse(A.Trim(), out int sq) ? sq - 1 : Bingo.Data.Now?.Cells.FindIndex(c => c.Text.Equals(A.Trim(), StringComparison.OrdinalIgnoreCase)) ?? -1, true); return true; }); break;
+                case "aux": await OnUi(() => { if (!A.Equals("stop", StringComparison.OrdinalIgnoreCase)) return Aux.Start(); Aux.Stop(); return true; }); break;
+                case "cup": await await OnUi(() => Cup.StartAsync()); break;
+                case "front": { (_, string said) = await await OnUi(() => QueueRules.FrontAsync(A.Length > 0 ? A.TrimStart('@') : a.GetValueOrDefault("user", ""))); if (a.GetValueOrDefault("user") is { Length: > 0 } u) await TwitchHandler.SayInChatAsync($"@{u} {said}"); break; }
+                case "light": if (Lights.Parse(A) is { } c) _ = Lights.GlowAsync(c, Math.Clamp(N(B, 5), 1, 120)); break;
                 case "vote": await OnUi(() => NextVote.Start()); break;
                 case "boss": await OnUi(() => { Boss.Start(); return true; }); break;
                 case "tune": await OnUi(() => { if (NameTune.On) NameTune.Stop(); else NameTune.Start(); return true; }); break;

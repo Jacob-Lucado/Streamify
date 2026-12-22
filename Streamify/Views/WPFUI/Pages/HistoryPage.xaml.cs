@@ -99,6 +99,7 @@ public partial class HistoryPage : Page
         _viewModel?.LoadFromFile();
     }
 
+    private void BtnYear_Click(object sender, RoutedEventArgs e) => _ = RecapWindow.OpenAsync(Window.GetWindow(this));
     private void BtnRecap_Click(object sender, RoutedEventArgs e)
     {
         AccountLinking.OpenRecap();

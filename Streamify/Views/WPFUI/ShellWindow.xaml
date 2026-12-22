@@ -552,6 +552,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Lights"
+                    TargetPageTag="lights"
+                    TargetPageType="{x:Type pages:LightsPage}"
+                    ToolTip="Room lights that follow the music">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Lightbulb24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Counters"
                     TargetPageTag="counters"
                     TargetPageType="{x:Type pages:CountersPage}"

@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
 
 namespace Streamify.Util.Core
 {
@@ -19,6 +21,13 @@ namespace Streamify.Util.Core
         public bool AnyLink { get; set; } = true; public bool Turns { get; set; }
         /// <summary>For how many hours a song that played can't be asked for again. 0 is off.</summary>
         public int RepeatHours { get; set; }
+        /// <summary>The theme that's on, or null.</summary>
+        public Theme Theme { get; set; }
+        /// <summary>Songs the theme can't be checked for are let in.</summary>
+        public bool UnknownFits { get; set; } = true;
+        public bool Clean { get; set; } public bool Notes { get; set; } public bool FactCommand { get; set; } = true;
+        /// <summary>How many bits move a viewer's song to the front. 0 is off.</summary>
+        public int FrontBits { get; set; }
         public List<HeardSong> Heard { get; set; } = [];
     }
 
@@ -71,7 +80,7 @@ namespace Streamify.Util.Core
 
         public static string TitleOf(string artist, string title) => Split(artist, title).Title;
 
-        private static string Letters(string s) => new((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        internal static string Letters(string s) => new((s ?? "").ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
         /// <summary>Two songs with the same key are the same song, wherever they're from. Empty when there's too little to go by.</summary>
         internal static string Key(string artist, string title)
         {
@@ -93,8 +102,17 @@ namespace Streamify.Util.Core
             Save();
         }
 
-        /// <summary>Why this song can't be asked for right now, or null when it can.</summary>
-        public static string Refuse(string id, string artist, string title)
+        /// <summary>Why this song can't be asked for right now, or null when it can. The theme and the clean rule may need to look the song up.</summary>
+        public static async Task<string> CheckAsync(string id, string artist, string title)
+        {
+            if (Refuse(id, artist, title) is { } no) return no;
+            Theme t = Themes.Now; if (t == null && !Data.Clean) return null;
+            Facts f = t is { From: 0, To: 0, Genre.Length: 0 } && !Data.Clean ? null : await SongFacts.FindAsync(artist, title);
+            if (Data.Clean && f is { Explicit: true }) return $"{title} has explicit lyrics, and those are off here.";
+            return t == null ? null : Themes.Misfit(t, f, artist, title, Data.UnknownFits);
+        }
+
+        private static string Refuse(string id, string artist, string title)
         {
             string key = Key(artist, title); QueueRuleData d = Data;
             if (key.Length > 0)
@@ -112,7 +130,29 @@ namespace Streamify.Util.Core
         }
 
         /// <summary>The same for the request page and the Queue page. The streamer can always add what they like.</summary>
-        public static string RefuseFrom(string who, string id, string artist, string title) => string.IsNullOrEmpty(who) || string.Equals(who, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase) ? null : Refuse(id, artist, title);
+        public static async Task<string> RefuseFromAsync(string who, string id, string artist, string title) => string.IsNullOrEmpty(who) || string.Equals(who, Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase) ? null : await CheckAsync(id, artist, title) is { } no ? char.ToUpperInvariant(no[0]) + no[1..] : null;
+
+        // ----- skipping the line -----
+
+        /// <summary>Moves a viewer's next song to the front. Says how it went. On the UI thread.</summary>
+        public static async Task<(bool Ok, string Said)> FrontAsync(string user)
+        {
+            var q = GlobalObjects.ReqList; bool Waits(RequestObject x) => x.Played == 0 && x != Guests.Playing && x != SoundCloudPlayer.PlayingRequest && x.Trackid != GlobalObjects.CurrentSong?.SongId;
+            RequestObject r = q.FirstOrDefault(x => Waits(x) && string.Equals(x.Requester, user, StringComparison.OrdinalIgnoreCase)), first = q.FirstOrDefault(Waits);
+            if (r == null) return (false, "you don't have a song waiting."); if (r == first) return (true, $"{r.Title} is already up next.");
+            if (Guests.Home == Enums.RequestPlayerType.Spotify && !Guests.Takes(r.PlayerType)) return (false, "Spotify's own queue can't be rearranged.");
+            if (Guests.Home == Enums.RequestPlayerType.SoundCloud && r.PlayerType == nameof(Enums.RequestPlayerType.SoundCloud)) await SoundCloudPlayer.PlayNextAsync(r);
+            int from = q.IndexOf(r), to = q.IndexOf(first); if (from > to && to >= 0) q.Move(from, to);
+            if (Guests.Home == Enums.RequestPlayerType.YouTube) await Twitch.TwitchHandler.EnsureOrderAsync();
+            await GlobalObjects.QueueUpdateQueueWindow(); return (true, $"{r.Title} is up next!");
+        }
+
+        /// <summary>Bits from a viewer, from Twitch's own thread.</summary>
+        public static void OnCheer(string user, int bits)
+        {
+            if (Data.FrontBits <= 0 || bits < Data.FrontBits || string.IsNullOrEmpty(user)) return;
+            Application.Current?.Dispatcher.BeginInvoke(async () => { try { (bool ok, string said) = await FrontAsync(user); if (ok) { _ = Twitch.TwitchHandler.SayInChatAsync($"⏫ Thanks {user}! {said}"); Actions.ActionEngine.AddFeed("⏫", $"{user} skipped the line", said); } } catch (Exception ex) { Logger.Warning(LogSource.Songrequest, $"Skip the line: {ex.Message}"); } });
+        }
 
         // ----- taking turns -----
 
@@ -137,7 +177,7 @@ namespace Streamify.Util.Core
                     else if (at == q.Count && turn > mine) at = i;
                 }
             }
-            q.Insert(at, r);
+            q.Insert(at, r); Dedications.Placed(r); Aux.Placed(r);
         }
     }
 }

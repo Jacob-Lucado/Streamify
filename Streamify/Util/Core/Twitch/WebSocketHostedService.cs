@@ -600,6 +600,7 @@ namespace Streamify.Util.Core.Twitch
                 return;
             string cheerer = eventData.IsAnonymous ? "Anonymous" : eventData.UserName;
             Actions.ActionEngine.AddFeed("💎", $"{cheerer} cheered {eventData.Bits} bits", eventData.Message ?? "");
+            QueueRules.OnCheer(cheerer, eventData.Bits);
             Actions.ActionEngine.Fire("cheer", new() { ["user"] = cheerer, ["bits"] = eventData.Bits.ToString(), ["message"] = eventData.Message ?? "" });
 
             if (!Settings.SrForBits)

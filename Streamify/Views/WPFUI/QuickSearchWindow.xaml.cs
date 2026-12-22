@@ -66,6 +66,9 @@ namespace Streamify.Views.WPFUI
             Page("Co-host", SymbolRegular.Headset24, typeof(CoHostPage), "voice control speech dj mood chapters moments highlights youtube vod");
             l.Add(new("Mark this moment", "Co-host", SymbolRegular.Pin24, "highlight clip chapter", () => Moments.Mark("Marked by hand")));
             Page("Crowd", SymbolRegular.PeopleAudience24, typeof(CrowdPage), "walk up entrance music name that tune quiz guess game loved songs");
+            Page("Lights", SymbolRegular.Lightbulb24, typeof(LightsPage), "wled hue govee room color led beat");
+            l.Add(new(Aux.On ? "Take the aux back" : "Pass the aux", "Crowd", SymbolRegular.PlugConnected24, "viewer dj", () => { if (Aux.On) Aux.Stop(); else Aux.Start(); })); l.Add(new("Start a song bracket", "Crowd", SymbolRegular.Trophy24, "tournament versus battle", () => _ = Cup.StartAsync()));
+            l.Add(new("Queue rules and themes", "Window", SymbolRegular.ArrowSort20, "turns repeat theme hour dedication skip line bits explicit clean", () => new QueueRulesWindow { Owner = shell }.ShowDialog())); l.Add(new("Your year in music", "Window", SymbolRegular.CalendarStar24, "recap wrapped top songs poster", () => _ = RecapWindow.OpenAsync(shell)));
             Page("Videos", SymbolRegular.Video24, typeof(VideosPage), "youtube video requests screen watch");
             Page("Counters", SymbolRegular.NumberSymbol24, typeof(CountersPage), "deaths wins timer countdown stopwatch starting soon");
             foreach (Counter c in Counters.Data.Counters) l.Add(new($"{c.Name} up", "Counter", SymbolRegular.NumberSymbol24, "add plus", () => Counters.Add(c, c.Step)));

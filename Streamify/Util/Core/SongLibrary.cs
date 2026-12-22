@@ -109,6 +109,9 @@ namespace Streamify.Util.Core
             finally { if (_unsaved > 0) Save(); lock (Gate) _working = false; }
         }
 
+        /// <summary>The cover of one of the SoundCloud songs, by its key. Empty when it isn't there.</summary>
+        public static string CoverOf(string key) { lock (Gate) return key.Length == 0 ? "" : Known.Values.FirstOrDefault(e => e.T.Length > 0 && !string.IsNullOrEmpty(e.C) && QueueRules.Key(e.A, e.T) == key)?.C ?? ""; }
+
         private static string Address(long id) => "https://api.soundcloud.com/tracks/" + id;
 
         // ----- looking for a song -----
@@ -155,6 +158,9 @@ namespace Streamify.Util.Core
             return await Task.Run(() => own.Select(s => (Song: s, Match(asked, s.Artist, s.Title, typing).Score)).Where(x => x.Score > 0).OrderByDescending(x => x.Score)
                 .DistinctBy(x => QueueRules.Key(x.Song.Artist, x.Song.Title) is { Length: > 0 } k ? k : x.Song.Url).Take(most).Select(x => x.Song).ToList()).ConfigureAwait(false);
         }
+
+        /// <summary>Some of the streamer's own songs that can play now, at random.</summary>
+        public static async Task<List<FoundSong>> AnyAsync(int most) => (await OwnAsync().ConfigureAwait(true)).Where(s => Plays(s.Source)).DistinctBy(x => x.Url).OrderBy(_ => Random.Shared.Next()).Take(most).ToList();
 
         /// <summary>The one song a viewer means, or null. Sure asks for a close match, for when there's somewhere better to look it up.</summary>
         public static async Task<FoundSong> BestAsync(string text, bool sure)
