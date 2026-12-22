@@ -11,7 +11,7 @@
     ExtendsContentIntoTitleBar="True"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
     <Grid>

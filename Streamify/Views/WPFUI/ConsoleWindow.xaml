@@ -13,7 +13,7 @@
     Icon="pack://application:,,,/Resources/streamify.ico"
     ResizeMode="CanResizeWithGrip"
     ShowInTaskbar="True"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>

@@ -351,7 +351,7 @@ internal static class ThemeHandler
     {
         if (Enum.TryParse(value, ignoreCase: true, out WindowBackdropType backdrop))
             return backdrop;
-        return WindowBackdropType.Mica;
+        return WindowBackdropType.None;
     }
 
     public static void ApplyBackdropToWindows(WindowBackdropType backdrop)

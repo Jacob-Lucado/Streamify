@@ -10,7 +10,7 @@
     ExtendsContentIntoTitleBar="True"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>

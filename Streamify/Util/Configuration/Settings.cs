@@ -2466,7 +2466,7 @@ namespace Streamify.Util.Configuration
         private static string GetWindowBackdrop()
         {
             return string.IsNullOrWhiteSpace(CurrentConfig.AppConfig.WindowBackdrop)
-                ? "Mica"
+                ? "None"
                 : CurrentConfig.AppConfig.WindowBackdrop;
         }
 

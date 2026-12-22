@@ -19,7 +19,7 @@
     ExtendsContentIntoTitleBar="True"
     Icon="pack://application:,,,/Resources/streamify.ico"
     Loaded="ShellWindow_Loaded"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     mc:Ignorable="d">
     <ui:FluentWindow.Resources>
         <ResourceDictionary>

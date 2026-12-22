@@ -9,7 +9,7 @@ namespace Streamify.Util.General;
 /// light theme). It's used when the window backdrop is "None" (the default). Mica and Acrylic keep the plain Fluent
 /// look, because these opaque colors would cover the see-through effect.
 /// The brushes go straight into Application.Resources, which WPF checks before the WPF-UI theme dictionaries,
-/// so every control that uses these DynamicResources picks them up without restyling each control.
+/// so every control that looks one of these keys up picks it up without being restyled.
 /// </summary>
 internal static class SiteTheme
 {
@@ -72,6 +72,64 @@ internal static class SiteTheme
     public const string DefaultAccentDark = "#4DA3FF";
     public const string DefaultAccentLight = "#165FC0";
 
+    /// <summary>
+    /// WPF-UI gives most controls their own named brush, copied from the theme when it loads, so changing the color
+    /// above doesn't reach them. Each one listed here is painted from our palette instead.
+    /// </summary>
+    private static readonly (string Brush, string Color)[] ControlBrushes =
+    [
+        ("ApplicationBackgroundBrush", "ApplicationBackgroundColor"),
+        ("WindowBackground", "ApplicationBackgroundColor"),
+        ("WindowForeground", "TextFillColorPrimary"),
+        ("NavigationViewContentBackground", "LayerFillColorDefault"),
+        ("NavigationViewContentGridBorderBrush", "CardStrokeColorDefault"),
+        ("NavigationViewItemForeground", "TextFillColorPrimary"),
+        ("NavigationViewItemForegroundLeftFluent", "TextFillColorPrimary"),
+        ("NavigationViewItemBackgroundPointerOver", "SubtleFillColorSecondary"),
+        ("NavigationViewItemBackgroundPressed", "SubtleFillColorTertiary"),
+        ("NavigationViewItemBackgroundSelected", "SolidBackgroundFillColorTertiary"),
+        ("NavigationViewItemBackgroundSelectedLeftFluent", "SolidBackgroundFillColorTertiary"),
+        ("CardBackground", "CardBackgroundFillColorDefault"),
+        ("CardBackgroundPointerOver", "CardBackgroundFillColorSecondary"),
+        ("CardBackgroundPressed", "ControlFillColorTertiary"),
+        ("CardFooterBackground", "LayerFillColorDefault"),
+        ("CardBorderBrush", "CardStrokeColorDefault"),
+        ("CardForeground", "TextFillColorPrimary"),
+        ("ExpanderHeaderBackground", "CardBackgroundFillColorDefault"),
+        ("ExpanderHeaderBorderBrush", "CardStrokeColorDefault"),
+        ("ExpanderContentBackground", "LayerFillColorDefault"),
+        ("ButtonBackground", "ControlFillColorDefault"),
+        ("ButtonBackgroundPointerOver", "ControlFillColorSecondary"),
+        ("ButtonBackgroundPressed", "ControlFillColorTertiary"),
+        ("ButtonForeground", "TextFillColorPrimary"),
+        ("ToggleButtonBackground", "ControlFillColorDefault"),
+        ("ToggleButtonBackgroundPointerOver", "ControlFillColorSecondary"),
+        ("ToggleButtonBackgroundPressed", "ControlFillColorTertiary"),
+        ("TextControlBackground", "ControlFillColorDefault"),
+        ("TextControlBackgroundPointerOver", "ControlFillColorSecondary"),
+        ("TextControlBackgroundFocused", "ControlFillColorInputActive"),
+        ("TextControlForeground", "TextFillColorPrimary"),
+        ("TextControlPlaceholderForeground", "TextFillColorTertiary"),
+        ("ComboBoxBackground", "ControlFillColorDefault"),
+        ("ComboBoxBackgroundPointerOver", "ControlFillColorSecondary"),
+        ("ComboBoxBackgroundFocused", "ControlFillColorInputActive"),
+        ("ComboBoxForeground", "TextFillColorPrimary"),
+        ("ComboBoxDropDownBackground", "SolidBackgroundFillColorSecondary"),
+        ("ComboBoxDropDownBorderBrush", "ControlStrokeColorDefault"),
+        ("ComboBoxItemBackgroundSelected", "SolidBackgroundFillColorQuarternary"),
+        ("ContextMenuBackground", "SolidBackgroundFillColorSecondary"),
+        ("ContextMenuBorderBrush", "ControlStrokeColorDefault"),
+        ("FlyoutBackground", "SolidBackgroundFillColorSecondary"),
+        ("FlyoutBorderBrush", "ControlStrokeColorDefault"),
+        ("ToolTipBackground", "SolidBackgroundFillColorTertiary"),
+        ("ToolTipBorderBrush", "ControlStrokeColorDefault"),
+        ("ContentDialogBackground", "SolidBackgroundFillColorSecondary"),
+        ("ContentDialogBorderBrush", "ControlStrokeColorDefault"),
+        ("ListViewItemBackgroundPointerOver", "SubtleFillColorSecondary"),
+        ("TabViewBackground", "LayerFillColorDefault"),
+        ("TabViewItemHeaderBackgroundSelected", "CardBackgroundFillColorDefault"),
+    ];
+
     private static readonly HashSet<string> Applied = [];
 
     public static void Apply(bool dark)
@@ -80,16 +138,27 @@ internal static class SiteTheme
         if (res == null)
             return;
 
-        foreach ((string key, Color color) in dark ? Dark : Light)
+        Dictionary<string, Color> palette = dark ? Dark : Light;
+        foreach ((string key, Color color) in palette)
         {
-            res[key] = color;
-            SolidColorBrush brush = new(color);
-            brush.Freeze();
-            res[key + "Brush"] = brush;
-            Applied.Add(key);
+            Set(res, key, color);
+            Set(res, key + "Brush", Frozen(color));
         }
-        // The window itself paints ApplicationBackgroundBrush
-        Applied.Add("ApplicationBackground");
+        foreach ((string brush, string color) in ControlBrushes)
+            Set(res, brush, Frozen(palette[color]));
+    }
+
+    private static void Set(ResourceDictionary res, string key, object value)
+    {
+        res[key] = value;
+        Applied.Add(key);
+    }
+
+    private static SolidColorBrush Frozen(Color color)
+    {
+        SolidColorBrush brush = new(color);
+        brush.Freeze();
+        return brush;
     }
 
     /// <summary>Takes the site colors back out, so Mica/Acrylic and the plain WPF-UI colors show again.</summary>
@@ -102,7 +171,6 @@ internal static class SiteTheme
         foreach (string key in Applied)
         {
             res.Remove(key);
-            res.Remove(key + "Brush");
         }
         Applied.Clear();
     }

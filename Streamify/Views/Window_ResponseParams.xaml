@@ -14,7 +14,7 @@
     Loaded="Window_Loaded"
     LocationChanged="Window_ResponseParams_OnLocationChanged"
     ResizeMode="CanResizeWithGrip"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowStartupLocation="Manual"
     mc:Ignorable="d">
     <Grid>
