@@ -648,6 +648,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void MinimizeToTray()
     {
+        KeepSpot();
         Hide();
         WindowState = WindowState.Normal;
     }
