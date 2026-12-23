@@ -106,20 +106,21 @@ jobs:
         with: { name: voice, path: "*.png" }
   radio-mac:
     if: ${{ inputs.radio }}
-    runs-on: macos-latest
+    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
       - name: Build
-        run: bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify "Streamify" com.lucado.streamify public.app-category.music "smoke test" mac/packaging/icon.png 9.9.9 arm64 out.dmg && hdiutil attach out.dmg -mountpoint /tmp/m && cp -R "/tmp/m/Streamify.app" /Applications/
+        run: bash mac/packaging/build-mac.sh mac/Streamify.Mac/Streamify.Mac.csproj Streamify "Streamify" com.lucado.streamify public.app-category.music "smoke test" mac/packaging/icon.png 9.9.9 $([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64) out.dmg && hdiutil attach out.dmg -mountpoint /tmp/m && cp -R "/tmp/m/Streamify.app" /Applications/
       - name: A station, a fade, another station, and one in small files
         run: |
           open -a /Applications/Streamify.app --args --radio /tmp/radio.txt --radio-page; sleep 40; screencapture -x radio-mac.png || true; sleep 45; cat /tmp/radio.txt; cat ~/Library/Application\ Support/Streamify/*.log || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: radio-mac, path: "radio-mac.png" }
+        with: { name: "radio-${{ matrix.os }}", path: "radio-mac.png" }
   radio:
     if: ${{ inputs.radio }}
     runs-on: windows-latest
