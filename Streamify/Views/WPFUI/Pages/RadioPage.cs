@@ -38,7 +38,7 @@ public sealed class RadioPage : Page
         _play.Click += async (_, _) => { if (RadioPlayer.Wanted) RadioPlayer.Pause(); else await Use(RadioPlayer.Station ?? RadioPlayer.Data.Mine.FirstOrDefault()); }; _back.Click += (_, _) => Step(-1); _next.Click += (_, _) => Step(1);
         _volume.ValueChanged += (_, e) => { if (!_setting) RadioPlayer.SetVolume((int)e.NewValue); };
         DockPanel now = new(); DockPanel.SetDock(_art, Dock.Left); now.Children.Add(_art); now.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _name, _song, _state } });
-        SymbolIcon loud = new(SymbolRegular.Speaker224) { Margin = new Thickness(14, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        SymbolIcon loud = new(SymbolRegular.Speaker224) { Margin = new Thickness(14, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }; loud.SetResourceReference(ForegroundProperty, "TextFillColorSecondaryBrush");
         all.Children.Add(Card(now, Gap(new WrapPanel { Children = { _back, _play, _next, new StackPanel { Orientation = Orientation.Horizontal, Children = { loud, _volume } } } }, 14)));
 
         Button sources = new() { Content = "Other sources", Icon = new SymbolIcon(SymbolRegular.PlugConnected24) }; sources.Click += (_, _) => { new SourcesWindow { Owner = Window.GetWindow(this) }.ShowDialog(); Draw(); };
@@ -81,7 +81,7 @@ public sealed class RadioPage : Page
         _state.Text = RadioPlayer.Problem.Length > 0 ? RadioPlayer.Problem : !Chosen ? "Pressing Play makes the radio your music source." : Guests.Playing is { } g ? $"Quiet while \"{g.Title}\" plays for {g.Requester}." : RadioPlayer.Loading ? "Tuning in…" : RadioPlayer.IsPlaying ? song != null ? "On air" : "On air. The station hasn't said what's playing." : "Off";
         _setting = true; _volume.Value = RadioPlayer.Volume; _setting = false; _back.IsEnabled = _next.IsEnabled = RadioPlayer.Data.Mine.Count > 1;
         List<string> from = Chosen ? Guests.All.Select(Guests.Name).ToList() : null; _asks.Text = from == null ? "" : from.Count > 0 ? $"Ready now: {string.Join(", ", from)}." : "Nothing is set up to play requests yet. Open Other sources and turn one on."; _asks.Visibility = _asks.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        string pic = song?.Cover is { Length: > 0 } c ? c : s?.Logo ?? ""; if (pic != _pic) { _pic = pic; _art.Child = null; _art.Background = null; if (pic.Length > 0) Picture(_art, pic, 144); else { _art.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); _art.Child = new SymbolIcon(SymbolRegular.Live24) { FontSize = 30, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; } }
+        string pic = song?.Cover is { Length: > 0 } c ? c : s?.Logo ?? ""; if (pic != _pic) { _pic = pic; _art.Child = null; _art.Background = null; if (pic.Length > 0) Picture(_art, pic, 144); else { _art.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); _art.Child = Wave(30); } }
         string key = string.Join("|", RadioPlayer.Data.Mine.Select(x => x.Url)) + "\n" + (Chosen && RadioPlayer.Wanted ? RadioPlayer.Station?.Url : ""); if (key == _drawn) return; _drawn = key; _mine.Children.Clear();
         if (RadioPlayer.Data.Mine.Count == 0) _mine.Children.Add(CountersPage.Text("None yet. Find some below and press Keep.", 13, dim: true)); foreach (RadioStation x in RadioPlayer.Data.Mine.ToList()) Row(_mine, x, true);
     }
@@ -97,7 +97,7 @@ public sealed class RadioPage : Page
             Mark(); keep.Click += (_, _) => { RadioPlayer.Data.Mine.Add(s); RadioPlayer.Save(); Mark(); Draw(); }; DockPanel.SetDock(keep, Dock.Right); r.Children.Add(keep);
         }
         DockPanel.SetDock(play, Dock.Right); r.Children.Add(play); Border pic = new() { Width = 36, Height = 36, CornerRadius = new CornerRadius(7), Margin = new Thickness(0, 0, 12, 0) }; if (s.Logo is { Length: > 0 }) Picture(pic, s.Logo, 72);
-        else { pic.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); pic.Child = new SymbolIcon(SymbolRegular.Live24) { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; }
+        else { pic.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); pic.Child = Wave(18); }
         DockPanel.SetDock(pic, Dock.Left); r.Children.Add(pic); TextBlock about = One(s.About, 12, dim: true); about.Visibility = s.About.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         r.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { One(s.Name, 14, bold: true), about } }); to.Children.Add(r);
     }
@@ -106,6 +106,7 @@ public sealed class RadioPage : Page
     {
         try { BitmapImage i = new(); i.BeginInit(); i.UriSource = new Uri(url); i.DecodePixelWidth = size; i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); b.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill }; } catch { b.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); } // a logo that isn't a picture
     }
+    private static SymbolIcon Wave(double size) { SymbolIcon i = new(SymbolRegular.Live24) { FontSize = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; i.SetResourceReference(ForegroundProperty, "TextFillColorSecondaryBrush"); return i; }
     private static TextBlock One(string s, double size, bool dim = false, bool bold = false) { TextBlock t = CountersPage.Text(s, size, dim, bold); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
     private static Button Icon(SymbolRegular i, string name) { Button b = new() { Icon = new SymbolIcon(i), Padding = new Thickness(8), Margin = new Thickness(0, 0, 6, 0), ToolTip = name, VerticalAlignment = VerticalAlignment.Center }; AutomationProperties.SetName(b, name); return b; }
     private static T Gap<T>(T e, double top, double bottom = 0) where T : FrameworkElement { e.Margin = new Thickness(0, top, 0, bottom); return e; }
