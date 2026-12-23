@@ -556,7 +556,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         if (Environment.GetCommandLineArgs().Contains("--windows"))
         {
             WindowState = WindowState.Minimized;
-            await SizeTour.Windows(this, dir, "normal"); UiScaleHandler.Apply(1.5); await SizeTour.Windows(this, dir, "zoom"); Environment.Exit(0);
+            await SizeTour.Windows(this, dir, "normal"); Settings.UiScale = 1.5; UiScaleHandler.Apply(1.5); await SizeTour.Windows(this, dir, "zoom"); Environment.Exit(0);
         }
         var pages = new System.Collections.Generic.List<(string, Func<Task>)>();
         foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })

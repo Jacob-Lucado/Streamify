@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Point = System.Windows.Point;
@@ -24,6 +25,12 @@ namespace Streamify.Util.General
             Rect a = Area(w);
             if (w.MinWidth > a.Width) w.MinWidth = a.Width;
             if (w.MinHeight > a.Height) w.MinHeight = a.Height;
+            // a window that grows with what's in it scrolls once the screen is full, so its buttons can still be reached
+            if (w.SizeToContent != SizeToContent.Manual && w.ActualHeight > a.Height && w.Content is StackPanel { Children.Count: 2 } p && p.Children[1] is FrameworkElement body and not ScrollViewer)
+            {
+                double zoom = (p.LayoutTransform as ScaleTransform)?.ScaleY ?? 1; p.Children.Remove(body);
+                p.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Math.Max(120, a.Height / zoom - p.Children[0].RenderSize.Height - 12) }); w.UpdateLayout();
+            }
             if (w.SizeToContent is SizeToContent.Manual or SizeToContent.Height && w.ActualWidth > a.Width) w.Width = a.Width;
             if (w.SizeToContent is SizeToContent.Manual or SizeToContent.Width && w.ActualHeight > a.Height) w.Height = a.Height;
             double wide = Math.Min(w.ActualWidth, a.Width), high = Math.Min(w.ActualHeight, a.Height);

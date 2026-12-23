@@ -16,7 +16,7 @@
         <StackPanel DockPanel.Dock="Top" Margin="24,10,24,10">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <ui:TextBox x:Name="Box" AutomationProperties.Name="Find sounds box" Icon="{ui:SymbolIcon Search24}" KeyDown="Box_KeyDown" PlaceholderText="Search, or paste a link to a sound or a page" />
+                <ui:TextBox x:Name="Box" AutomationProperties.Name="Find sounds box" Icon="{ui:SymbolIcon Search24}" KeyDown="Box_KeyDown" PlaceholderText="Search, or paste a link" />
                 <ComboBox x:Name="CbWhere" Grid.Column="1" Width="140" Margin="8,0,0,0" AutomationProperties.Name="Where to search" SelectedIndex="0" ToolTip="Free to use only has sounds their makers let everyone use">
                     <ComboBoxItem Content="MyInstants" /><ComboBoxItem Content="Free to use" />
                 </ComboBox>

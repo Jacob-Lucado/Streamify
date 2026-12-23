@@ -29,7 +29,7 @@
                     <ui:TextBox
                         x:Name="TbUrl"
                         KeyDown="TbUrl_KeyDown"
-                        PlaceholderText="A playlist, a profile (plays their likes), soundcloud.com/name/likes or a track" />
+                        PlaceholderText="Paste a playlist, profile or track link" />
                     <ui:Button
                         Grid.Column="1"
                         Margin="8,0,0,0"

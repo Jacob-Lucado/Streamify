@@ -20,7 +20,7 @@ internal sealed class BingoWindow : FluentWindow
     public BingoWindow()
     {
         Title = "Bingo squares"; Width = 620; Height = 640; MinWidth = 520; MinHeight = 360; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Button add = new() { Content = "Add a square", Icon = new SymbolIcon(SymbolRegular.Add24) }, save = new() { Content = "Save", Appearance = ControlAppearance.Primary, MinWidth = 90 }, no = new() { Content = "Cancel", MinWidth = 90, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) }, fresh = new() { Content = "Back to the starter set", Appearance = ControlAppearance.Transparent, Margin = new Thickness(8, 0, 0, 0) };
+        Button add = new() { Content = "Add a square", Icon = new SymbolIcon(SymbolRegular.Add24) }, save = new() { Content = "Save", Appearance = ControlAppearance.Primary, MinWidth = 90 }, no = new() { Content = "Cancel", MinWidth = 90, IsCancel = true, Margin = new Thickness(8, 0, 0, 0) }, fresh = new() { Content = "Starter set", Appearance = ControlAppearance.Transparent, Margin = new Thickness(8, 0, 0, 0) };
         ScrollViewer list = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _rows, Padding = new Thickness(0, 0, 12, 0) };
         add.Click += (_, _) => { Square s = new(); _all.Add(s); TextBox box = Row(s); list.ScrollToEnd(); box.Focus(); };
         fresh.Click += (_, _) => { _all.Clear(); _all.AddRange(Bingo.Starter()); Draw(); };
