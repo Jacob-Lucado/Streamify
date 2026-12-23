@@ -22,7 +22,7 @@ namespace Streamify.Views.WPFUI.Pages;
 public sealed class RadioPage : Page
 {
     private static readonly (string Name, string Tag)[] Kinds = [("Lofi", "lofi"), ("Synthwave", "synthwave"), ("Hip hop", "hiphop"), ("Rock", "rock"), ("Metal", "metal"), ("Pop", "pop"), ("Dance", "dance"), ("House", "house"), ("Drum and bass", "drum and bass"), ("Chill", "chillout"), ("80s", "80s"), ("90s", "90s"), ("R&B", "rnb"), ("Country", "country"), ("Jazz", "jazz"), ("Classical", "classical"), ("Anime", "anime"), ("Game music", "video game music")];
-    private readonly StackPanel _mine = new() { Margin = new Thickness(0, 8, 0, 0) }, _found = new() { Margin = new Thickness(0, 8, 0, 0) };
+    private readonly StackPanel _mine = new() { Margin = new Thickness(0, 8, 0, 0) }, _found = new() { Margin = new Thickness(0, 8, 0, 0) }, _rules = new() { Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _name = One("", 20, bold: true), _song = One("", 14), _state = CountersPage.Text("", 12, dim: true), _said = CountersPage.Text("", 13, dim: true), _asks = CountersPage.Text("", 12, dim: true);
     private readonly Button _play = new() { Appearance = ControlAppearance.Primary, MinWidth = 96, Margin = new Thickness(0, 0, 6, 0) }, _back = Icon(SymbolRegular.Previous24, "Previous station"), _next = Icon(SymbolRegular.Next24, "Next station");
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, Width = 150, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center }; private readonly Border _art = new() { Width = 72, Height = 72, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 16, 0) };
@@ -47,13 +47,16 @@ public sealed class RadioPage : Page
 
         all.Children.Add(Card(CountersPage.Text("Your stations", 16, bold: true), _mine));
 
+        Button rule = new() { Content = "Add one", Icon = new SymbolIcon(SymbolRegular.Add24) }; rule.Click += (_, _) => { if (RadioPlayer.Data.Mine.Count == 0) return; if (new RuleWindow(new MusicRule(), true, true) { Owner = Window.GetWindow(this) }.ShowDialog() == true) Rules(); };
+        all.Children.Add(Card(CountersPage.Text("A station for each game", 16, bold: true), Gap(CountersPage.Text("Synthwave for the racing game, lofi for the farm. The station changes when the game opens or the OBS scene comes on, and changes back after.", 13), 4), _rules, Gap(new WrapPanel { Children = { rule } }, 8)));
+
         AutomationProperties.SetName(_box, "Find a station"); Button find = new() { Content = "Find", Appearance = ControlAppearance.Primary, Icon = new SymbolIcon(SymbolRegular.Search24), Margin = new Thickness(8, 0, 0, 0) };
         find.Click += (_, _) => _ = Find(); _box.KeyDown += (_, e) => { if (e.Key == Key.Enter) _ = Find(); }; WrapPanel kinds = new() { Margin = new Thickness(0, 10, 0, 0) };
         foreach ((string name, string tag) in Kinds) { Button b = new() { Content = name, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 5, 10, 5) }; b.Click += (_, _) => _ = Find(tag, name); kinds.Children.Add(b); }
         all.Children.Add(Card(CountersPage.Text("Find a station", 16, bold: true), Gap(new WrapPanel { Children = { _box, find } }, 10), kinds, Gap(_said, 4), _found));
         all.Children.Add(Gap(CountersPage.Text("Most stations play regular, copyrighted music. Twitch can mute your VODs for it, the same as with any other music. Station search uses Radio Browser, a free directory.", 12, dim: true), 0, 8));
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all };
-        Loaded += (_, _) => { RadioPlayer.Changed += Later; Guests.Changed += Later; AppFetchService.PlayerSourceChanged += Later; Session.Set("radio.seen", "1"); _drawn = "-"; Draw(); }; Unloaded += (_, _) => { RadioPlayer.Changed -= Later; Guests.Changed -= Later; AppFetchService.PlayerSourceChanged -= Later; };
+        Loaded += (_, _) => { RadioPlayer.Changed += Later; Guests.Changed += Later; AppFetchService.PlayerSourceChanged += Later; Session.Set("radio.seen", "1"); _drawn = "-"; Draw(); Rules(); }; Unloaded += (_, _) => { RadioPlayer.Changed -= Later; Guests.Changed -= Later; AppFetchService.PlayerSourceChanged -= Later; };
     }
     private void Later() => Dispatcher.BeginInvoke(Draw);
     private static bool Chosen => Settings.Player == Enums.PlayerType.Radio;
@@ -84,6 +87,18 @@ public sealed class RadioPage : Page
         string pic = song?.Cover is { Length: > 0 } c ? c : s?.Logo ?? ""; if (pic != _pic) { _pic = pic; _art.Child = null; _art.Background = null; if (pic.Length > 0) Picture(_art, pic, 144); else { _art.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); _art.Child = Wave(30); } }
         string key = string.Join("|", RadioPlayer.Data.Mine.Select(x => x.Url)) + "\n" + (Chosen && RadioPlayer.Wanted ? RadioPlayer.Station?.Url : ""); if (key == _drawn) return; _drawn = key; _mine.Children.Clear();
         if (RadioPlayer.Data.Mine.Count == 0) _mine.Children.Add(CountersPage.Text("None yet. Find some below and press Keep.", 13, dim: true)); foreach (RadioStation x in RadioPlayer.Data.Mine.ToList()) Row(_mine, x, true);
+    }
+
+    private void Rules()
+    {
+        _rules.Children.Clear();
+        foreach (MusicRule r in RadioPlayer.Data.Rules.ToList())
+        {
+            DockPanel d = new() { Margin = new Thickness(0, 5, 0, 5) }; Button gone = Icon(SymbolRegular.Dismiss16, $"Remove {r.Name}"), edit = Icon(SymbolRegular.Edit16, $"Change {r.Name}"); gone.Appearance = edit.Appearance = ControlAppearance.Transparent;
+            gone.Click += (_, _) => { RadioPlayer.Data.Rules.Remove(r); RadioPlayer.Save(); Follow.Again(); Rules(); }; edit.Click += (_, _) => { if (new RuleWindow(r, false, true) { Owner = Window.GetWindow(this) }.ShowDialog() == true) Rules(); };
+            DockPanel.SetDock(gone, Dock.Right); DockPanel.SetDock(edit, Dock.Right); d.Children.Add(gone); d.Children.Add(edit);
+            d.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { One(r.Name, 14, bold: true), One((r.Kind == "scene" ? "OBS scene, plays " : "Plays ") + (RadioPlayer.Data.Mine.FirstOrDefault(x => x.Url == r.List)?.Name ?? "a station you removed"), 12, dim: true) } }); _rules.Children.Add(d);
+        }
     }
 
     private void Row(StackPanel to, RadioStation s, bool mine)

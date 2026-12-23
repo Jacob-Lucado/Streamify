@@ -141,7 +141,7 @@ namespace Streamify.Util.Core.Actions
                 case "giftsub": return int.TryParse(a.GetValueOrDefault("count"), out int c) && c >= Min();
                 case "resub": return int.TryParse(a.GetValueOrDefault("months"), out int m) && m >= Min();
                 case "voice": return (t.Value ?? "").Split(',').Any(x => string.Equals(Voice.Plain(x), a.GetValueOrDefault("said"), StringComparison.OrdinalIgnoreCase));
-                case "gameopen" or "gameclose": return string.Equals(Follow.Program(t.Value), a.GetValueOrDefault("program"), StringComparison.OrdinalIgnoreCase);
+                case "gameopen" or "gameclose": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(Follow.Program(t.Value), a.GetValueOrDefault("program"), StringComparison.OrdinalIgnoreCase) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("game"), StringComparison.OrdinalIgnoreCase);
                 case "mood": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("mood"), StringComparison.OrdinalIgnoreCase);
                 case "timerdone": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("timer"), StringComparison.OrdinalIgnoreCase);
                 case "obsscene": return string.IsNullOrWhiteSpace(t.Value) || string.Equals(t.Value.Trim(), a.GetValueOrDefault("scene"), StringComparison.OrdinalIgnoreCase);
@@ -206,7 +206,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%fps%", "%playtime%", "%gpu%", "%cpu%", "%ram%", "%temp%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {
@@ -232,7 +232,7 @@ namespace Streamify.Util.Core.Actions
                     case "timer" when arg.Length > 0: return Counters.FindClock(arg)?.Time ?? "";
                     default:
                         foreach (var kv in a) if (kv.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) return kv.Value ?? "";
-                        return m.Value;
+                        return key == "game" ? BoosterLink.Game : BoosterLink.Word(key) ?? m.Value;
                 }
             });
         }
@@ -428,6 +428,9 @@ namespace Streamify.Util.Core.Actions
             "brb" => new StreamAction { Name = "BRB scene", Triggers = { new() { Kind = "hotkey", Value = "Ctrl+Shift+B" } }, Steps = { new() { Kind = "obsscene", A = "BRB" }, new() { Kind = "playpause" } } },
             "dice" => new StreamAction { Name = "!roll", Triggers = { new() { Kind = "command", Value = "!roll, !dice" } }, Steps = { new() { Kind = "reply", A = "🎲 You rolled a %random:1-6%!" } }, UserCooldownSeconds = 10 },
             "counter" => new StreamAction { Name = "Death counter", Triggers = { new() { Kind = "command", Value = "!death", Who = "mods" } }, Steps = { new() { Kind = "setglobal", A = "deaths", B = "+1" }, new() { Kind = "chat", A = "☠ Deaths so far: %global:deaths%" } } },
+            "specs" => new StreamAction { Name = "!specs", Triggers = { new() { Kind = "command", Value = "!specs, !pc" } }, Steps = { new() { Kind = "reply", A = "🖥️ %gpu%, %cpu%, %ram% GB RAM" } }, UserCooldownSeconds = 15 },
+            "fps" => new StreamAction { Name = "!fps", Triggers = { new() { Kind = "command", Value = "!fps, !game" } }, Steps = { new() { Kind = "reply", A = "🎮 %game%, %fps% FPS, %playtime% in" } }, UserCooldownSeconds = 15 },
+            "newgame" => new StreamAction { Name = "Say what I'm playing", Triggers = { new() { Kind = "gameopen" } }, Steps = { new() { Kind = "chat", A = "🎮 Now playing %game%!" } } },
             _ => new StreamAction()
         };
         public static readonly (string id, string name, string blurb, string icon)[] Templates =
@@ -439,6 +442,9 @@ namespace Streamify.Util.Core.Actions
             ("hydrate", "Hydrate reminder", "A friendly reminder in chat every 45 minutes while you're live.", "Drop24"),
             ("dice", "!roll dice", "Rolls a die for whoever asks.", "Games24"),
             ("counter", "Death counter", "Mods type !death and the count goes up and shows in chat.", "NumberSymbol24"),
+            ("specs", "!specs command", "Tells viewers what's in your PC. Lucado Booster has to be open.", "Desktop24"),
+            ("fps", "!fps command", "Your game, your FPS and how long you've been playing. Lucado Booster has to be open.", "TopSpeed24"),
+            ("newgame", "Say what I'm playing", "A message in chat when you start a game. Lucado Booster has to be open.", "Games24"),
             ("brb", "BRB hotkey", "Ctrl+Shift+B switches OBS to your BRB scene and pauses the music.", "Keyboard24"),
         };
     }

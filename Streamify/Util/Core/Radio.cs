@@ -21,6 +21,8 @@ namespace Streamify.Util.Core
         /// <summary>A request cuts in right away. Otherwise it waits for the song that's on to end.</summary>
         public bool RequestsNow { get; set; } = true;
         public bool Started { get; set; }
+        /// <summary>Stations that come on with a game or an OBS scene. List holds the station's address.</summary>
+        public List<MusicRule> Rules { get; set; } = [];
     }
 
     internal sealed class RadioSong
@@ -63,7 +65,7 @@ namespace Streamify.Util.Core
             {
                 if (_d != null) return _d;
                 try { if (File.Exists(FilePath)) _d = JsonConvert.DeserializeObject<RadioFile>(File.ReadAllText(FilePath)); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't read radio.json: {ex.Message}"); }
-                _d ??= new RadioFile(); _d.Mine ??= [];
+                _d ??= new RadioFile(); _d.Mine ??= []; _d.Rules ??= [];
                 if (!_d.Started) { _d.Started = true; if (_d.Mine.Count == 0) _d.Mine.AddRange(Starter()); }
                 return _d;
             }
@@ -125,6 +127,16 @@ namespace Streamify.Util.Core
         public static void SetVolume(int v) { Data.Volume = Math.Clamp(v, 0, 100); Save(); PutVolume(); Tell(); }
         /// <summary>Turned down for a moment, because somebody talks or it fades.</summary>
         public static void SetGain(double g) => Application.Current?.Dispatcher.BeginInvoke(() => { _gain = Math.Clamp(g, 0, 1); PutVolume(); });
+
+        private static RadioStation _before; private static string _ruled = "";
+        /// <summary>A game or scene with its own station came on, or went away (null): change over, and back again. Only while the radio is on.</summary>
+        public static void Follow(MusicRule r)
+        {
+            if (Settings.Player != Enums.PlayerType.Radio || !_wanted) { _before = null; return; }
+            if (r == null) { RadioStation b = _before; _before = null; if (b != null && Station?.Url == _ruled && b.Url != _ruled) Play(b); return; } // they picked another one themselves: leave it
+            RadioStation s = Data.Mine.FirstOrDefault(x => x.Url == r.List); if (s == null) return;
+            if (_before == null || Station?.Url != _ruled) _before = Station; _ruled = s.Url; if (Station?.Url != s.Url) Play(s);
+        }
 
         // for chat, rewards and the WebSocket API
         public static Task<T> OnUi<T>(Func<T> f) { Dispatcher d = Application.Current?.Dispatcher; return d == null || d.CheckAccess() ? Task.FromResult(f()) : d.InvokeAsync(f).Task; }
