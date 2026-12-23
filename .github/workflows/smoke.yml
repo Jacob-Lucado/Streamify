@@ -117,9 +117,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"
+          $q = Start-Process out\Streamify.exe "--sizes $pwd\sizes --windows" -PassThru; $q.WaitForExit(300000) | Out-Null; Get-Content sizes\now.txt; if (-not $q.HasExited) { Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\sizes\stuck.png"); Write-Output "::error::the window tour never finished"; Stop-Process -Id $q.Id -Force }
           if ("${{ inputs.windows }}" -eq "true") { Get-Content sizes\windows.txt; exit 0 }
           $p = Start-Process out\Streamify.exe "--sizes $pwd\sizes" -PassThru; $p.WaitForExit(600000) | Out-Null
-          $q = Start-Process out\Streamify.exe "--sizes $pwd\sizes --windows" -PassThru; $q.WaitForExit(300000) | Out-Null; Get-Content sizes\now.txt; if (-not $q.HasExited) { Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\sizes\stuck.png"); Write-Output "::error::the window tour never finished"; Stop-Process -Id $q.Id -Force }
           Get-Content sizes\log.txt
           Get-Content sizes\windows.txt
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-12) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }

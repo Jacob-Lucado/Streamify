@@ -33,6 +33,7 @@ namespace Streamify.Views.WPFUI
                 Left = at.X + (shell.ActualWidth - ActualWidth) / 2; Top = at.Y + 80;
                 Filter(); Activate(); Box.Focus();
             };
+            Closing += (_, _) => _closing = true; // losing focus on the way out must not close it a second time
             Closed += (_, _) => _open = null;
         }
 
