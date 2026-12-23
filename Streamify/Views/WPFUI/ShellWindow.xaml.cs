@@ -72,7 +72,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         ApplyPaneOpenAndToggle(InitialPaneDisplayMode, InitialPaneOpen);
         // Back to the size and the spot it had last time. Once the window is loading it's too late to change this
         string spot = Util.Core.Session.Get("shell.at"); _small = spot.EndsWith("|small");
-        if (WindowFit.Put(this, spot, _small ? 1 : UiScaleHandler.Clamp(Settings.UiScale))) { if (_small) WindowState = WindowState.Normal; }
+        if (WindowFit.Put(this, spot, UiScaleHandler.Clamp(Settings.UiScale))) { if (_small) WindowState = WindowState.Normal; }
         else if (Settings.PosX > -10000 && Settings.PosY > -10000 && (Settings.PosX != 0 || Settings.PosY != 0))
         {
             Left = Settings.PosX;
