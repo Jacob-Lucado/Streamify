@@ -10,6 +10,8 @@ namespace Streamify.Util.Youtube.YTMYHCH
 {
     internal class YTHCHSearchParser
     {
+        private static string KindOf(JsonNode node) { Match m = Regex.Match(node.ToJsonString(), "\"musicVideoType\":\"MUSIC_VIDEO_TYPE_([A-Z_]+)\""); return m.Success ? m.Groups[1].Value : ""; }
+
         public static PearSearch? ParseTopSongResult(string json) => ParseAll(json).FirstOrDefault();
 
         /// <summary>Everything playable in a search, the top result first.</summary>
@@ -47,6 +49,7 @@ namespace Streamify.Util.Youtube.YTMYHCH
                 {
                     Title = card["title"]?["runs"]?[0]?["text"]?.ToString(),
                     VideoId = videoId,
+                    Kind = KindOf(card["title"]!),
                     ThumbnailUrl = card["thumbnail"]?["musicThumbnailRenderer"]?["thumbnail"]?["thumbnails"]
                                        ?.AsArray()?.LastOrDefault()?["url"]?.ToString()
                 };
@@ -112,6 +115,7 @@ namespace Streamify.Util.Youtube.YTMYHCH
                         Title = item["flexColumns"]?[0]?["musicResponsiveListItemFlexColumnRenderer"]?["text"]?
                                     ["runs"]?[0]?["text"]?.ToString(),
                         VideoId = videoId,
+                        Kind = KindOf(item),
                         ThumbnailUrl = item["thumbnail"]?["musicThumbnailRenderer"]?["thumbnail"]?["thumbnails"]
                                            ?.AsArray()?.LastOrDefault()?["url"]?.ToString()
                     };

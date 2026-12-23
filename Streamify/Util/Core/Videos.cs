@@ -25,8 +25,8 @@ namespace Streamify.Util.Core
         public bool Ask { get; set; } = true;
         /// <summary>Right away instead of after the song.</summary>
         public bool Now { get; set; }
-        /// <summary>Shows the video of a YouTube Music song on the overlay while it plays, without its sound.</summary>
-        public bool Music { get; set; }
+        /// <summary>Shows the music video of every song on the overlay while it plays, without its sound.</summary>
+        public bool Songs { get; set; } = true;
         public List<VideoRequest> Waiting { get; set; } = [];
     }
 
@@ -94,7 +94,9 @@ namespace Streamify.Util.Core
         public static object State()
         {
             if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false } : null;
-            if (Data.Music && !NameTune.On && Guests.NowFrom == Enums.RequestPlayerType.YouTube && GlobalObjects.CurrentSong is { SongId.Length: 11 } s) return new { id = s.SongId, at = LyricsService.PositionMs(), playing = s.IsPlaying, title = s.Title, who = "", song = true };
+            // the song that's on, with the name of whoever asked for it
+            if (Data.Songs && !NameTune.On && GlobalObjects.CurrentSong is { Title.Length: > 0 } s && SongVideos.For(s, Guests.NowFrom == Enums.RequestPlayerType.YouTube) is { Length: 11 } v)
+                return new { id = v, at = LyricsService.PositionMs(), playing = s.IsPlaying, title = string.IsNullOrWhiteSpace(s.Artists) || s.Title.Contains(s.Artists, StringComparison.OrdinalIgnoreCase) ? s.Title : $"{s.Artists} - {s.Title}", who = Guests.Playing?.Requester ?? GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId)?.Requester ?? "", song = true };
             return null;
         }
         /// <summary>Tells the overlay when something changed, and where the video is every few seconds so they stay together.</summary>

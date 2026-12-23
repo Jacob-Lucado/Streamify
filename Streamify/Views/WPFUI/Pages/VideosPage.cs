@@ -19,6 +19,7 @@ namespace Streamify.Views.WPFUI.Pages;
 public sealed class VideosPage : Page
 {
     private readonly StackPanel _list = new() { Margin = new Thickness(0, 10, 0, 0) }; private readonly TextBlock _now = CountersPage.Text("", 13, bold: true), _note = CountersPage.Text("", 12, dim: true);
+    private readonly TextBlock _song = CountersPage.Text("", 13);
     private readonly Button _skip = new() { Content = "Skip this video", Icon = new SymbolIcon(SymbolRegular.Next24), Visibility = Visibility.Collapsed }; private string _drawn = "-";
     private readonly System.Windows.Threading.DispatcherTimer _t = new() { Interval = TimeSpan.FromSeconds(1) };
 
@@ -27,7 +28,7 @@ public sealed class VideosPage : Page
         Title = "Videos"; ScrollViewer.SetCanContentScroll(this, false); VideosFile d = Videos.Data;
         StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("videos"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Videos", 28, bold: true)); all.Children.Add(top);
-        all.Children.Add(Gap(CountersPage.Text("Viewers send a YouTube video, and it goes up on your stream. Your music pauses for it and carries on after.", dim: true), 2, 12));
+        all.Children.Add(Gap(CountersPage.Text("The music video of every song, and videos your viewers send, up on your stream.", dim: true), 2, 12));
         Button put = new() { Content = "Put the screen on my stream", Icon = new SymbolIcon(SymbolRegular.Layer24), Margin = new Thickness(0, 0, 0, 14) }; put.Click += (_, _) => { if (Window.GetWindow(this) is ShellWindow shell) StudioPage.OpenAt(shell, "/overlays?show=videoscreen"); }; all.Children.Add(put);
 
         TextBox command = new() { Text = d.Command, Width = 130, MaxLength = 25, ClearButtonEnabled = false }; AutomationProperties.SetName(command, "Chat command"); command.LostFocus += (_, _) => { string c = command.Text.Trim().Split(' ')[0]; if (c.Length < 2) c = "!video"; if (!c.StartsWith('!')) c = "!" + c; command.Text = d.Command = c; Videos.Save(); };
@@ -40,7 +41,7 @@ public sealed class VideosPage : Page
         add.Click += async (_, _) => await Add(); link.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await Add(); }; _skip.Click += (_, _) => _ = Guests.SkipAsync();
         all.Children.Add(Card(CountersPage.Text("Waiting", 16, bold: true), Gap(new WrapPanel { Children = { link, add } }, 10), Gap(_note, 6), Gap(_now, 8), Gap(new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { _skip } }, 6), _list));
 
-        all.Children.Add(Card(Switch("Show the video of YouTube Music songs", d.Music, v => d.Music = v), Gap(CountersPage.Text("While a song from YouTube Music plays, the Video screen overlay shows its video without sound, in step with the music. Songs that only have a cover show that.", 12, dim: true), 4)));
+        all.Children.Add(Card(Switch("Show the music video of every song", d.Songs, v => d.Songs = v), Gap(CountersPage.Text("Streamify finds the official video of the song that's on and puts it on the Video screen, without sound. That goes for your own music and for song requests, with the viewer's name on it. Pear has to be open, because it does the searching.", 12, dim: true), 4), Gap(_song, 8)));
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all }; _t.Tick += (_, _) => Draw();
         Loaded += (_, _) => { Videos.Changed += Later; Guests.Changed += Later; _t.Start(); _drawn = "-"; Draw(); }; Unloaded += (_, _) => { Videos.Changed -= Later; Guests.Changed -= Later; _t.Stop(); };
     }
@@ -48,6 +49,7 @@ public sealed class VideosPage : Page
 
     private void Draw()
     {
+        _song.Text = Videos.Data.Songs && Guests.Playing?.PlayerType != "Video" && GlobalObjects.CurrentSong?.Title is { Length: > 0 } t ? $"{t}: {SongVideos.Status}" : ""; _song.Visibility = _song.Text.Length > 0 && SongVideos.Status.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         RequestObject on = Guests.Playing is { PlayerType: "Video" } p ? p : null; _now.Text = on != null ? $"On screen: {on.Title}, for {on.Requester}" : ""; _now.Visibility = _skip.Visibility = on != null ? Visibility.Visible : Visibility.Collapsed; if (Guests.Problem.Length > 0 && _note.Text.Length == 0) _note.Text = Guests.Problem;
         var l = Videos.Data.Waiting.Where(v => v.Id != on?.Trackid).ToList(); string key = string.Join("|", l.Select(v => v.Id + v.Ok)); if (key == _drawn) return; _drawn = key; _list.Children.Clear();
         if (l.Count == 0) { _list.Children.Add(CountersPage.Text("No videos waiting.", 13)); return; }

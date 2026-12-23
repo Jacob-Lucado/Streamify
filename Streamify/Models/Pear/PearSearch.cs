@@ -11,5 +11,7 @@ namespace Streamify.Models.Pear
         public string Duration { get; set; }
         public string ThumbnailUrl { get; set; }
         public string Views { get; set; }
+        /// <summary>What YouTube Music calls it: OMV is the official video, UGC somebody's upload, ATV the song with only its cover.</summary>
+        public string Kind { get; set; } = "";
     }
 }
