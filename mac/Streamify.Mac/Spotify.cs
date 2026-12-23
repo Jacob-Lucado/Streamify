@@ -113,6 +113,10 @@ namespace Streamify.Mac
 
         public Task AddToQueueAsync(string trackId) => _client.Player.AddToQueue(new PlayerAddToQueueRequest("spotify:track:" + trackId));
 
+        /// <summary>Plays one song right away. False when Spotify isn't open anywhere.</summary>
+        public async Task<bool> PlayAsync(string trackId) { if (_client == null) return false; try { return await _client.Player.ResumePlayback(new PlayerResumePlaybackRequest { Uris = ["spotify:track:" + trackId] }); } catch (Exception e) { Log.Write("Spotify wouldn't play it: " + e.Message); return false; } }
+        public async Task PauseAsync() { try { if (_client != null) await _client.Player.PausePlayback(); } catch { } }
+
         public async Task<bool> SkipAsync()
         {
             if (_client == null) return false;

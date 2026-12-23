@@ -17,5 +17,8 @@
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHumanReadableCopyright</key><string>Copyright © Jacob Lucado</string>
   <key>NSAppleEventsUsageDescription</key><string>__APPLEEVENTS__</string>
+  <!-- some radio stations still send their sound over plain http, and the song reader answers on this Mac -->
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsArbitraryLoadsInMedia</key><true/><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>
 </plist>

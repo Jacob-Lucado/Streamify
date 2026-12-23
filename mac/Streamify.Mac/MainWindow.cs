@@ -37,6 +37,7 @@ namespace Streamify.Mac
             side.Children.Add(brand);
             AddNav(side, "♫  Overview", Overview);
             AddNav(side, "✚  Song requests", Requests);
+            AddNav(side, "◉  Radio", Radio);
             AddNav(side, "▣  Overlays", Overlays);
             AddNav(side, "⚙  Settings", Settings);
 
@@ -80,6 +81,9 @@ namespace Streamify.Mac
             _nav.Add((b, make));
             side.Children.Add(b);
         }
+
+        /// <summary>Opens a page by its place in the menu.</summary>
+        public void Open(int i) => Show(i);
 
         private void Show(int i)
         {
@@ -197,7 +201,7 @@ namespace Streamify.Mac
                 srcPill.Text = t == null ? "" : (t.Playing ? "▶  " : "❚❚  ") + t.Source;
                 bar.Value = t != null && t.DurationMs > 0 ? Math.Clamp((double)t.PositionMs / t.DurationMs, 0, 1) : 0;
                 times.Text = t != null && t.DurationMs > 0 ? $"{Ui.Time(t.PositionMs)} / {Ui.Time(t.DurationMs)}" : "";
-                controls.IsVisible = t?.Source is "Spotify" or "Apple Music";
+                controls.IsVisible = NowPlaying.CanControl(t?.Source);
                 status.Text = _e.Status;
                 status.Foreground = _e.Status.StartsWith("Live", StringComparison.Ordinal) ? Ui.Good : _e.Status.StartsWith("Couldn't", StringComparison.Ordinal) || _e.Status.StartsWith("macOS", StringComparison.Ordinal) ? Ui.Warn : Ui.Muted;
                 string want = t?.Cover ?? "";
@@ -220,6 +224,54 @@ namespace Streamify.Mac
             if (!string.IsNullOrEmpty(url) && url.StartsWith("https://", StringComparison.Ordinal))
                 try { using var s = new MemoryStream(await Img.GetByteArrayAsync(url)); bmp = new Bitmap(s); } catch { }
             await Dispatcher.UIThread.InvokeAsync(() => target.Source = bmp);
+        }
+
+        // ================= Radio =================
+        private Control Radio()
+        {
+            MacRadio.Load();
+            var name = Ui.H2(""); name.FontSize = 20; var song = Ui.P("", Ui.Text, 14); var state = Ui.P("");
+            var play = Ui.Btn("Play", true); var back = Ui.Btn("‹"); var next = Ui.Btn("›");
+            var vol = new Slider { Minimum = 0, Maximum = 100, Value = MacRadio.Volume, Width = 170, VerticalAlignment = VerticalAlignment.Center };
+            play.Click += (_, _) => MacRadio.Toggle(); back.Click += (_, _) => MacRadio.Step(-1); next.Click += (_, _) => MacRadio.Step(1);
+            vol.PropertyChanged += (_, e) => { if (e.Property == RangeBase.ValueProperty) MacRadio.SetVolume((int)vol.Value); };
+            var mine = Ui.Stack(6); var found = Ui.Stack(6); var said = Ui.P(""); string drawn = "";
+            var box = new TextBox { Watermark = "Station name, or paste its stream link", Width = 330 }; var find = Ui.Btn("Find", true);
+
+            Control row(Util.Core.RadioStation s, bool own)
+            {
+                bool on = own && MacRadio.On && MacRadio.Station?.Url == s.Url;
+                var g = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
+                var n = new TextBlock { Text = s.Name, Foreground = Ui.Text, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+                var a = new TextBlock { Text = s.About, Foreground = Ui.Muted, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = s.About.Length > 0 };
+                g.Children.Add(Ui.Stack(1, n, a)); var p = Ui.Btn(on ? "On air" : "Play", on); p.Click += (_, _) => MacRadio.Play(s); Grid.SetColumn(p, 1); g.Children.Add(p);
+                bool has = MacRadio.Mine.Exists(x => x.Url == s.Url); var k = Ui.Btn(own ? "Remove" : has ? "Kept" : "Keep"); k.IsEnabled = own || !has;
+                k.Click += (_, _) => { if (own) MacRadio.Mine.RemoveAll(x => x.Url == s.Url); else { MacRadio.Mine.Add(s); k.Content = "Kept"; k.IsEnabled = false; } MacRadio.Save(); drawn = ""; draw(); }; Grid.SetColumn(k, 2); g.Children.Add(k);
+                return g;
+            }
+            void draw()
+            {
+                var s = MacRadio.Station; name.Text = s?.Name ?? "No station yet"; song.Text = MacRadio.SongText.Length > 0 ? MacRadio.SongText : s?.About ?? ""; play.Content = MacRadio.On ? "Stop" : "Play";
+                state.Text = MacRadio.Problem.Length > 0 ? MacRadio.Problem : !MacRadio.On ? "Off" : MacRadio.Hushed ? "Quiet while a request plays" : MacRadio.Sounding ? "On air" : "Tuning in…";
+                string key = string.Join("|", MacRadio.Mine.ConvertAll(x => x.Url)) + (MacRadio.On ? s?.Url : ""); if (key == drawn) return; drawn = key; mine.Children.Clear();
+                foreach (var x in MacRadio.Mine) mine.Children.Add(row(x, true)); if (MacRadio.Mine.Count == 0) mine.Children.Add(Ui.P("None yet. Find some below and press Keep."));
+            }
+            async Task look()
+            {
+                string t = (box.Text ?? "").Trim(); found.Children.Clear(); if (t.Length < 2) { said.Text = "Type at least two letters."; return; }
+                if (Uri.TryCreate(t, UriKind.Absolute, out var u) && u.Scheme is "http" or "https") { said.Text = "Try it first. If it plays, keep it."; found.Children.Add(row(new Util.Core.RadioStation { Name = u.Host, Url = t, About = "Added from a link" }, false)); return; }
+                said.Text = "Looking…"; var l = await Util.Core.RadioDirectory.FindAsync(t); said.Text = l == null ? "The station directory didn't answer. Try again in a minute, or paste a stream link." : l.Count == 0 ? "No stations by that name." : "Most played first."; if (l != null) foreach (var s in l) found.Children.Add(row(s, false));
+            }
+            find.Click += async (_, _) => await look(); box.KeyDown += async (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) await look(); };
+            _refresh = draw; Action changed = () => Dispatcher.UIThread.Post(draw); MacRadio.Changed += changed; name.DetachedFromVisualTree += (_, _) => MacRadio.Changed -= changed;
+            return Ui.Stack(0,
+                Ui.H1("Radio"),
+                Ui.P("Put on a station and let it run. Your overlays show its songs, like with any other player.").With(m: new Thickness(0, 0, 0, 18)),
+                Ui.Card(Ui.Stack(6, name, song, state, Ui.Row(back, play, next, vol).With(m: new Thickness(0, 8, 0, 0)))),
+                Ui.Card(Ui.Stack(6, Ui.H2("Song requests"), Ui.P("When a viewer asks for a song, the radio fades out, Spotify plays it, and the radio fades back in. Spotify has to be connected on the Song requests page and open on this Mac."))),
+                Ui.Card(Ui.Stack(8, Ui.H2("Your stations"), mine)),
+                Ui.Card(Ui.Stack(8, Ui.H2("Find a station"), Ui.Row(box, find), said, found)),
+                Ui.P("Most stations play regular, copyrighted music. Twitch can mute your VODs for it, the same as with any other music. Station search uses Radio Browser, a free directory.", null, 12));
         }
 
         // ================= Requests =================

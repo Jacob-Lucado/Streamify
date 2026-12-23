@@ -25,6 +25,8 @@ namespace Streamify.Util.Core
         private static readonly HttpClient Http = new(new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10), AutomaticDecompression = DecompressionMethods.None, PlaintextStreamFilter = (c, _) => ValueTask.FromResult<Stream>(new OldStation(c.PlaintextStream)) }) { Timeout = Timeout.InfiniteTimeSpan };
         private static TcpListener _door; private static volatile string _ref = "", _url = ""; private static CancellationTokenSource _stop;
         public static string Why { get; private set; } = "";
+        /// <summary>Set when the station sends its sound in small files (HLS). Those can't go through here, so the player gets them itself.</summary>
+        public static string Hls { get; private set; } = "";
 
         /// <summary>Hears every song name: which play it was, what the station sent, and where in the sound it was in milliseconds (-1 when that can't be told).</summary>
         public static Action<string, string, double> Note;
@@ -35,7 +37,7 @@ namespace Streamify.Util.Core
 
         public static string For(string mine, string url)
         {
-            int port = Port(); _stop?.Cancel(); _stop = new CancellationTokenSource(); Why = ""; _url = url; _ref = mine; return $"http://127.0.0.1:{port}/{mine}";
+            int port = Port(); _stop?.Cancel(); _stop = new CancellationTokenSource(); Why = Hls = ""; _url = url; _ref = mine; return $"http://127.0.0.1:{port}/{mine}";
         }
         public static void Stop() { _ref = ""; _stop?.Cancel(); try { _door?.Stop(); } catch { } _door = null; }
 
@@ -106,7 +108,7 @@ namespace Streamify.Util.Core
                     using (r)
                     {
                         byte[] some = new byte[32768]; int n = 0; using Stream s = await r.Content.ReadAsStreamAsync(stop).ConfigureAwait(false); while (n < some.Length) { int k = await s.ReadAsync(some.AsMemory(n), stop).ConfigureAwait(false); if (k == 0) break; n += k; }
-                        string list = Encoding.UTF8.GetString(some, 0, n); if (list.Contains("#EXT-X-")) { Why = "it uses a kind of stream Streamify can't play yet"; return null; }
+                        string list = Encoding.UTF8.GetString(some, 0, n); if (list.Contains("#EXT-X-")) { Hls = u.ToString(); Why = "Streamify can't play its kind of stream here"; return null; }
                         Match m = Regex.Match(list, @"https?://[^\s""']+", RegexOptions.IgnoreCase); if (!m.Success) { Why = "its playlist is empty"; return null; } url = m.Value; continue;
                     }
                 }

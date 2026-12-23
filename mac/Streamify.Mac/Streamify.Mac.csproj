@@ -22,6 +22,10 @@
     <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
   </ItemGroup>
   <ItemGroup>
+    <!-- the station relay and the station search are the same ones the Windows app uses -->
+    <Compile Include="..\..\Streamify\Util\Core\RadioRelay.cs;..\..\Streamify\Util\Core\RadioDirectory.cs;..\..\Streamify\Util\Core\RadioHtml.cs" Link="Radio\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="..\packaging\icon.png" LogicalName="icon.png" />
   </ItemGroup>
 </Project>

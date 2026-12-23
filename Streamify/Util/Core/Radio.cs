@@ -39,7 +39,7 @@ namespace Streamify.Util.Core
     {
         private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "radio.json");
         private static RadioFile _d; private static RadioWindow _win; private static DispatcherTimer _tick;
-        private static string _ref = ""; private static bool _wanted, _sounding, _hushed; private static double _at, _gain = 1; private static int _tries, _loud = -1; private static DateTime _retryAt, _asked, _soundedAt;
+        private static string _ref = ""; private static bool _wanted, _sounding, _hushed; private static double _at, _gain = 1; private static int _tries, _loud = -1; private static string _direct = ""; private static DateTime _retryAt, _asked, _soundedAt;
         private static readonly Queue<(string Note, double At, DateTime By)> Notes = new(); private static string _lastNote; private static bool _first = true;
         public static event Action Changed;
 
@@ -93,7 +93,7 @@ namespace Streamify.Util.Core
         public static void Play(RadioStation s)
         {
             if (s == null || !Uri.TryCreate(s.Url, UriKind.Absolute, out Uri u) || u.Scheme is not ("http" or "https")) { Problem = "That isn't a station address."; Tell(); return; }
-            Station = s; Data.Last = s.Url; Save(); _wanted = true; _tries = 0; Problem = ""; Tune(); if (s.Id.Length > 0) _ = RadioDirectory.PlayedAsync(s.Id);
+            Station = s; Data.Last = s.Url; Save(); _wanted = true; _tries = 0; _direct = ""; Problem = ""; Tune(); if (s.Id.Length > 0) _ = RadioDirectory.PlayedAsync(s.Id);
             Logger.Info(LogSource.Core, $"Radio: {s.Name}");
         }
         public static void Play() { if (Station == null) { Problem = "Pick a station first."; Tell(); return; } if (_wanted && _sounding) return; Play(Station); }
@@ -104,7 +104,7 @@ namespace Streamify.Util.Core
         {
             EnsureStarted(); _ref = Guid.NewGuid().ToString("N"); _sounding = false; _at = 0; Notes.Clear(); _lastNote = null; _first = true; Song = null; _asked = DateTime.UtcNow; _retryAt = default;
             RadioRelay.Note = OnNote; if (_win == null) { _win = new RadioWindow(); _win.Show(); }
-            try { _loud = Loud; _win.Run($"window.rVolume({_loud}); window.rPlay({JsonConvert.ToString(RadioRelay.For(_ref, Station.Url))}, {JsonConvert.ToString(_ref)})"); } catch (Exception ex) { Failed(ex.Message); }
+            try { _loud = Loud; _win.Run($"window.rVolume({_loud}); window.rPlay({JsonConvert.ToString(_direct.Length > 0 ? _direct : RadioRelay.For(_ref, Station.Url))}, {JsonConvert.ToString(_ref)})"); } catch (Exception ex) { Failed(ex.Message); }
             Tell();
         }
         /// <summary>Stops for good, when the streamer picks another source or closes Streamify.</summary>
@@ -157,6 +157,7 @@ namespace Streamify.Util.Core
                 switch ((string)m["type"])
                 {
                     case "state": _at = (double)(m["at"] ?? 0); bool on = (bool)(m["playing"] ?? false); if (on) { _tries = 0; _asked = DateTime.UtcNow; } if (on != _sounding) { _sounding = on; if (on) { Problem = ""; _soundedAt = DateTime.UtcNow; } else _asked = DateTime.UtcNow; Tell(); } break;
+                    case "bad" when _direct.Length == 0 && RadioRelay.Hls.Length > 0: _direct = RadioRelay.Hls; Tune(); break;
                     case "bad": Failed(RadioRelay.Why.Length > 0 ? RadioRelay.Why : "it stopped"); break;
                 }
             }

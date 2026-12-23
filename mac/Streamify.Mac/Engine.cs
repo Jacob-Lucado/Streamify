@@ -76,6 +76,7 @@ namespace Streamify.Mac
 
         private async Task TickAsync()
         {
+            await RadioTurnsAsync();
             var t = await NowPlaying.ReadAsync(Cfg.Source);
             var before = Current;
             Current = t;
@@ -132,6 +133,26 @@ namespace Streamify.Mac
             if (ok) { _last = t; _sentKey = t.Key; _sentPlaying = t.Playing; _sentPos = t.PositionMs; _sentAt = DateTime.UtcNow; }
         }
 
+        private Request _guest; private DateTime _guestAt;
+        /// <summary>A request on the radio: the station fades out, Spotify plays the song, and the station fades back in.</summary>
+        private async Task RadioTurnsAsync()
+        {
+            if (!MacRadio.On) { if (_guest != null) { _guest = null; MacRadio.Hush(false); } return; }
+            if (_guest is { } g)
+            {
+                double at = (DateTime.UtcNow - _guestAt).TotalMilliseconds; var t = await NowPlaying.SpotifyAsync();
+                bool over = at > g.LengthMs + 15_000 || at > 4000 && t != null && (t.Id != g.TrackId || !t.Playing && t.PositionMs < 500 || t.DurationMs > 0 && t.DurationMs - t.PositionMs < 1300) || t == null && at > g.LengthMs;
+                if (!over) return;
+                await Spotify.PauseAsync(); _guest = null;
+            }
+            Request next; lock (_qLock) next = _queue.FirstOrDefault(r => !_skipLater.Contains(r.TrackId));
+            if (next == null) { if (MacRadio.Hushed) await MacRadio.FadeAsync(true); return; }
+            if (!MacRadio.Hushed) await MacRadio.FadeAsync(false);
+            if (await Spotify.PlayAsync(next.TrackId)) { _guest = next; _guestAt = DateTime.UtcNow; return; }
+            lock (_qLock) _queue.Remove(next); QueueChanged?.Invoke(); await Svc.MarkPlayedAsync(next.QueueId);
+            if (Chat.Connected) await Chat.SayAsync($"@{next.Requester} Spotify isn't open on any device, so \"{next.Title}\" can't play."); await MacRadio.FadeAsync(true);
+        }
+
         private async Task OnSongStartedAsync(Track t)
         {
             Request req;
@@ -161,7 +182,8 @@ namespace Streamify.Mac
             if (!isBoss && found.DurationMs > Cfg.MaxMinutes * 60_000) return $"That one's longer than {Cfg.MaxMinutes} minutes.";
             lock (_qLock) if (_queue.Any(r => r.TrackId == found.Id)) return "That song's already in the queue.";
 
-            try { await Spotify.AddToQueueAsync(found.Id); }
+            // on the radio it waits here, and plays between the station's songs
+            if (!MacRadio.On) try { await Spotify.AddToQueueAsync(found.Id); }
             catch (Exception e)
             {
                 Log.Write("Couldn't add to the Spotify queue: " + e.Message);
@@ -245,6 +267,9 @@ namespace Streamify.Mac
                 await RemoveAsync(mine);
                 await Chat.SayAsync($"@{m.Name} Took out {mine.Title}.", m.Id);
             }
+            else if (cmd == "!skip" && boss && MacRadio.On && !MacRadio.Hushed)
+                await Chat.SayAsync(await MacRadio.StepAsync(1) ? $"Now on {MacRadio.Station?.Name}." : "There's no other station to go to.", m.Id);
+            else if (cmd == "!skip" && boss && _guest != null) { _guestAt = DateTime.MinValue; await Chat.SayAsync("Skipped.", m.Id); }
             else if (cmd == "!skip" && boss)
                 await Chat.SayAsync(await Spotify.SkipAsync() ? "Skipped." : "Couldn't skip (Spotify needs to be connected).", m.Id);
         }

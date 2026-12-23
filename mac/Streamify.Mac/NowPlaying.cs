@@ -48,6 +48,7 @@ namespace Streamify.Mac
         /// <summary>The best guess at what's on right now, or null.</summary>
         public static async Task<Track> ReadAsync(string source)
         {
+            if (MacRadio.On) return MacRadio.Hushed ? await SpotifyAsync() : MacRadio.Now();
             string ps = await RunAsync("/bin/ps", "-axo comm");
             bool spotifyOpen = ps.Contains("Spotify.app/Contents/MacOS/Spotify"), musicOpen = ps.Contains("Music.app/Contents/MacOS/Music");
 
@@ -62,7 +63,7 @@ namespace Streamify.Mac
             return new[] { spotify, music, web }.FirstOrDefault(t => t?.Playing == true) ?? web ?? spotify ?? music;
         }
 
-        private static async Task<Track> SpotifyAsync()
+        internal static async Task<Track> SpotifyAsync()
         {
             const string script = """
                 tell application id "com.spotify.client"
@@ -231,9 +232,13 @@ namespace Streamify.Mac
             return r;
         }
 
-        /// <summary>Play or pause, next, previous: for the Spotify and Music apps.</summary>
+        /// <summary>Whether the buttons work for what's on.</summary>
+        public static bool CanControl(string source) => source is "Spotify" or "Apple Music" || source?.StartsWith("Radio", StringComparison.Ordinal) == true;
+
+        /// <summary>Play or pause, next, previous: for the Spotify and Music apps, and the radio.</summary>
         public static Task ControlAsync(string source, string what)
         {
+            if (source?.StartsWith("Radio", StringComparison.Ordinal) == true) return Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => { if (what == "next") MacRadio.Step(1); else if (what == "previous") MacRadio.Step(-1); else MacRadio.Toggle(); }).GetTask();
             string id = source == "Spotify" ? "com.spotify.client" : source == "Apple Music" ? "com.apple.Music" : null;
             string cmd = what switch { "next" => "next track", "previous" => "previous track", _ => "playpause" };
             return id == null ? Task.CompletedTask : RunAsync("/usr/bin/osascript", null, $"tell application id \"{id}\" to {cmd}");

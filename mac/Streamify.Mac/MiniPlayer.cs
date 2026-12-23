@@ -65,7 +65,7 @@ namespace Streamify.Mac
                 var t = _e.Current;
                 title.Text = t?.Title ?? "Nothing playing"; artist.Text = t?.Artist ?? "";
                 bar.Value = t is { DurationMs: > 0 } ? Math.Clamp((double)_lyrics.PositionMs() / t.DurationMs, 0, 1) : 0;
-                play.IsVisible = t?.Source is "Spotify" or "Apple Music"; // browsers can be read, but not controlled
+                play.IsVisible = NowPlaying.CanControl(t?.Source); // browsers can be read, but not controlled
                 if (wordsBox.IsVisible) { var (_, now, _, note) = _lyrics.Current(); words.Text = note ?? now; }
                 string want = t?.Cover ?? "";
                 if (want != _cover) { _cover = want; _ = MainWindow.LoadCoverAsync(cover, want); }

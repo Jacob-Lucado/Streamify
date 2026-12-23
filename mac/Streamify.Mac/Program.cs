@@ -60,6 +60,8 @@ namespace Streamify.Mac
                 Tray(engine, lyrics, show, () => { quitting = true; d.Shutdown(); });
                 if (!(d.Args ?? []).Contains("--hidden")) d.MainWindow = window;
                 engine.Start();
+                if ((d.Args ?? []).Contains("--radio-page")) window.Open(2);
+                int test = Array.IndexOf(d.Args ?? [], "--radio"); if (test >= 0) _ = MacRadio.TestAsync(d.Args[test + 1]); // plays a station and writes down what happens
                 if (engine.Cfg.MiniOpen) MiniPlayer.Toggle(engine, lyrics);
             }
             base.OnFrameworkInitializationCompleted();
@@ -82,7 +84,7 @@ namespace Streamify.Mac
                 string text = t == null ? "Nothing playing" : (t.Playing ? "▶ " : "❚❚ ") + (t.Artist.Length > 0 ? t.Artist + " - " : "") + t.Title;
                 if (text.Length > 60) text = text[..59] + "…";
                 if (now.Header != text) now.Header = text;
-                play.IsEnabled = next.IsEnabled = t?.Source is "Spotify" or "Apple Music";
+                play.IsEnabled = next.IsEnabled = NowPlaying.CanControl(t?.Source);
             });
         }
 

@@ -43,7 +43,7 @@ namespace Streamify.Util.Core
                 JArray a = JArray.Parse(await GetAsync($"/json/stations/search?{by}&hidebroken=true&order=clickcount&reverse=true&limit=80").ConfigureAwait(false)); List<RadioStation> all = []; HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
                 foreach (JToken t in a)
                 {
-                    string url = (string)t["url_resolved"] ?? (string)t["url"] ?? "", n = Regex.Replace(((string)t["name"] ?? "").Trim(), @"\s+", " "); if (url.Length == 0 || n.Length == 0 || (int?)t["hls"] == 1 || !seen.Add(n) || all.Count >= 50) continue;
+                    string url = (string)t["url_resolved"] ?? (string)t["url"] ?? "", n = Regex.Replace(((string)t["name"] ?? "").Trim(), @"\s+", " "); if (url.Length == 0 || n.Length == 0 || !seen.Add(n) || all.Count >= 50) continue;
                     string logo = (string)t["favicon"] ?? "", tags = string.Join(", ", ((string)t["tags"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3)); int br = (int?)t["bitrate"] ?? 0;
                     all.Add(new RadioStation { Name = n.Length > 70 ? n[..70] : n, Url = url, Id = (string)t["stationuuid"] ?? "", Logo = logo.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? logo : "", About = string.Join(" · ", new[] { tags, (string)t["countrycode"] ?? "", br > 0 ? $"{br} kbps" : "" }.Where(x => x.Length > 0)) });
                 }
