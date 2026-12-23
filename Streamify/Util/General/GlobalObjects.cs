@@ -498,6 +498,10 @@ namespace Streamify.Util.General
 
                     break;
 
+                case Enums.PlayerType.Radio: // nothing of its own waits. Requests from other sources are added in Merge
+                    await Application.Current.Dispatcher.InvokeAsync(() => QueueTracks.Clear());
+                    return;
+
                 case Enums.PlayerType.WindowsPlayback:
                 case Enums.PlayerType.FooBar2000:
                 case Enums.PlayerType.Vlc:
@@ -566,6 +570,7 @@ namespace Streamify.Util.General
                 Enums.PlayerType.Vlc => "VLC",
                 Enums.PlayerType.Qobuz => "Qobuz",
                 Enums.PlayerType.SoundCloud => "SoundCloud",
+                Enums.PlayerType.Radio => "Live radio",
                 Enums.PlayerType.BrowserCompanion => "Browser Extension",
                 //Enums.PlayerType.YtmDesktop => "YTM Desktop",
                 _ => ""

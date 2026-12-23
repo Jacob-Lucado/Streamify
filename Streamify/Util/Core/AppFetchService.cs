@@ -98,6 +98,13 @@ public static class AppFetchService
             SoundCloudPlayer.Show();
         else if (previous == PlayerType.SoundCloud && selected != PlayerType.SoundCloud)
             SoundCloudPlayer.Close();
+        if (selected == PlayerType.Radio && previous != PlayerType.Radio)
+        {
+            RadioPlayer.EnsureStarted();
+            if (!RadioPlayer.Wanted) (Application.Current?.MainWindow as Streamify.Views.WPFUI.ShellWindow)?.Go(typeof(Streamify.Views.WPFUI.Pages.RadioPage));
+        }
+        else if (previous == PlayerType.Radio && selected != PlayerType.Radio)
+            RadioPlayer.Close();
 
         Stop();
         Start();
@@ -164,6 +171,11 @@ public static class AppFetchService
                 intervalMs = 1000;
                 // SoundCloud plays inside Streamify, so its player has to be running
                 Application.Current?.Dispatcher.InvokeAsync(SoundCloudPlayer.EnsureStarted);
+                break;
+
+            case PlayerType.Radio:
+                intervalMs = 1000;
+                Application.Current?.Dispatcher.InvokeAsync(RadioPlayer.EnsureStarted);
                 break;
 
             case PlayerType.Spotify:
@@ -286,6 +298,10 @@ public static class AppFetchService
 
                 case PlayerType.SoundCloud:
                     await Sf.FetchSoundCloud();
+                    break;
+
+                case PlayerType.Radio:
+                    await Sf.FetchRadio();
                     break;
 
                 default:

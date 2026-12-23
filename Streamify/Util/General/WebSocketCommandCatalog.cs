@@ -183,6 +183,15 @@ namespace Streamify.Util.General
             },
             new WebSocketDocCommand
             {
+                Group = "playback",
+                Action = "radio",
+                Aliases = Array.Empty<string>(),
+                Description = "Plays one of your radio stations by name. Without a name it plays the last one.",
+                DataRequired = false,
+                ExampleJson = "{\"action\":\"radio\",\"data\":{\"name\":\"Nightride FM\"}}"
+            },
+            new WebSocketDocCommand
+            {
                 Group = "volume",
                 Action = "vol_up",
                 Aliases = Array.Empty<string>(),

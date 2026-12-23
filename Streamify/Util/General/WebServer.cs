@@ -67,6 +67,7 @@ namespace Streamify.Util.General
                 return Task.FromResult(!string.IsNullOrWhiteSpace(user) ? $"User {user} blocked" : "No user to block.");
             },
             ["soundboard"] = c => Task.FromResult(Streamify.Util.Core.Soundboard.PlayByName((string)c.Data?["name"] ?? "")),
+            ["radio"] = async c => await await Application.Current.Dispatcher.InvokeAsync(() => Streamify.Util.Core.RadioPlayer.UseAsync((string)c.Data?["name"] ?? "")),
             ["soundboard_stop"] = c => { Streamify.Util.Core.Soundboard.Stop(); return Task.FromResult("Sounds stopped."); },
             ["skip"] = HandleSkipAsync,
             ["next"] = HandleSkipAsync,
@@ -317,6 +318,23 @@ namespace Streamify.Util.General
         }
 
         /// <summary>SoundCloud plays inside Streamify, so these go straight to its player.</summary>
+        private sealed class RadioOps : IPlayerOps
+        {
+            // names and links go to a source that can play them, so this is only reached when none is set up
+            public Task<string> QueueAddAsync(QueueAddData data) => Task.FromResult("The radio can't take that one. Turn on Spotify, YouTube Music or SoundCloud under Other sources on the Queue page.");
+            public async Task<string> SetVolumeAsync(int value) { int v = MathUtils.Clamp(value, 0, 100); await Streamify.Util.Core.RadioPlayer.OnUi(() => Streamify.Util.Core.RadioPlayer.SetVolume(v)); return $"Volume set to {v}%"; }
+            public Task<string> VolumeStepAsync(int change) => SetVolumeAsync(Streamify.Util.Core.RadioPlayer.Volume + change);
+            private static async Task<string> StepAsync(int by) => await Streamify.Util.Core.RadioPlayer.OnUi(() => Streamify.Util.Core.RadioPlayer.Step(by)) ? $"Now on {Streamify.Util.Core.RadioPlayer.Station?.Name}." : "There's no other station in your list.";
+            public Task<string> SkipAsync() => StepAsync(1);
+            public Task<string> PreviousAsync() => StepAsync(-1);
+            public async Task<string> TogglePlayPauseAsync(string action)
+            {
+                bool on = string.Equals(action, "play", StringComparison.OrdinalIgnoreCase) || !string.Equals(action, "pause", StringComparison.OrdinalIgnoreCase) && !Streamify.Util.Core.RadioPlayer.Wanted;
+                await Streamify.Util.Core.RadioPlayer.OnUi(() => { if (on) Streamify.Util.Core.RadioPlayer.Play(); else Streamify.Util.Core.RadioPlayer.Pause(); }); return on ? "Radio on." : "Radio off.";
+            }
+            public Task<string> SendToChatAsync() => SoundCloudPlayerOps.SendToChatAsync();
+        }
+
         private sealed class SoundCloudOps : IPlayerOps
         {
             public Task<string> QueueAddAsync(QueueAddData data) => TwitchHandler.AddSongFromWebsocket(data.Track ?? "", data.Requester ?? "", Enums.PlayerType.SoundCloud);
@@ -388,6 +406,7 @@ namespace Streamify.Util.General
         }
 
         private static readonly IPlayerOps Spotify = new SpotifyOps();
+        private static readonly IPlayerOps Radio = new RadioOps();
         private static readonly IPlayerOps SoundCloudPlayerOps = new SoundCloudOps();
         private static readonly IPlayerOps WindowsPlayerOps = new WindowsOps();
         private static readonly IPlayerOps Ytm = new PearOps();
@@ -424,6 +443,8 @@ namespace Streamify.Util.General
         /// <summary>"pause", "play" or "next" for the streamer's own player, also while a guest is on.</summary>
         internal static async Task HomePlayerAsync(string what)
         {
+            // a station doesn't wait, so it only goes quiet for a request
+            if (Settings.Player == Enums.PlayerType.Radio) { await Streamify.Util.Core.RadioPlayer.OnUi(() => Streamify.Util.Core.RadioPlayer.Hush(what == "pause")); return; }
             IPlayerOps o = OpsOf(Settings.Player);
             try
             {
@@ -448,6 +469,9 @@ namespace Streamify.Util.General
 
                 case Enums.PlayerType.SoundCloud:
                     return SoundCloudPlayerOps;
+
+                case Enums.PlayerType.Radio:
+                    return Radio;
 
                 default:
                     return WindowsPlayerOps;

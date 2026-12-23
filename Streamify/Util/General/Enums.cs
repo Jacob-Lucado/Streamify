@@ -36,7 +36,10 @@ public static class Enums
         Qobuz,
 
         [Description("SoundCloud")]
-        SoundCloud
+        SoundCloud,
+
+        [Description("Live radio")]
+        Radio
     }
 
     public enum SongRequestSource

@@ -309,7 +309,7 @@ namespace Streamify.Util.Core
         // the mixer sliders being held down, with where they belong
         private static List<(string Name, SimpleAudioVolume Slider, float Normal)> _held;
         private static MMDevice _device;
-        private static bool _soundCloud;
+        private static bool _soundCloud; // or the radio: it plays inside Streamify, so its volume is ours
 
         // Windows remembers a program's slider. If Streamify is killed while it's down, this file puts it back next time.
         private static string RescuePath => Path.Combine(AppPaths.GetDataDirectory(), "volume-restore.json");
@@ -358,7 +358,7 @@ namespace Streamify.Util.Core
 
         private static void Hold()
         {
-            _soundCloud = Settings.Player == Enums.PlayerType.SoundCloud && Guests.OtherApp == null;
+            _soundCloud = Settings.Player is Enums.PlayerType.SoundCloud or Enums.PlayerType.Radio && Guests.OtherApp == null;
             if (_soundCloud) return;
             _held = [];
             string aumid = WindowsMediaControl.PlayerNameAsync().GetAwaiter().GetResult();
@@ -388,7 +388,7 @@ namespace Streamify.Util.Core
         private static void Put(double gain)
         {
             Guests.SetGain(gain);
-            if (_soundCloud) { SoundCloudPlayer.SetGainFromAnyThread(gain); return; }
+            if (_soundCloud) { SoundCloudPlayer.SetGainFromAnyThread(gain); RadioPlayer.SetGain(gain); return; }
             if (_held is not { } held) return;
             foreach ((_, SimpleAudioVolume slider, float normal) in held) try { slider.Volume = (float)Math.Clamp(normal * gain, 0, 1); } catch { } // that program closed
         }

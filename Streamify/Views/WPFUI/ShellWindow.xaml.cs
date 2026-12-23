@@ -518,12 +518,14 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         {
             Type page = start[open + 1].ToLowerInvariant() switch
             {
-                "queue" => typeof(Pages.QueuePage), "favorites" => typeof(Pages.FavoritesPage), "soundboard" => typeof(Pages.SoundboardPage), "counters" => typeof(Pages.CountersPage), "cohost" => typeof(Pages.CoHostPage), "crowd" => typeof(Pages.CrowdPage), "videos" => typeof(Pages.VideosPage), "lights" => typeof(Pages.LightsPage), "history" => typeof(Pages.HistoryPage), "actions" => typeof(Pages.ActionsPage),
+                "queue" => typeof(Pages.QueuePage), "favorites" => typeof(Pages.FavoritesPage), "soundboard" => typeof(Pages.SoundboardPage), "counters" => typeof(Pages.CountersPage), "cohost" => typeof(Pages.CoHostPage), "crowd" => typeof(Pages.CrowdPage), "videos" => typeof(Pages.VideosPage), "radio" => typeof(Pages.RadioPage), "lights" => typeof(Pages.LightsPage), "history" => typeof(Pages.HistoryPage), "actions" => typeof(Pages.ActionsPage),
                 "studio" => typeof(Pages.StudioPage), "soundcloud" => typeof(Pages.SoundCloudPage), "settings" => typeof(Pages.SettingsPage), _ => null
             };
             if (page != null) _ = Dispatcher.BeginInvoke(() => RootNavigationView.Navigate(page), DispatcherPriority.ContextIdle);
             lastPage = "";
         }
+        int radio = Array.IndexOf(start, "--radio"); // for testing: a station, a request that cuts in, then quit
+        if (radio >= 0 && radio + 2 < start.Length) { _ = Dispatcher.BeginInvoke(() => Util.General.RadioTour.Run(start[radio + 1], start[radio + 2], () => Environment.Exit(0)), DispatcherPriority.ContextIdle); return; }
         int tour = Array.IndexOf(start, "--sizes"); // for testing: every page at several window sizes, then quit
         if (tour >= 0 && tour + 1 < start.Length) { _ = Dispatcher.BeginInvoke(() => SizesAsync(start[tour + 1]), DispatcherPriority.ContextIdle); return; }
         _ = Dispatcher.BeginInvoke(() => PickUp(lastPage, lastTab), DispatcherPriority.ContextIdle);
@@ -559,7 +561,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             await SizeTour.Windows(this, dir, "normal"); Settings.UiScale = 1.5; UiScaleHandler.Apply(1.5); await SizeTour.Windows(this, dir, "zoom"); Settings.UiScale = 1; Environment.Exit(0);
         }
         var pages = new System.Collections.Generic.List<(string, Func<Task>)>();
-        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })
+        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.RadioPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })
             pages.Add((t.Name.Replace("Page", ""), () => { RootNavigationView.Navigate(t); return Task.CompletedTask; }));
         foreach (string tag in new[] { "Spotify", "Twitch", "TwitchSongRequest" }) pages.Add(("Settings-" + tag, () => OpenSettingsTabAsync(tag)));
         await SizeTour.Run(this, dir, pages, new[] { (720, 440), (900, 500), (1366, 728), (2560, 1400) }, () => Environment.Exit(0));
@@ -636,7 +638,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         QueueWindow.CloseIfOpen();
         MiniPlayerWindow.CloseWithApp();
         Util.Core.CoHost.Stop();
-        Util.Core.Guests.Stop();
+        Util.Core.Guests.Stop(); Util.Core.RadioPlayer.Close();
         Util.Core.MusicTools.Stop(); Util.Core.Lights.Stop();
         PopUpWindow.CloseAll();
         Util.Core.AppFetchService.Stop();

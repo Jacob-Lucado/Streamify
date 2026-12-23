@@ -876,6 +876,26 @@ namespace Streamify.Util.Core
             SyncSameSong(tr);
         }
 
+        private static DateTime _radioTold;
+        /// <summary>The station that's on, and its song when it says what that is (see RadioPlayer).</summary>
+        public async Task FetchRadio()
+        {
+            RadioStation st = RadioPlayer.Station; if (st == null) return;
+            RadioSong s = RadioPlayer.Song; if (s == null && !RadioPlayer.Settled) return; // most stations name their song within seconds
+            int total = s?.Since != null ? s.Seconds * 1000 : 0, at = s?.Since is { } from ? (int)Math.Clamp((DateTime.UtcNow - from).TotalMilliseconds, 0, total > 0 ? total : 7_200_000) : 0;
+            string title = s?.Title ?? st.Name, artist = s?.Artist ?? "Live radio", cover = s?.Cover is { Length: > 0 } c ? c : st.Logo ?? "", id = s != null ? GenerateId(artist, title) : "radio:" + st.Url;
+            TrackInfo tr = new()
+            {
+                Artists = artist, Title = title, SongId = id, Albums = cover.Length == 0 ? [] : [new Image { Url = cover, Width = 500, Height = 500 }], IsPlaying = RadioPlayer.IsPlaying, Url = "",
+                DurationMs = at, Progress = at, DurationTotal = total, DurationPercentage = total > 0 ? (int)(at * 100L / total) : 0, FullArtists = SplitArtists(artist)
+            };
+            await UpdateWebServerResponse(tr); bool change = GlobalObjects.CurrentSong?.SongId != id; if (change && WaitForPlay(tr)) return;
+            if (change) { GlobalObjects.CurrentSong = tr; _radioTold = DateTime.UtcNow; await WriteSongInfo(tr); await GlobalObjects.QueueUpdateQueueWindow(); return; }
+            SyncSameSong(tr);
+            // the host talks past the end of a song, and the overlays would think the music stopped
+            if (tr.IsPlaying && total > 0 && at >= total && DateTime.UtcNow - _radioTold > TimeSpan.FromMinutes(1)) { _radioTold = DateTime.UtcNow; StreamifyService.RefreshPlayback(); }
+        }
+
         /// <summary>A request from another source that plays between the streamer's own songs (see Guests).</summary>
         public async Task FetchGuest(TrackInfo tr, Enums.RequestPlayerType from)
         {
@@ -893,6 +913,7 @@ namespace Streamify.Util.Core
                 case Enums.PlayerType.Vlc: return "VLC";
                 case Enums.PlayerType.FooBar2000: return "foobar2000";
                 case Enums.PlayerType.Qobuz: return "Qobuz";
+                case Enums.PlayerType.Radio: return RadioPlayer.Station is { } st ? "Radio: " + st.Name : "Other";
                 case Enums.PlayerType.WindowsPlayback:
                     string id = Settings.WindowsMediaSessionAumid ?? "";
                     foreach ((string part, string name) in new[] { ("spotify", "Spotify"), ("applemusic", "Apple Music"), ("itunes", "Apple Music"), ("tidal", "TIDAL"), ("deezer", "Deezer"), ("amazon", "Amazon Music"), ("youtube", "YouTube"), ("vlc", "VLC"), ("foobar", "foobar2000"), ("qobuz", "Qobuz"), ("musicbee", "MusicBee"), ("aimp", "AIMP"), ("winamp", "Winamp") })
@@ -1502,7 +1523,7 @@ namespace Streamify.Util.Core
 
             // Write local history (YAML, date-grouped)
             string historySongOutput = $"{songInfo.Artists} - {songInfo.Title}";
-            if (Settings.SaveHistory && !string.IsNullOrEmpty(historySongOutput) &&
+            if (Settings.SaveHistory && !string.IsNullOrEmpty(historySongOutput) && !(songInfo.SongId ?? "").StartsWith("radio:", StringComparison.Ordinal) &&
                 historySongOutput.Trim() != Settings.CustomPauseText)
             {
                 int unixTimestamp = (int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;

@@ -543,6 +543,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Radio"
+                    TargetPageTag="radio"
+                    TargetPageType="{x:Type pages:RadioPage}"
+                    ToolTip="Live radio stations as your music">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Live24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Videos"
                     TargetPageTag="videos"
                     TargetPageType="{x:Type pages:VideosPage}"

@@ -21,7 +21,7 @@ internal sealed class PlayerOption
 internal static class PlayerComboBinder
 {
     public static bool SupportsSongRequests(PlayerType player)
-        => player is PlayerType.Spotify or PlayerType.Pear or PlayerType.SoundCloud;
+        => player is PlayerType.Spotify or PlayerType.Pear or PlayerType.SoundCloud or PlayerType.Radio;
 
     public static void Bind(System.Windows.Controls.ComboBox combo, PlayerType selected)
     {

@@ -270,6 +270,7 @@ namespace Streamify.Util.Core.Actions
                         if (pick != null) await await OnUi(() => QueueAdd.AddAsync(pick));
                         break;
                     }
+                case "radio": { string no = await await OnUi(() => RadioPlayer.UseAsync(A)); if (!RadioPlayer.Wanted || no.StartsWith("There's", StringComparison.Ordinal)) throw new InvalidOperationException(no); break; }
                 case "fade": await await OnUi(() => MusicTools.FadeAsync()); break;
                 case "requests": { string how = A.Trim().ToLowerInvariant(); await WebServer.RunCommandAsync(how is "open" or "on" || (how is not ("close" or "off") && !PlayerControls.RequestsOpen) ? "sr_enable" : "sr_disable"); break; }
                 case "counter": if (!await OnUi(() => Counters.Find(A) is { } c && Counters.Do(c, B))) throw new InvalidOperationException($"There's no counter called {A}, or \"{B}\" isn't something it can do."); break;

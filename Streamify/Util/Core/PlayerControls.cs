@@ -46,6 +46,7 @@ namespace Streamify.Util.Core
                 return Settings.Player switch
                 {
                     Enums.PlayerType.SoundCloud => SoundCloudPlayer.Volume,
+                    Enums.PlayerType.Radio => RadioPlayer.Volume,
                     Enums.PlayerType.Spotify => SpotifyLiveGate.IsFetchPaused ? null : (await SpotifyApiHandler.GetPlayback())?.Device?.VolumePercent,
                     Enums.PlayerType.Pear => (await YtmDesktopApi.GetVolume())?.State,
                     _ => await WindowsMediaControl.GetVolumeAsync()

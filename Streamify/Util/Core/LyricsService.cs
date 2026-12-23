@@ -1,5 +1,6 @@
 using Newtonsoft.Json.Linq;
 using Streamify.Models.Spotify;
+using Streamify.Util.Configuration;
 using Streamify.Util.General;
 using System;
 using System.Collections.Generic;
@@ -43,6 +44,11 @@ namespace Streamify.Util.Core
             TrackInfo s = GlobalObjects.CurrentSong;
             if (string.IsNullOrEmpty(s?.Title)) return ("", "", "", "Play something and the lyrics show up here.");
             if (string.IsNullOrEmpty(StreamifyLogin.OverlayId)) return ("", "", "", "Sign in to Streamify to see synced lyrics.");
+            if (Settings.Player == Enums.PlayerType.Radio && !Guests.On)
+            {
+                if (RadioPlayer.Song == null) return ("", "", "", "This station isn't saying what's on right now.");
+                if (RadioPlayer.MidSong) return ("", "", "", "You tuned in partway through this song. Lyrics start with the next one.");
+            }
             string key = $"{s.SongId}|{s.Title}";
             if (key != _key) { _key = key; _lines = []; _instrumental = false; _tries = 0; _retryAt = DateTime.UtcNow.AddSeconds(1.5); } // the site has to hear about the new song first
             if (_lines.Count == 0 && !_instrumental && !_loading && _tries < 3 && DateTime.UtcNow >= _retryAt) _ = LoadAsync(key);

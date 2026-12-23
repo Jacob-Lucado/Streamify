@@ -201,12 +201,13 @@ namespace Streamify.Util.Core
             if (_busy) return;
             if (_on != null) { Watch(); return; }
             if (DateTime.UtcNow < _quiet) return;
-            TrackInfo cur = GlobalObjects.CurrentSong; string key = cur?.SongId ?? cur?.Title; bool changed = _mainKey != null && key != _mainKey, plays = cur?.IsPlaying == true && !Closed(); string was = _mainKey; _mainKey = key;
+            TrackInfo cur = GlobalObjects.CurrentSong; string key = cur?.SongId ?? cur?.Title; bool changed = _mainKey != null && key != _mainKey, radio = Settings.Player == PlayerType.Radio, plays = radio ? RadioPlayer.Wanted : cur?.IsPlaying == true && !Closed(); string was = _mainKey; _mainKey = key;
             if (changed) _lastVideo = false; if (DateTime.UtcNow - _pearAt > TimeSpan.FromSeconds(15) && Current.On && Current.YouTube && Home != RequestPlayerType.YouTube) _ = LookForPear();
             RequestObject next = Pick(Next()); if (next == null) { Seen.Clear(); return; }
             if (!Takes(next.PlayerType)) return;
             // when the music is off, only a request that comes in then starts by itself. One that was waiting stays until the streamer plays again
             if (!plays) { if (cur == null || !Seen.Contains(next)) _ = BeginAsync(next, nearEnd: false, mainPlayed: false); return; }
+            if (radio && (RadioPlayer.Data.RequestsNow || RadioPlayer.Song == null)) { _ = BeginAsync(next, nearEnd: false, mainPlayed: true); return; }
             if (Videos.Data.Now && next.PlayerType == nameof(RequestPlayerType.Video)) { _ = BeginAsync(next, nearEnd: false, mainPlayed: true); return; }
             Seen.Add(next);
             int left = cur.DurationTotal - LyricsService.PositionMs(), lead = Settings.Player == PlayerType.SoundCloud ? Math.Max(1500, SoundCloudPlayer.CrossfadeSeconds * 1000 + 900) : Settings.Player == PlayerType.Spotify ? 1800 : 1500;

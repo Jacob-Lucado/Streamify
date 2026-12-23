@@ -1449,6 +1449,10 @@ public static class TwitchHandler
                 await AddSoundCloudSong(userInput, user, Enums.SongRequestSource.Reward, existingUser);
                 break;
 
+            case Enums.PlayerType.Radio: // nothing else is set up to play it
+                await SendChatMessage("The radio is on and can't take requests until Spotify, YouTube Music or SoundCloud is set up next to it.");
+                break;
+
             case Enums.PlayerType.WindowsPlayback:
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
@@ -1624,6 +1628,10 @@ public static class TwitchHandler
                     RedemptionId = redemptionId,
                     RewardId = rewardId
                 });
+                break;
+
+            case Enums.PlayerType.Radio: // nothing else is set up to play it
+                await SendChatMessage("The radio is on and can't take requests until Spotify, YouTube Music or SoundCloud is set up next to it.");
                 break;
 
             case Enums.PlayerType.WindowsPlayback:
@@ -2060,6 +2068,10 @@ public static class TwitchHandler
                 skipSucceeded = await SoundCloudPlayer.SkipFromAnyThreadAsync();
                 break;
 
+            case Enums.PlayerType.Radio: // the next station
+                skipSucceeded = await RadioPlayer.OnUi(() => RadioPlayer.Step(1));
+                break;
+
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
             case Enums.PlayerType.Qobuz:
@@ -2286,6 +2298,10 @@ public static class TwitchHandler
                     await SoundCloudPlayer.PauseFromAnyThreadAsync();
                     break;
 
+                case Enums.PlayerType.Radio:
+                    await RadioPlayer.OnUi(RadioPlayer.Pause);
+                    break;
+
                 case Enums.PlayerType.WindowsPlayback:
                 case Enums.PlayerType.FooBar2000:
                 case Enums.PlayerType.Vlc:
@@ -2326,6 +2342,10 @@ public static class TwitchHandler
 
                 case Enums.PlayerType.SoundCloud:
                     await SoundCloudPlayer.PlayFromAnyThreadAsync();
+                    break;
+
+                case Enums.PlayerType.Radio:
+                    await RadioPlayer.OnUi(() => RadioPlayer.Play());
                     break;
 
                 case Enums.PlayerType.WindowsPlayback:
@@ -2707,6 +2727,15 @@ public static class TwitchHandler
                 if (!await SoundCloudPlayer.SkipFromAnyThreadAsync())
                 {
                     cmdParams.SkipReason = "SoundCloud skip failed";
+                    return;
+                }
+
+                break;
+
+            case Enums.PlayerType.Radio:
+                if (!await RadioPlayer.OnUi(() => RadioPlayer.Step(1)))
+                {
+                    cmdParams.SkipReason = "There's no other station to go to";
                     return;
                 }
 
@@ -3118,6 +3147,11 @@ public static class TwitchHandler
                 queued = await AddSoundCloudSong(requestInput, TwitchRequestUser.FromChatmessage(message), Enums.SongRequestSource.Command, cmdParams.ExistingUser);
                 break;
 
+            case Enums.PlayerType.Radio: // nothing else is set up to play it
+                await SendChatMessage("The radio is on and can't take requests until Spotify, YouTube Music or SoundCloud is set up next to it.");
+                queued = false;
+                break;
+
             case Enums.PlayerType.WindowsPlayback:
             case Enums.PlayerType.FooBar2000:
             case Enums.PlayerType.Vlc:
@@ -3154,6 +3188,7 @@ public static class TwitchHandler
                 Enums.PlayerType.Spotify => await SetSpotifyVolume(message.Message.Text),
                 Enums.PlayerType.Pear => await SetPearVolume(message.Message.Text),
                 Enums.PlayerType.SoundCloud => await SetSoundCloudVolume(message.Message.Text),
+                Enums.PlayerType.Radio => await SetRadioVolume(message.Message.Text),
                 _ => 0
             };
 
@@ -3180,6 +3215,10 @@ public static class TwitchHandler
 
                 case Enums.PlayerType.SoundCloud:
                     response = response.Replace("{vol}", $"{SoundCloudPlayer.Volume}");
+                    break;
+
+                case Enums.PlayerType.Radio:
+                    response = response.Replace("{vol}", $"{RadioPlayer.Volume}");
                     break;
 
                 case Enums.PlayerType.Spotify:
@@ -3267,6 +3306,12 @@ public static class TwitchHandler
 
             case Enums.PlayerType.SoundCloud:
                 if (!await SoundCloudPlayer.SkipFromAnyThreadAsync())
+                    return;
+
+                break;
+
+            case Enums.PlayerType.Radio:
+                if (!await RadioPlayer.OnUi(() => RadioPlayer.Step(1)))
                     return;
 
                 break;
@@ -5590,6 +5635,16 @@ public static class TwitchHandler
         return vol;
     }
 
+    private static async Task<int?> SetRadioVolume(string msg)
+    {
+        string[] split = msg.Split(' ');
+        if (split.Length <= 1) return null;
+        if (!int.TryParse(split[1], out int volume)) return null;
+        int vol = MathUtils.Clamp(volume, 0, 100);
+        await RadioPlayer.OnUi(() => RadioPlayer.SetVolume(vol));
+        return vol;
+    }
+
     private static async Task<int?> SetPearVolume(string msg)
     {
         string[] split = msg.Split(' ');
@@ -5889,6 +5944,10 @@ public static class TwitchHandler
 
                 case Enums.PlayerType.SoundCloud:
                     await SoundCloudPlayer.SkipFromAnyThreadAsync();
+                    break;
+
+                case Enums.PlayerType.Radio:
+                    await RadioPlayer.OnUi(() => RadioPlayer.Step(1));
                     break;
 
                 case Enums.PlayerType.WindowsPlayback:

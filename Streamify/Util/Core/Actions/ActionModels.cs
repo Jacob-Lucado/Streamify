@@ -117,6 +117,7 @@ namespace Streamify.Util.Core.Actions
             new("volume", "Set music volume", "Music", "Volume 0-100"),
             new("queue", "Request a song", "Music", "Song name or link (%input% for what the viewer typed)"),
             new("favorite", "Queue one of your favorites at random", "Music", "From this list (blank for all of them)"),
+            new("radio", "Play a radio station", "Music", "The station's name (blank for the last one)"),
             new("fade", "Fade the music out, or back in", "Music"),
             new("requests", "Open or close song requests", "Music", "open, close or toggle"),
             new("vote", "Let chat pick the next song", "Music"),
