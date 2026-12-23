@@ -131,7 +131,9 @@ jobs:
           $p = Go; Write-Output "saved on a missing screen, opened at: $(At $p)"
           [W]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep 2; Write-Output "in a window: $(At $p)"
           [W]::MoveWindow($p.MainWindowHandle, 40, 30, 940, 600, $true) | Out-Null; Start-Sleep 2; Write-Output "moved to: $(At $p)"
-          $p.CloseMainWindow() | Out-Null; Start-Sleep 6; Select-String -Path out\session.json -Pattern "shell.at" | ForEach-Object { $_.Line }; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 3
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\sizes\before-closing.png")
+          Write-Output "asked to close: $($p.CloseMainWindow())"; Start-Sleep 6; Write-Output "closed: $($p.HasExited)"; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\sizes\after-closing.png")
+          Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 15 }; Select-String -Path out\session.json -Pattern "shell.at" | ForEach-Object { $_.Line }; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 3
           $p = Go; Write-Output "opened again at: $(At $p)"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         if: always()
