@@ -120,11 +120,12 @@ jobs:
           New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"
           $p = Start-Process out\Streamify.exe "--radio $pwd\radio.txt https://soundcloud.com/forss/flickermood" -PassThru; $p.WaitForExit(170000) | Out-Null; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; Write-Output "::error::never finished" }
           Get-Content radio.txt; Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 60 }
+          $z = Start-Process out\Streamify.exe "--sizes $pwd\pages --only Radio" -PassThru; $z.WaitForExit(120000) | Out-Null; Get-Content pages\log.txt
           $q = Start-Process out\Streamify.exe "--open radio" -PassThru; Start-Sleep 25
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\radio.png"); Stop-Process -Id $q.Id -Force
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: radio, path: "radio.*" }
+        with: { name: radio, path: "radio.*\npages/*" }
   sizes:
     if: ${{ inputs.sizes }}
     runs-on: windows-latest
