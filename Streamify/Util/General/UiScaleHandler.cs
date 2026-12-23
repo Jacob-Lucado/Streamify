@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Streamify.Util.Configuration;
+using Streamify.Util.Core;
 
 namespace Streamify.Util.General;
 
@@ -124,7 +125,7 @@ internal static class UiScaleHandler
     {
         // Loaded bubbles; only handle the window's own Loaded.
         if (sender is Window window && ReferenceEquals(e.OriginalSource, window))
-            ApplyToWindow(window, Clamp(Settings.UiScale));
+            { ApplyToWindow(window, Clamp(Settings.UiScale)); if (window is not GuestWindow) window.Dispatcher.BeginInvoke(() => WindowFit.Keep(window), System.Windows.Threading.DispatcherPriority.Loaded); }
     }
 
     private static void OnPopupLikeLoaded(object sender, RoutedEventArgs e)

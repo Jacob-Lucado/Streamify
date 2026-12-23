@@ -35,6 +35,14 @@ namespace Streamify.Views.WPFUI;
 public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 {
     private bool _forceClose;
+    private bool _small; // in a window, not full size
+
+    private void KeepSpot()
+    {
+        string spot = WindowFit.Spot(this, UiScaleHandler.Clamp(Settings.UiScale)); if (spot.Length == 0) return;
+        Util.Core.Session.Set("shell.at", spot + (_small ? "|small" : "|full"));
+        string[] p = spot.Split('|'); Settings.PosX = int.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture); Settings.PosY = int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+    }
     private bool _applyingNavigationChrome;
     private int _navChromeGeneration;
     private DispatcherTimer _spotifyIssueEtaTimer;
@@ -443,8 +451,10 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         if (TrayIcon != null)
             TrayIcon.Icon = bitmap;
 
-        // Restore position
-        if (Settings.PosX != 0 || Settings.PosY != 0)
+        // Back to the size and the spot it had last time
+        string spot = Util.Core.Session.Get("shell.at"); _small = spot.EndsWith("|small");
+        if (WindowFit.Put(this, spot, _small ? 1 : UiScaleHandler.Clamp(Settings.UiScale))) { if (_small) WindowState = WindowState.Normal; }
+        else if (Settings.PosX > -10000 && Settings.PosY > -10000 && (Settings.PosX != 0 || Settings.PosY != 0))
         {
             Left = Settings.PosX;
             Top = Settings.PosY;
@@ -515,6 +525,8 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             if (page != null) _ = Dispatcher.BeginInvoke(() => RootNavigationView.Navigate(page), DispatcherPriority.ContextIdle);
             lastPage = "";
         }
+        int tour = Array.IndexOf(start, "--sizes"); // for testing: every page at several window sizes, then quit
+        if (tour >= 0 && tour + 1 < start.Length) { _ = Dispatcher.BeginInvoke(() => SizesAsync(start[tour + 1]), DispatcherPriority.ContextIdle); return; }
         _ = Dispatcher.BeginInvoke(() => PickUp(lastPage, lastTab), DispatcherPriority.ContextIdle);
 
         // Migrate legacy history.shr → history.yaml before the fetcher starts writing.
@@ -536,6 +548,16 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         {
             Util.General.Logger.LogExc(ex);
         }
+    }
+
+    private async void SizesAsync(string dir)
+    {
+        _pickedUp = true; await Task.Delay(3000);
+        var pages = new System.Collections.Generic.List<(string, Func<Task>)>();
+        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage) })
+            pages.Add((t.Name.Replace("Page", ""), () => { RootNavigationView.Navigate(t); return Task.CompletedTask; }));
+        foreach (string tag in new[] { "Spotify", "Twitch", "TwitchSongRequest" }) pages.Add(("Settings-" + tag, () => OpenSettingsTabAsync(tag)));
+        await SizeTour.Run(this, dir, pages, new[] { (720, 440), (900, 500), (1366, 728), (2560, 1400) }, () => Environment.Exit(0));
     }
 
     private bool _pickedUp;
@@ -571,8 +593,14 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void ShellWindow_OnStateChanged(object sender, EventArgs e)
     {
-        if (WindowState == WindowState.Minimized && Settings.Systray)
-            MinimizeToTray();
+        if (WindowState == WindowState.Minimized)
+        {
+            if (Settings.Systray) MinimizeToTray();
+            return;
+        }
+        if (!IsVisible) return; // going to the tray
+        _small = WindowState == WindowState.Normal;
+        if (_small) _ = Dispatcher.BeginInvoke(() => WindowFit.Keep(this), DispatcherPriority.Loaded);
     }
 
     private void ShellWindow_Closing(object sender, CancelEventArgs e)
@@ -584,6 +612,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             return;
         }
 
+        KeepSpot();
         Util.Core.Session.Close();
         HidePremiumReminder();
         _nowPlayingTimer?.Stop();
@@ -598,8 +627,6 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         PsaManager.Stop();
         StreamifyPremiumService.Stop();
         AppShellBridge.Unregister(this);
-        Settings.PosX = Left;
-        Settings.PosY = Top;
         PersistPaneOpenState();
         QueueWindow.CloseIfOpen();
         MiniPlayerWindow.CloseWithApp();
@@ -628,7 +655,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
     private void RestoreFromTray()
     {
         Show();
-        WindowState = WindowState.Maximized; // opens full size, same as at startup
+        WindowState = _small ? WindowState.Normal : WindowState.Maximized;
         Activate();
     }
 
@@ -1754,8 +1781,6 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void TitleBar_OnCloseClicked(TitleBar sender, RoutedEventArgs args)
     {
-        Settings.PosX = Left;
-        Settings.PosY = Top;
         // Closing event handles Systray cancel / force close
     }
 

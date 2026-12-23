@@ -5,10 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       voice: { description: Only look at the voice trainer, type: boolean, default: false }
+      sizes: { description: Only look at every page at several window sizes, type: boolean, default: false }
 
 jobs:
   mac:
-    if: ${{ !inputs.voice }}
+    if: ${{ !inputs.voice && !inputs.sizes }}
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
@@ -40,7 +41,7 @@ jobs:
           done
           cat ~/Library/Application\ Support/Streamify/streamify.log || true
   windows:
-    if: ${{ !inputs.voice }}
+    if: ${{ !inputs.voice && !inputs.sizes }}
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -101,3 +102,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: voice, path: "*.png" }
+  sizes:
+    if: ${{ inputs.sizes }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Build
+        run: dotnet build Streamify/Streamify.csproj -c Release -o out -p:Version=9.9.9 -p:FileVersion=9.9.9 -p:AssemblyVersion=9.9.9.0
+      - name: Every page at several window sizes
+        shell: pwsh
+        run: |
+          New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"
+          $p = Start-Process out\Streamify.exe "--sizes $pwd\sizes" -PassThru; $p.WaitForExit(600000) | Out-Null
+          Get-Content sizes\log.txt
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-12) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
+          if (-not $p.HasExited) { Write-Output "::error::the size tour never finished"; exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sizes, path: sizes }
