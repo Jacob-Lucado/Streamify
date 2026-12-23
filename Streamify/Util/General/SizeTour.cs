@@ -58,7 +58,7 @@ namespace Streamify.Util.General
             foreach (Type t in typeof(SizeTour).Assembly.GetTypes())
             {
                 if (!typeof(Window).IsAssignableFrom(t) || t.IsAbstract || t == main.GetType() || t.Name is "GuestWindow" or "LoginWindow") continue;
-                Window w = null;
+                Window w = null; File.WriteAllText(Path.Combine(dir, "now.txt"), tag + " " + t.Name);
                 try
                 {
                     var c = t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic); Array.Sort(c, (a, b) => a.GetParameters().Length - b.GetParameters().Length);
