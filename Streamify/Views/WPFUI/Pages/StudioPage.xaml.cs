@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Newtonsoft.Json.Linq;
 using Streamify.Util.Core.Actions;
@@ -113,7 +114,8 @@ public partial class StudioPage : Page
         JObject m;
         try { m = JObject.Parse(e.WebMessageAsJson); } catch { return; }
         if (!Uri.TryCreate(e.Source, UriKind.Absolute, out var from) || !from.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase)) return;
-        if ((string)m["type"] != "obs-add") return;
+        string kind = (string)m["type"];
+        if (kind != "obs-add" && kind != "obs-refresh") return;
         string id = (string)m["id"] ?? "";
         void Reply(bool ok, string message)
         {
@@ -121,8 +123,8 @@ public partial class StudioPage : Page
         }
         try
         {
-            if (!Uri.TryCreate((string)m["url"], UriKind.Absolute, out var link) || link.Scheme != "https" || !link.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase))
-            { Reply(false, "That isn't an overlay link."); return; }
+            Uri link = null;
+            if (kind == "obs-add" && (link = OverlayLink((string)m["url"])) == null) { Reply(false, "That isn't an overlay link."); return; }
             string name = new string(((string)m["name"] ?? "").Where(c => !char.IsControl(c)).Take(60).ToArray()).Trim();
             if (name.Length == 0) name = "Streamify overlay";
             if (!Obs.Connected)
@@ -131,6 +133,7 @@ public partial class StudioPage : Page
                 string err = await Obs.ConnectAsync(d.ObsHost, d.ObsPort, d.ObsPassword);
                 if (err != null) { Reply(false, err + " Set up the OBS connection on the Actions page."); return; }
             }
+            if (kind == "obs-refresh") { Reply(true, await RefreshLinks(m["urls"] as JArray)); return; }
             var video = await Obs.Request("GetVideoSettings");
             int w = video["baseWidth"]?.Value<int>() ?? 1920, h = video["baseHeight"]?.Value<int>() ?? 1080;
             var cur = await Obs.Request("GetCurrentProgramScene");
@@ -138,6 +141,20 @@ public partial class StudioPage : Page
             if (string.IsNullOrEmpty(scene)) { Reply(false, "OBS didn't say which scene is live."); return; }
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if ((await Obs.Request("GetInputList"))["inputs"] is JArray inputs) foreach (var i in inputs) taken.Add((string)i["inputName"] ?? "");
+            // A link that follows the studio looks the same wherever it is, so the one that's already in OBS is used again
+            // instead of putting a second copy on top of it.
+            if (Follows(link))
+            {
+                var old = (await OverlaysInObs()).Where(o => o.link.AbsolutePath == link.AbsolutePath).ToList();
+                if (old.Count == 1)
+                {
+                    if (old[0].link != link) await SetLink(old[0].name, link);
+                    bool here; try { await Obs.Request("GetSceneItemId", new JObject { ["sceneName"] = scene, ["sourceName"] = old[0].name }); here = true; } catch (InvalidOperationException) { here = false; }
+                    if (!here) await Obs.Request("CreateSceneItem", new JObject { ["sceneName"] = scene, ["sourceName"] = old[0].name, ["sceneItemEnabled"] = true });
+                    Reply(true, here ? $"“{old[0].name}” was already in {scene}. It follows the studio now." : $"Added “{old[0].name}” to {scene} in OBS.");
+                    return;
+                }
+            }
             string final = name; for (int n = 2; taken.Contains(final); n++) final = $"{name} {n}";
             await Obs.Request("CreateInput", new JObject
             {
@@ -147,6 +164,48 @@ public partial class StudioPage : Page
             Reply(true, $"Added “{final}” to {scene} in OBS.");
         }
         catch (Exception ex) { Reply(false, ex.Message); }
+    }
+
+    /// <summary>The address, when it's one of our overlays. Null for anything else.</summary>
+    private static Uri OverlayLink(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == "https" && u.Host.EndsWith("steamvaluechecker.com", StringComparison.OrdinalIgnoreCase) ? u : null;
+
+    private static bool Follows(Uri link) => link.Query.Contains("studio=1");
+
+    private static Task SetLink(string source, Uri link) => Obs.Request("SetInputSettings", new JObject { ["inputName"] = source, ["inputSettings"] = new JObject { ["url"] = link.ToString() } });
+
+    /// <summary>Every browser source in OBS that shows one of the Streamify overlays, in any scene.</summary>
+    private static async Task<List<(string name, Uri link)>> OverlaysInObs()
+    {
+        var found = new List<(string, Uri)>();
+        if ((await Obs.Request("GetInputList", new JObject { ["inputKind"] = "browser_source" }))["inputs"] is not JArray inputs) return found;
+        foreach (var i in inputs)
+        {
+            string name = (string)i["inputName"];
+            if (string.IsNullOrEmpty(name)) continue;
+            var link = OverlayLink((string)(await Obs.Request("GetInputSettings", new JObject { ["inputName"] = name }))["inputSettings"]?["url"]);
+            if (link != null && link.Query.Contains("streamify=")) found.Add((name, link));
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// Swaps the links of the overlays already in OBS for ones that follow the studio. Their place and size stay as they are.
+    /// Two sources showing the same overlay with different looks are left alone, since they'd both end up with one look.
+    /// </summary>
+    private static async Task<string> RefreshLinks(JArray urls)
+    {
+        var fresh = (urls ?? new JArray()).Take(30).Select(u => OverlayLink((string)u)).Where(u => u != null && Follows(u)).GroupBy(u => u.AbsolutePath).ToDictionary(g => g.Key, g => g.First());
+        int changed = 0, already = 0; var skipped = new List<string>();
+        foreach (var page in (await OverlaysInObs()).Where(o => fresh.ContainsKey(o.link.AbsolutePath)).GroupBy(o => o.link.AbsolutePath))
+        {
+            var old = page.Where(o => o.link != fresh[page.Key]).ToList(); already += page.Count() - old.Count;
+            if (old.Select(o => o.link.ToString()).Distinct().Count() > 1) { skipped.AddRange(old.Select(o => o.name)); continue; }
+            foreach (var o in old) { await SetLink(o.name, fresh[page.Key]); changed++; }
+        }
+        string left = skipped.Count > 0 ? $" Left alone because they have different looks: {string.Join(", ", skipped)}." : "";
+        if (changed > 0) return $"Updated {changed} {(changed == 1 ? "overlay" : "overlays")} in OBS. {(changed == 1 ? "It follows" : "They follow")} the studio now." + left;
+        return (already > 0 ? "Your overlays in OBS already follow the studio." : skipped.Count > 0 ? "Nothing changed." : "There are no Streamify overlays in OBS yet.") + left;
     }
 
     /// <summary>The tab for the page that's showing gets the accent color.</summary>
