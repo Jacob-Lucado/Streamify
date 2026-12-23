@@ -49,11 +49,17 @@ public sealed class CoHostPage : Page
         Button what = new() { Content = "What can I say?", VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 6, 8, 0) }; what.Click += (_, _) => new SayWindow { Owner = Window.GetWindow(this) }.ShowDialog();
         Button teach = new() { Content = "Teach it my voice", Icon = new SymbolIcon(SymbolRegular.Mic24), Appearance = ControlAppearance.Primary, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 6, 8, 0) }; teach.Click += (_, _) => { new TeachWindow { Owner = Window.GetWindow(this) }.ShowDialog(); OnVoice(); };
         Button own = new() { Content = "My own commands", Icon = new SymbolIcon(SymbolRegular.Add24), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 6, 0, 0) }; own.Click += (_, _) => { new OwnWindow { Owner = Window.GetWindow(this) }.ShowDialog(); OnVoice(); };
+        // hold to talk: the next key or mouse button that's pressed becomes the one
+        Button hold = new(), clear = new() { Content = "Always listen", Margin = new Thickness(8, 0, 0, 0) }; bool waiting = false; void Label() { hold.Content = waiting ? "Press a key or mouse button…" : s.Hold > 0 ? $"Hold {Voice.KeyName(s.Hold)} to talk" : "Hold a key to talk instead"; clear.Visibility = s.Hold > 0 && !waiting ? Visibility.Visible : Visibility.Collapsed; _wakeBox.Visibility = s.Hold > 0 ? Visibility.Collapsed : Visibility.Visible; }
+        void Take(int k) { waiting = false; if (k > 0) { s.Hold = k; CoHost.Save(); } Label(); OnVoice(); }
+        hold.Click += (_, _) => { waiting = true; Label(); hold.Focus(); }; clear.Click += (_, _) => { s.Hold = 0; CoHost.Save(); Label(); OnVoice(); }; hold.LostKeyboardFocus += (_, _) => { if (waiting) Take(0); };
+        hold.PreviewKeyDown += (_, e) => { if (!waiting) return; e.Handled = true; System.Windows.Input.Key k = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key; Take(k == System.Windows.Input.Key.Escape ? 0 : System.Windows.Input.KeyInterop.VirtualKeyFromKey(k)); };
+        hold.PreviewMouseDown += (_, e) => { if (!waiting) return; int b = e.ChangedButton switch { System.Windows.Input.MouseButton.Middle => 4, System.Windows.Input.MouseButton.XButton1 => 5, System.Windows.Input.MouseButton.XButton2 => 6, _ => 0 }; if (b > 0) { e.Handled = true; Take(b); } };
         _wrong.Click += (_, _) => Voice.Wrong();
-        WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("It listens for", wake), Named("How sure it has to be", sure), what, teach, own } };
+        _wakeBox = Named("It listens for", wake); WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { _wakeBox, Named("How sure it has to be", sure), what, teach, own } };
         StackPanel voice = new() { Children = { Switch("Do what I say", s.Voice, v => { s.Voice = v; CoHost.Save(); }), Gap(CountersPage.Text("\"Streamify, skip this song.\" \"Streamify, add a death.\" Hands stay on the game. It listens on this PC without the internet, only knows the commands on its list, and never records or sends anything. Teach it your voice and it hears you much better, in any language.", 12, dim: true), 4), row,
-            Gap(Switch("Show a pop-up when it hears me", s.VoicePop, v => { s.VoicePop = v; CoHost.Save(); }), 10), Gap(new MicPicker(), 14), Gap(_voice, 12), _heard, Gap(_wrong, 8) } };
-        all.Children.Add(Card(voice));
+            Gap(Switch("Show a pop-up when it hears me", s.VoicePop, v => { s.VoicePop = v; CoHost.Save(); }), 10), Gap(new WrapPanel { Children = { hold, clear } }, 12), Gap(CountersPage.Text("With a key, it only hears you while you hold it, and you don't need the word in front. Good for a loud room or while your game is on speakers.", 12, dim: true), 4), Gap(new MicPicker(), 14), Gap(_voice, 12), _heard, Gap(_wrong, 8) } };
+        Label(); all.Children.Add(Card(voice));
 
         // moments
         Button mark = new() { Content = "Mark this moment", Icon = new SymbolIcon(SymbolRegular.Pin24), Appearance = ControlAppearance.Primary }; ToggleSwitch poster = Switch("Tell me when a stream's poster is ready", s.Poster, v => { s.Poster = v; CoHost.Save(); }); mark.Click += (_, _) => { _shown = null; Moments.Mark("Marked by hand"); };
@@ -101,7 +107,8 @@ public sealed class CoHostPage : Page
         _rate.Text = Room.PerMinute == 0 ? "Chat is quiet. Messages, subs, cheers and raids move it." : $"{Room.PerMinute} message{(Room.PerMinute == 1 ? "" : "s")} in the last minute";
         _dj.Text = Dj.Said.Length > 0 ? "Last pick: " + Dj.Said : ""; _line.InvalidateVisual();
     }
-    private void OnVoice() { _voice.Text = CoHost.Current.Voice ? Voice.Status : ""; _heard.Text = CoHost.Current.Voice ? Voice.LastHeard : ""; _wrong.Visibility = CoHost.Current.Voice && Voice.CanUndo ? Visibility.Visible : Visibility.Collapsed; if (_voice.Text.Length > 0) _voice.Text += Taught.OldWake is { Length: > 0 } old ? $" You taught it with \"{old}\", so teach it again or change the word back." : Taught.Ready.Count > 0 ? $" It knows {Taught.Ready.Count} command{(Taught.Ready.Count == 1 ? "" : "s")} in your voice." : Voice.Wake.Length <= 4 ? $" \"{Voice.Wake}\" is short and easy to miss. Something like \"hey {Voice.Wake}\" works better." : ""; }
+    private StackPanel _wakeBox;
+    private void OnVoice() { _voice.Text = CoHost.Current.Voice ? Voice.Status : ""; _heard.Text = CoHost.Current.Voice ? Voice.LastHeard : ""; _wrong.Visibility = CoHost.Current.Voice && Voice.CanUndo ? Visibility.Visible : Visibility.Collapsed; if (_voice.Text.Length > 0) _voice.Text += Taught.OldWake is { Length: > 0 } old ? $" You taught it with {(old.StartsWith("a key") ? old : $"\"{old}\"")}, so teach it again or change that back." : Taught.Ready.Count > 0 ? $" It knows {Taught.Ready.Count} command{(Taught.Ready.Count == 1 ? "" : "s")} in your voice." : !Voice.Holds && Voice.Wake.Length <= 4 ? $" \"{Voice.Wake}\" is short and easy to miss. Something like \"hey {Voice.Wake}\" works better." : ""; }
     private readonly Button _wrong = new() { Content = "That was wrong", ToolTip = "It learns not to fall for that one again", Visibility = Visibility.Collapsed };
 
     private readonly StackPanel _rules = new();
@@ -206,8 +213,8 @@ internal sealed class SayWindow : FluentWindow
     public SayWindow()
     {
         Title = "What can I say?"; Width = 520; Height = 600; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        StackPanel s = new() { Margin = new Thickness(24, 6, 24, 20) }; string wake = Voice.Plain(CoHost.Current.Wake); if (wake.Length < 2) wake = "Streamify";
-        s.Children.Add(CountersPage.Text($"Say \"{wake}\" first. Sounds, counters, timers, lists and Actions you add show up here by themselves. Want other words? Press My own commands on the Co-host page.", 13, dim: true));
+        StackPanel s = new() { Margin = new Thickness(24, 6, 24, 20) }; string wake = Voice.Wake;
+        s.Children.Add(CountersPage.Text($"{(Voice.Holds ? $"Hold {Voice.KeyName(CoHost.Current.Hold)}" : $"Say \"{wake}\" first")}. Sounds, counters, timers, lists and Actions you add show up here by themselves. Want other words? Press My own commands on the Co-host page.", 13, dim: true));
         foreach (IGrouping<string, Voice.Phrase> g in Voice.Phrases().Where(p => !p.Say.StartsWith("volume ") || p.Say == "volume fifty").GroupBy(p => p.Does == "Volume 50" ? "Set the volume, by tens" : p.Does))
         {
             TextBlock t = CountersPage.Text(g.Key, 14, bold: true); t.Margin = new Thickness(0, 12, 0, 1); s.Children.Add(t);

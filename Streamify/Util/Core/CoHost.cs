@@ -36,6 +36,8 @@ namespace Streamify.Util.Core
         /// <summary>How sure it has to be, in percent.</summary>
         public int Sure { get; set; } = 70;
         public bool VoicePop { get; set; } = true;
+        /// <summary>The key or mouse button that has to be held to talk to it, as a Windows key number. 0 is always listening.</summary>
+        public int Hold { get; set; }
 
         public bool Dj { get; set; }
         /// <summary>The favorites list for each mood. Empty means it doesn't add anything then.</summary>

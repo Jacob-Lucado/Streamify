@@ -25,18 +25,18 @@ namespace Streamify.Util.Core
             {
                 lock (Gate)
                 {
-                    string wake = Voice.Wake; if (_ready != null && _for == wake) return _ready; _for = wake;
+                    string wake = Voice.Lead; if (_ready != null && _for == wake) return _ready; _for = wake;
                     return _ready = string.Equals(Data.Wake, wake, StringComparison.OrdinalIgnoreCase) ? Data.Items.Select(i => new VoicePrint.Known(i.Does, i.Takes.Select(VoicePrint.Take.Unpack).ToList())).ToList() : [];
                 }
             }
         }
         /// <summary>Taught with another wake word, so they're resting.</summary>
-        public static string OldWake { get { lock (Gate) return Data.Items.Count > 0 && !string.Equals(Data.Wake, Voice.Wake, StringComparison.OrdinalIgnoreCase) ? Data.Wake : ""; } }
+        public static string OldWake { get { lock (Gate) return Data.Items.Count > 0 && !string.Equals(Data.Wake, Voice.Lead, StringComparison.OrdinalIgnoreCase) ? Data.Wake == "(hold)" ? "a key held down" : Data.Wake : ""; } }
         public static List<VoicePrint.Take> Others { get { lock (Gate) return _others ??= Data.Others.Select(VoicePrint.Take.Unpack).ToList(); } }
 
         public static void Set(string does, List<VoicePrint.Take> takes) => Change(() =>
         {
-            if (!string.Equals(Data.Wake, Voice.Wake, StringComparison.OrdinalIgnoreCase)) { Data.Items.Clear(); Data.Wake = Voice.Wake; }
+            if (!string.Equals(Data.Wake, Voice.Lead, StringComparison.OrdinalIgnoreCase)) { Data.Items.Clear(); Data.Wake = Voice.Lead; }
             Data.Items.RemoveAll(i => i.Does == does); Data.Items.Add(new Item { Does = does, Takes = takes.Select(t => t.Pack()).ToList() });
         });
         public static void Forget(string does) => Change(() => Data.Items.RemoveAll(i => i.Does == does));

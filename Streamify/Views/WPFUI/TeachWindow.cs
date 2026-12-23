@@ -55,14 +55,14 @@ namespace Streamify.Views.WPFUI
         }
         private void Ask()
         {
-            _step.Text = $"{_now.Does}{(_next.Count > 0 ? $", {_next.Count} more after this" : "")}"; _big.Text = $"Say \"{Voice.Wake}, {_now.Say}\"";
+            _step.Text = $"{_now.Does}{(_next.Count > 0 ? $", {_next.Count} more after this" : "")}"; _big.Text = $"Say \"{Voice.Said(_now.Say)}\"";
             _sub.Text = _takes.Count == 0 ? "Then stay quiet for a second. Three times." : _takes.Count == 1 ? "Got it. Two more." : "Nice. One more."; Show(lesson: true);
         }
         private void Talk() { _now = null; _next.Clear(); _talked = 0; _talkUntil = DateTime.UtcNow.AddSeconds(25); _bad.Text = ""; _step.Text = "Normal talk"; _big.Text = "Now just talk, like on stream"; Show(lesson: true); _skip.Visibility = Visibility.Collapsed; }
 
         private void Idle()
         {
-            int n = Taught.Ready.Count, left = BasicsLeft().Count; _step.Text = n > 0 ? $"It knows {n} command{(n == 1 ? "" : "s")} in your voice" : ""; _bad.Text = Taught.OldWake is { Length: > 0 } old ? $"You taught it with \"{old}\" as the word it listens for. Teach the commands again with \"{Voice.Wake}\", or change the word back." : Voice.Wake.Length <= 4 ? $"\"{Voice.Wake}\" is short, and short words are easy to miss. A longer one like \"hey {Voice.Wake}\" works better. Change it before you start." : "";
+            int n = Taught.Ready.Count, left = BasicsLeft().Count; _step.Text = n > 0 ? $"It knows {n} command{(n == 1 ? "" : "s")} in your voice" : ""; _bad.Text = Taught.OldWake is { Length: > 0 } old ? $"You taught it with {(old.StartsWith("a key") ? old : $"\"{old}\" in front")}. That changed, so teach the commands again or change it back." : !Voice.Holds && Voice.Wake.Length <= 4 ? $"\"{Voice.Wake}\" is short, and short words are easy to miss. A longer one like \"hey {Voice.Wake}\" works better. Change it before you start." : "";
             _big.Text = n > 0 ? "Try one" : "Let's start with the basics"; _sub.Text = n > 0 ? "Say a command. It shows what it hears here and doesn't do it." : "Takes about a minute. You can teach the rest below any time.";
             _go.Content = n == 0 ? "Start" : "Teach the other basics"; Show(lesson: false); _go.Visibility = left > 0 ? Visibility.Visible : Visibility.Collapsed; _talk.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed; Draw();
         }
@@ -107,7 +107,7 @@ namespace Streamify.Views.WPFUI
                 bool on = have.Contains(p.Does); DockPanel row = new() { Margin = new Thickness(0, 5, 0, 0) };
                 Button teach = new() { Content = on ? "Again" : "Teach", Appearance = ControlAppearance.Secondary }; AutomationProperties.SetName(teach, $"Teach {p.Does}"); teach.Click += (_, _) => { Lesson([p]); (Content as DockPanel)?.Children.OfType<ScrollViewer>().First().ScrollToTop(); }; DockPanel.SetDock(teach, Dock.Right); row.Children.Add(teach);
                 if (on) { Button gone = new() { Icon = new SymbolIcon(SymbolRegular.Dismiss16), Appearance = ControlAppearance.Transparent, Padding = new Thickness(6), ToolTip = "Forget it" }; AutomationProperties.SetName(gone, $"Forget {p.Does}"); gone.Click += (_, _) => { Taught.Forget(p.Does); if (_now == null && _talkUntil == null) Idle(); else Draw(); }; DockPanel.SetDock(gone, Dock.Right); row.Children.Add(gone); }
-                row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Children = { CountersPage.Text(on ? $"{p.Does}, knows your voice" : p.Does, 13, bold: on), CountersPage.Text($"\"{Voice.Wake}, {p.Say}\"", 12, dim: true) } }); _list.Children.Add(row);
+                row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Children = { CountersPage.Text(on ? $"{p.Does}, knows your voice" : p.Does, 13, bold: on), CountersPage.Text($"\"{Voice.Said(p.Say)}\"", 12, dim: true) } }); _list.Children.Add(row);
             }
             if (have.Count == 0 && Taught.Others.Count == 0) return;
             Button all = new() { Content = "Forget everything it learned", Margin = new Thickness(0, 18, 0, 0) }; all.Click += (_, _) => { if (all.Tag == null) { all.Tag = 1; all.Content = "Press again to forget it all"; return; } Taught.ForgetAll(); Idle(); }; _list.Children.Add(all);

@@ -101,6 +101,20 @@ namespace Streamify.Util.Core
         private static double Loose => CoHost.Current.Sure >= 80 ? 1.15 : CoHost.Current.Sure >= 65 ? 1.25 : 1.4;
         internal static string Wake { get { string w = Plain(CoHost.Current.Wake); return w.Length < 2 ? "Streamify" : w; } }
 
+        // ----- hold to talk -----
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
+        /// <summary>Holding a key takes the place of the wake word.</summary>
+        public static bool Holds => CoHost.Current.Hold > 0;
+        /// <summary>The words as they're said: with the wake word in front, or without it when a key does that job.</summary>
+        public static string Said(string say) => Holds ? say : $"{Wake}, {say}";
+        /// <summary>What was in front of the commands when they were taught.</summary>
+        internal static string Lead => Holds ? "(hold)" : Wake;
+        private static long _heldAt; private static bool _down;
+        /// <summary>Whether the microphone counts right now. The end of a word gets a moment after the key is let go.</summary>
+        private static bool Open_() { int k = CoHost.Current.Hold; if (k <= 0 || _teach != null) return true; bool down = (GetAsyncKeyState(k) & 0x8000) != 0; if (down) _heldAt = Environment.TickCount64; if (down != _down) { _down = down; Tell(); } return down || Environment.TickCount64 - _heldAt < 350; }
+        public static bool Held => _down;
+        public static string KeyName(int k) => k switch { 0 => "", 1 => "Left mouse button", 2 => "Right mouse button", 4 => "Middle mouse button", 5 => "Mouse button 4", 6 => "Mouse button 5", _ => System.Windows.Input.KeyInterop.KeyFromVirtualKey(k) is var x and not System.Windows.Input.Key.None ? x.ToString() : $"Key {k}" };
+
         private static Action<float[]> _teach; private static Boost _boost; private static VoicePrint.Cutter _cutter; private static string _openId = ""; private static long _lastData, _lastSound, _lastRun; private static bool _english;
         private static Dictionary<string, Phrase> _does = [];
         /// <summary>How loud the microphone is, 0 to 100, and whether someone is talking.</summary>
@@ -118,7 +132,7 @@ namespace Streamify.Util.Core
         {
             CoHostSettings s = CoHost.Current; bool teach = _teach != null;
             List<Phrase> all = s.Voice || teach ? Phrases() : [];
-            string wake = Wake, want = s.Voice || teach ? $"{wake}|{MusicTools.Current.Mic}|{teach}|{string.Join("|", all.Select(p => p.Say))}" : "";
+            string wake = Wake, want = s.Voice || teach ? $"{wake}|{s.Hold}|{MusicTools.Current.Mic}|{teach}|{string.Join("|", all.Select(p => p.Say))}" : "";
             Task.Run(() => { lock (Gate) { if (want == _loaded) return; _loaded = want; Close(); if (want.Length > 0) Open(wake, all, teach); } Tell(); });
         }
 
@@ -146,14 +160,14 @@ namespace Streamify.Util.Core
                 _lastData = _lastSound = Environment.TickCount64;
                 _mic.DataAvailable += (_, d) =>
                 {
-                    if (d.BytesRecorded == 0) return; _lastData = Environment.TickCount64; List<short> up = new(1000); bool sound = false;
-                    front.Add(d.Buffer, d.BytesRecorded, v => { if (v > 2e-5f || v < -2e-5f) sound = true; cut.Add(v); up.Add((short)(boost.Up(v) * 32767)); });
+                    if (d.BytesRecorded == 0) return; _lastData = Environment.TickCount64; List<short> up = new(1000); bool sound = false, open = Open_();
+                    front.Add(d.Buffer, d.BytesRecorded, v => { if (v > 2e-5f || v < -2e-5f) sound = true; float b = boost.Up(v); cut.Add(open ? v : 0); up.Add(open ? (short)(b * 32767) : (short)0); });
                     if (sound) _lastSound = _lastData; stream.Add(up);
                 };
                 _mic.RecordingStopped += (x, _) => { if (ReferenceEquals(x, _mic)) Again(2000); }; // unplugged, or another program took it over
                 _mic.StartRecording();
                 if (!teach) Windows(wake, phrases, stream);
-                Status = teach ? "" : _english || Taught.Ready.Count > 0 ? $"Listening on {MicNow}. Say \"{wake}\" first, then what you want." : "Windows is missing its English speech pack, so it only knows the commands you teach it. Press Teach it my voice, or add the pack in Windows Settings, Time and language, Speech.";
+                Status = teach ? "" : _english || Taught.Ready.Count > 0 ? Holds ? $"Ready on {MicNow}. Hold {KeyName(CoHost.Current.Hold)} and say what you want." : $"Listening on {MicNow}. Say \"{wake}\" first, then what you want." : "Windows is missing its English speech pack, so it only knows the commands you teach it. Press Teach it my voice, or add the pack in Windows Settings, Time and language, Speech.";
                 Logger.Info(LogSource.Core, $"Voice control is on with {phrases.Count} phrases, {Taught.Ready.Count} of them taught.");
                 _again = new Timer(_ => Watch(), null, 4000, 4000);
             }
@@ -174,8 +188,8 @@ namespace Streamify.Util.Core
                 RecognizerInfo r = SpeechRecognitionEngine.InstalledRecognizers().Where(x => x.Culture.TwoLetterISOLanguageName == "en").OrderByDescending(x => x.Culture.Name == "en-US").FirstOrDefault();
                 if (r == null) return;
                 // it can only read English letters, so anything else needs the trainer
-                static bool Reads(string s) => s.All(c => c < 128); string[] says = phrases.Select(p => p.Say).Where(Reads).ToArray(); if (!Reads(wake) || says.Length == 0) return;
-                GrammarBuilder b = new() { Culture = r.Culture }; b.Append(wake); b.Append(new Choices(says));
+                static bool Reads(string s) => s.All(c => c < 128); string[] says = phrases.Select(p => p.Say).Where(Reads).ToArray(); if (!Holds && !Reads(wake) || says.Length == 0) return;
+                GrammarBuilder b = new() { Culture = r.Culture }; if (!Holds) b.Append(wake); b.Append(new Choices(says));
                 e = new(r) { EndSilenceTimeout = TimeSpan.FromMilliseconds(300), EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(650), MaxAlternates = 4 };
                 e.LoadGrammar(new Grammar(b) { Name = "commands" });
                 e.SpeechRecognized += (_, a) => OnHeard(a.Result, true); e.SpeechRecognitionRejected += (_, a) => OnHeard(a.Result, false);

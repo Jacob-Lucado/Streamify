@@ -26,6 +26,8 @@ namespace Streamify.Util.Core
         /// <summary>Right away instead of after the song.</summary>
         public bool Now { get; set; }
         /// <summary>Shows the music video of every song on the overlay while it plays, without its sound.</summary>
+        /// <summary>How many viewers have to ask to skip a video before it goes. 0 is only mods.</summary>
+        public int Votes { get; set; } = 5;
         public bool Songs { get; set; } = true;
         /// <summary>The real music video even when it's cut differently from the song. Otherwise one that lines up goes first.</summary>
         public bool Best { get; set; }
@@ -85,6 +87,13 @@ namespace Streamify.Util.Core
         {
             string c = Data.Command.Trim(); if (!Data.On || c.Length < 2 || !message.StartsWith(c, StringComparison.OrdinalIgnoreCase) || message.Length > c.Length && message[c.Length] != ' ') return;
             string rest = message[c.Length..].Trim();
+            // viewers vote a video away with the same words a mod uses
+            if (!staff && rest.Equals("skip", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Data.Votes <= 0 || Guests.Playing is not { PlayerType: nameof(Enums.RequestPlayerType.Video) } on) return; if (_voteFor != on.Trackid) { _voteFor = on.Trackid; Away.Clear(); }
+                if (!Away.Add(user)) return; _sent = DateTime.UtcNow; Stage.Soon(); if (Away.Count < Data.Votes) return;
+                Away.Clear(); _ = TwitchHandler.SayInChatAsync("Chat has spoken. Next!"); await Guests.SkipAsync(); return;
+            }
             if (staff && rest.Equals("skip", StringComparison.OrdinalIgnoreCase)) { if (Guests.Playing?.PlayerType == nameof(Enums.RequestPlayerType.Video)) await Guests.SkipAsync(); return; }
             if (!(staff || Data.Who == "everyone" || Data.Who == "subs" && (sub || vip)) || Settings.UserBlacklist?.Any(b => string.Equals(b.Username, user, StringComparison.OrdinalIgnoreCase)) == true) return;
             if (!staff && Told.TryGetValue(user, out DateTime at) && DateTime.UtcNow - at < TimeSpan.FromSeconds(6)) return; Told[user] = DateTime.UtcNow;
@@ -106,9 +115,10 @@ namespace Streamify.Util.Core
             // the next one's video is ready before its song starts
             if (Data.Songs && GlobalObjects.QueueTracks.FirstOrDefault(q => q.Played == 0 && q.Trackid != s.SongId && !string.IsNullOrEmpty(q.Title)) is { } n) SongVideos.Ready(n);
         }
+        private static readonly HashSet<string> Away = new(StringComparer.OrdinalIgnoreCase); private static string _voteFor = "";
         public static object State()
         {
-            if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, t = Unix, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false } : null;
+            if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, t = Unix, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false, votes = _voteFor == r.Trackid ? Away.Count : 0, need = Data.On && _voteFor == r.Trackid && Away.Count > 0 ? Data.Votes : 0 } : null;
             // the song that's on, with the name of whoever asked for it
             if (Data.Songs && !NameTune.On && GlobalObjects.CurrentSong is { Title.Length: > 0 } s && SongVideos.For(s, Guests.NowFrom == Enums.RequestPlayerType.YouTube) is { Length: 11 } v)
                 return new { id = v, at = (int)Math.Max(0, Clock.Now(DateTime.UtcNow) + Data.Moved.GetValueOrDefault(v)), t = Unix, playing = s.IsPlaying, title = string.IsNullOrWhiteSpace(s.Artists) || s.Title.Contains(s.Artists, StringComparison.OrdinalIgnoreCase) ? s.Title : $"{s.Artists} - {s.Title}", who = Guests.Playing?.Requester ?? GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId)?.Requester ?? "", song = true };
