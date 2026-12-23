@@ -70,6 +70,14 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         UiScaleHandler.ApplyToWindow(this, Settings.UiScale);
         ApplyMinSizeOverride();
         ApplyPaneOpenAndToggle(InitialPaneDisplayMode, InitialPaneOpen);
+        // Back to the size and the spot it had last time. Once the window is loading it's too late to change this
+        string spot = Util.Core.Session.Get("shell.at"); _small = spot.EndsWith("|small");
+        if (WindowFit.Put(this, spot, _small ? 1 : UiScaleHandler.Clamp(Settings.UiScale))) { if (_small) WindowState = WindowState.Normal; }
+        else if (Settings.PosX > -10000 && Settings.PosY > -10000 && (Settings.PosX != 0 || Settings.PosY != 0))
+        {
+            Left = Settings.PosX;
+            Top = Settings.PosY;
+        }
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.K && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control) { e.Handled = true; QuickSearchWindow.Open(this); } };
     }
 
@@ -450,15 +458,6 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             TitleBarLogo.Source = bitmap;
         if (TrayIcon != null)
             TrayIcon.Icon = bitmap;
-
-        // Back to the size and the spot it had last time
-        string spot = Util.Core.Session.Get("shell.at"); _small = spot.EndsWith("|small");
-        if (WindowFit.Put(this, spot, _small ? 1 : UiScaleHandler.Clamp(Settings.UiScale))) { if (_small) WindowState = WindowState.Normal; }
-        else if (Settings.PosX > -10000 && Settings.PosY > -10000 && (Settings.PosX != 0 || Settings.PosY != 0))
-        {
-            Left = Settings.PosX;
-            Top = Settings.PosY;
-        }
 
         StateChanged += ShellWindow_OnStateChanged;
         if (Settings.Player != PlayerType.Spotify)
