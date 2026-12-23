@@ -17,7 +17,9 @@ namespace Streamify.Models.Spotify
         public string Url { get; set; }
         public int DurationPercentage { get; set; }
         public int DurationTotal { get; set; }
-        public int Progress { get; set; }
+        public int Progress { get; set { field = value; ProgressAt = DateTime.UtcNow; } }
+        /// <summary>When that was read.</summary>
+        internal DateTime ProgressAt { get; private set; } = DateTime.UtcNow;
         public PlaylistInfo Playlist { get; set; }
         public List<SimpleArtist> FullArtists { get; set; }
 

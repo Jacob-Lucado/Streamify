@@ -19,6 +19,7 @@ namespace Streamify.Views.WPFUI.Pages;
 public sealed class VideosPage : Page
 {
     private readonly StackPanel _list = new() { Margin = new Thickness(0, 10, 0, 0) }; private readonly TextBlock _now = CountersPage.Text("", 13, bold: true), _note = CountersPage.Text("", 12, dim: true);
+    private readonly WrapPanel _move = new() { Margin = new Thickness(0, 6, 0, 0) };
     private readonly TextBlock _song = CountersPage.Text("", 13);
     private readonly Button _skip = new() { Content = "Skip this video", Icon = new SymbolIcon(SymbolRegular.Next24), Visibility = Visibility.Collapsed }; private string _drawn = "-";
     private readonly System.Windows.Threading.DispatcherTimer _t = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -41,7 +42,10 @@ public sealed class VideosPage : Page
         add.Click += async (_, _) => await Add(); link.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await Add(); }; _skip.Click += (_, _) => _ = Guests.SkipAsync();
         all.Children.Add(Card(CountersPage.Text("Waiting", 16, bold: true), Gap(new WrapPanel { Children = { link, add } }, 10), Gap(_note, 6), Gap(_now, 8), Gap(new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { _skip } }, 6), _list));
 
-        all.Children.Add(Card(Switch("Show the music video of every song", d.Songs, v => d.Songs = v), Gap(CountersPage.Text("Streamify finds the official video of the song that's on and puts it on the Video screen, without sound. That goes for your own music and for song requests, with the viewer's name on it. Pear has to be open, because it does the searching.", 12, dim: true), 4), Gap(_song, 8)));
+        all.Children.Add(Card(Switch("Show the music video of every song", d.Songs, v => d.Songs = v), Gap(CountersPage.Text("Streamify finds the official video of the song that's on and puts it on the Video screen, without sound. That goes for your own music and for song requests, with the viewer's name on it. Pear has to be open, because it does the searching.", 12, dim: true), 4),
+            Gap(Switch("Always the real music video, even if it's longer than the song", d.Best, v => d.Best = v), 12), Gap(CountersPage.Text("Off, a video that's exactly as long as the song goes first, like a visualizer, because that one runs in step.", 12, dim: true), 4), Gap(_song, 12), _move));
+        void Shift(string t, int ms) { Button b = new() { Content = t, Margin = new Thickness(0, 0, 6, 0) }; b.Click += (_, _) => { Videos.Move(ms); Draw(); }; _move.Children.Add(b); }
+        Shift("5 s back", -5000); Shift("1 s back", -1000); Shift("0.2 s back", -200); Shift("0.2 s ahead", 200); Shift("1 s ahead", 1000); Shift("5 s ahead", 5000);
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = all }; _t.Tick += (_, _) => Draw();
         Loaded += (_, _) => { Videos.Changed += Later; Guests.Changed += Later; _t.Start(); _drawn = "-"; Draw(); }; Unloaded += (_, _) => { Videos.Changed -= Later; Guests.Changed -= Later; _t.Stop(); };
     }
@@ -49,7 +53,7 @@ public sealed class VideosPage : Page
 
     private void Draw()
     {
-        _song.Text = Videos.Data.Songs && Guests.Playing?.PlayerType != "Video" && GlobalObjects.CurrentSong?.Title is { Length: > 0 } t ? $"{t}: {SongVideos.Status}" : ""; _song.Visibility = _song.Text.Length > 0 && SongVideos.Status.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _song.Text = Videos.Data.Songs && Guests.Playing?.PlayerType != "Video" && GlobalObjects.CurrentSong?.Title is { Length: > 0 } t ? $"{t}: {SongVideos.Status}" : ""; _song.Visibility = _song.Text.Length > 0 && SongVideos.Status.Length > 0 ? Visibility.Visible : Visibility.Collapsed; _move.Visibility = Videos.SongOn.Length > 0 ? Visibility.Visible : Visibility.Collapsed; if (Videos.SongOn.Length > 0) _song.Text += Videos.Data.Moved.TryGetValue(Videos.SongOn, out int by) ? $" You moved it {Math.Abs(by) / 1000.0:0.#} s {(by > 0 ? "ahead" : "back")}, and that's remembered." : " Not in step? Move it, and it's remembered.";
         RequestObject on = Guests.Playing is { PlayerType: "Video" } p ? p : null; _now.Text = on != null ? $"On screen: {on.Title}, for {on.Requester}" : ""; _now.Visibility = _skip.Visibility = on != null ? Visibility.Visible : Visibility.Collapsed; if (Guests.Problem.Length > 0 && _note.Text.Length == 0) _note.Text = Guests.Problem;
         var l = Videos.Data.Waiting.Where(v => v.Id != on?.Trackid).ToList(); string key = string.Join("|", l.Select(v => v.Id + v.Ok)); if (key == _drawn) return; _drawn = key; _list.Children.Clear();
         if (l.Count == 0) { _list.Children.Add(CountersPage.Text("No videos waiting.", 13)); return; }

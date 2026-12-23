@@ -27,6 +27,10 @@ namespace Streamify.Util.Core
         public bool Now { get; set; }
         /// <summary>Shows the music video of every song on the overlay while it plays, without its sound.</summary>
         public bool Songs { get; set; } = true;
+        /// <summary>The real music video even when it's cut differently from the song. Otherwise one that lines up goes first.</summary>
+        public bool Best { get; set; }
+        /// <summary>How far each video was moved by hand, in milliseconds.</summary>
+        public Dictionary<string, int> Moved { get; set; } = [];
         public List<VideoRequest> Waiting { get; set; } = [];
     }
 
@@ -43,7 +47,7 @@ namespace Streamify.Util.Core
             {
                 if (_d != null) return _d;
                 try { if (File.Exists(FilePath)) _d = JsonConvert.DeserializeObject<VideosFile>(File.ReadAllText(FilePath)); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Couldn't read videos.json: {ex.Message}"); }
-                _d ??= new VideosFile(); _d.Waiting ??= []; return _d;
+                _d ??= new VideosFile(); _d.Waiting ??= []; _d.Moved ??= []; return _d;
             }
         }
         public static void Save()
@@ -91,18 +95,32 @@ namespace Streamify.Util.Core
         // ----- the overlay -----
 
         /// <summary>What the Video screen shows: a video that was asked for, or the video of the song that's on.</summary>
+        private static readonly SongClock Clock = new(); private static long Unix => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        /// <summary>The song video that's on the screen, or empty.</summary>
+        public static string SongOn { get; private set; } = "";
+        /// <summary>Moves the song video that's on a bit, and remembers it for the next time.</summary>
+        public static void Move(int ms) { if (SongOn.Length == 0) return; int n = Math.Clamp(Data.Moved.GetValueOrDefault(SongOn) + ms, -600_000, 600_000); if (n == 0) Data.Moved.Remove(SongOn); else Data.Moved[SongOn] = n; Save(); _sent = DateTime.UtcNow; Stage.Soon(); }
+        private static void Follow()
+        {
+            if (GlobalObjects.CurrentSong is not { } s) return; Clock.Read(s.SongId ?? s.Title, s.Progress, s.ProgressAt, s.IsPlaying);
+            // the next one's video is ready before its song starts
+            if (Data.Songs && GlobalObjects.QueueTracks.FirstOrDefault(q => q.Played == 0 && q.Trackid != s.SongId && !string.IsNullOrEmpty(q.Title)) is { } n) SongVideos.Ready(n);
+        }
         public static object State()
         {
-            if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false } : null;
+            if (Guests.Playing is { } r && r.PlayerType == nameof(Enums.RequestPlayerType.Video)) return Guests.Out ? new { id = r.Trackid, at = Guests.Position, t = Unix, playing = Guests.IsPlaying, title = r.Title, who = r.Requester, song = false } : null;
             // the song that's on, with the name of whoever asked for it
             if (Data.Songs && !NameTune.On && GlobalObjects.CurrentSong is { Title.Length: > 0 } s && SongVideos.For(s, Guests.NowFrom == Enums.RequestPlayerType.YouTube) is { Length: 11 } v)
-                return new { id = v, at = LyricsService.PositionMs(), playing = s.IsPlaying, title = string.IsNullOrWhiteSpace(s.Artists) || s.Title.Contains(s.Artists, StringComparison.OrdinalIgnoreCase) ? s.Title : $"{s.Artists} - {s.Title}", who = Guests.Playing?.Requester ?? GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId)?.Requester ?? "", song = true };
+                return new { id = v, at = (int)Math.Max(0, Clock.Now(DateTime.UtcNow) + Data.Moved.GetValueOrDefault(v)), t = Unix, playing = s.IsPlaying, title = string.IsNullOrWhiteSpace(s.Artists) || s.Title.Contains(s.Artists, StringComparison.OrdinalIgnoreCase) ? s.Title : $"{s.Artists} - {s.Title}", who = Guests.Playing?.Requester ?? GlobalObjects.ReqList.FirstOrDefault(x => x.Trackid == s.SongId)?.Requester ?? "", song = true };
             return null;
         }
         /// <summary>Tells the overlay when something changed, and where the video is every few seconds so they stay together.</summary>
-        public static void Tick()
+        public static void Tick() { if (_fast != null) return; _fast = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; _fast.Tick += (_, _) => Look(); _fast.Start(); }
+        private static System.Windows.Threading.DispatcherTimer _fast;
+        private static void Look()
         {
-            string now = State() is { } o ? JsonConvert.SerializeObject(new { a = ((dynamic)o).id, b = ((dynamic)o).playing }) : ""; if (now == _was && (now.Length == 0 || DateTime.UtcNow - _sent < TimeSpan.FromSeconds(10))) return;
+            Follow(); dynamic o = State(); SongOn = o != null && o.song ? o.id : ""; string now = o == null ? "" : $"{o.id}|{o.playing}"; bool jump = Clock.Seen() && SongOn.Length > 0;
+            if (now == _was && !jump && (now.Length == 0 || DateTime.UtcNow - _sent < TimeSpan.FromSeconds(10))) return;
             _was = now; _sent = DateTime.UtcNow; Stage.Soon();
         }
     }
