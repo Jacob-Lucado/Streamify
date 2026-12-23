@@ -206,7 +206,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%fps%", "%playtime%", "%gpu%", "%cpu%", "%ram%", "%temp%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%gamestats%", "%specs%", "%fps%", "%playtime%", "%gpu%", "%cpu%", "%ram%", "%temp%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {
@@ -428,8 +428,8 @@ namespace Streamify.Util.Core.Actions
             "brb" => new StreamAction { Name = "BRB scene", Triggers = { new() { Kind = "hotkey", Value = "Ctrl+Shift+B" } }, Steps = { new() { Kind = "obsscene", A = "BRB" }, new() { Kind = "playpause" } } },
             "dice" => new StreamAction { Name = "!roll", Triggers = { new() { Kind = "command", Value = "!roll, !dice" } }, Steps = { new() { Kind = "reply", A = "🎲 You rolled a %random:1-6%!" } }, UserCooldownSeconds = 10 },
             "counter" => new StreamAction { Name = "Death counter", Triggers = { new() { Kind = "command", Value = "!death", Who = "mods" } }, Steps = { new() { Kind = "setglobal", A = "deaths", B = "+1" }, new() { Kind = "chat", A = "☠ Deaths so far: %global:deaths%" } } },
-            "specs" => new StreamAction { Name = "!specs", Triggers = { new() { Kind = "command", Value = "!specs, !pc" } }, Steps = { new() { Kind = "reply", A = "🖥️ %gpu%, %cpu%, %ram% GB RAM" } }, UserCooldownSeconds = 15 },
-            "fps" => new StreamAction { Name = "!fps", Triggers = { new() { Kind = "command", Value = "!fps, !game" } }, Steps = { new() { Kind = "reply", A = "🎮 %game%, %fps% FPS, %playtime% in" } }, UserCooldownSeconds = 15 },
+            "specs" => new StreamAction { Name = "!specs", Triggers = { new() { Kind = "command", Value = "!specs, !pc" } }, Steps = { new() { Kind = "reply", A = "🖥️ %specs%" } }, UserCooldownSeconds = 15 },
+            "fps" => new StreamAction { Name = "!fps", Triggers = { new() { Kind = "command", Value = "!fps, !game" } }, Steps = { new() { Kind = "reply", A = "🎮 %gamestats%" } }, UserCooldownSeconds = 15 },
             "newgame" => new StreamAction { Name = "Say what I'm playing", Triggers = { new() { Kind = "gameopen" } }, Steps = { new() { Kind = "chat", A = "🎮 Now playing %game%!" } } },
             _ => new StreamAction()
         };

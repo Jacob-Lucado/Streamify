@@ -106,7 +106,7 @@ jobs:
         with: { name: voice, path: "*.png" }
   radio-mac:
     if: ${{ inputs.radio }}
-    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-15, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

@@ -25,7 +25,7 @@ namespace Streamify.Util.General
                 if (i >= 76) File.WriteAllText(Path.Combine(booster, "now.json"), $"{{\"at\":{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()},\"game\":\"{game}\",\"program\":\"{(game.Length > 0 ? "notepad" : "")}\",\"since\":{DateTimeOffset.UtcNow.AddMinutes(-90).ToUnixTimeMilliseconds()},\"fps\":144,\"low\":90,\"temp\":61,\"cpu\":\"Ryzen 7\",\"gpu\":\"RTX 4070\",\"ram\":32}}");
                 if (i == 78) RadioPlayer.Data.Rules.Add(new MusicRule { Match = "notepad.exe", Name = "Test game", List = RadioPlayer.Data.Mine[0].Url });
                 if (i == 80) { pad = System.Diagnostics.Process.Start("notepad.exe"); game = "Elden Ring"; }
-                if (i >= 80) Say($"   station: {RadioPlayer.Station?.Name}, rule: {Follow.Station?.Name ?? "-"}, words: {Core.Actions.ActionEngine.Fill("%game% %fps% %playtime% %gpu% %cpu% %ram% %temp% %nope%", new())}");
+                if (i >= 80) Say($"   station: {RadioPlayer.Station?.Name}, rule: {Follow.Station?.Name ?? "-"}, words: {Core.Actions.ActionEngine.Fill("%game% %fps% %playtime% %gpu% %cpu% %ram% %temp% %nope% | %specs% | %gamestats%", new())}");
                 if (i == 94) { foreach (var p in System.Diagnostics.Process.GetProcessesByName("notepad")) p.Kill(); game = ""; }
                 if (i == 66) Say(await RadioPlayer.UseAsync("https://hls.somafm.com/hls/groovesalad/128k/program.m3u8")); // one in small files
             }

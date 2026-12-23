@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace Streamify.Util.Core
 {
@@ -32,8 +33,11 @@ namespace Streamify.Util.Core
         /// <summary>A word for messages, or null when it isn't one of ours. Empty when Booster is closed or doesn't know.</summary>
         public static string Word(string key) => key switch
         {
-            "fps" => N("fps"), "low" => N("low"), "temp" => N("temp"), "gpu" => Str("gpu"), "cpu" => Str("cpu"), "ram" => N("ram"), "playtime" => Played(), _ => null
+            "fps" => N("fps"), "low" => N("low"), "temp" => N("temp"), "gpu" => Str("gpu"), "cpu" => Str("cpu"), "ram" => N("ram"), "playtime" => Played(), "specs" => Specs(), "gamestats" => Stats(), _ => null
         };
+        // whole sentences, so a message still reads right when no game runs or a part isn't known
+        private static string Specs() { if (!On) return "Lucado Booster isn't open right now"; string s = string.Join(", ", new[] { Str("gpu"), Str("cpu"), Num("ram") > 0 ? $"{Num("ram")} GB RAM" : "" }.Where(x => x.Length > 0)); return s.Length > 0 ? s : "Still looking at this PC"; }
+        private static string Stats() => Game.Length == 0 ? "No game running right now" : string.Join(", ", new[] { Game, Num("fps") > 0 ? $"{Num("fps")} FPS" : "", Played() is { Length: > 0 } t ? $"{t} in" : "" }.Where(x => x.Length > 0));
         private static string N(string k) => Num(k) is > 0 and int n ? n.ToString() : "";
         private static string Played()
         {
