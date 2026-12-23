@@ -254,24 +254,23 @@
                             </ListBox.ItemsPanel>
                         </ListBox>
 
-                        <StackPanel
+                        <WrapPanel
                             Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Orientation="Horizontal">
+                            Margin="0,12,0,0">
                             <ui:Button
-                                Margin="0,0,8,0"
+                                Margin="0,0,8,8"
                                 Appearance="Secondary"
                                 Click="BtnImportArtists_OnClick"
                                 Content="{DynamicResource common_import}"
                                 Icon="{ui:SymbolIcon ArrowDownload24}" />
                             <ui:Button
-                                Margin="0,0,8,0"
+                                Margin="0,0,8,8"
                                 Appearance="Secondary"
                                 Click="BtnRefreshArtistIds_OnClick"
                                 Content="{DynamicResource window_blocklist_refresh_ids}"
                                 Icon="{ui:SymbolIcon ArrowSync24}" />
                             <ui:Button
-                                Margin="0,0,8,0"
+                                Margin="0,0,8,8"
                                 Appearance="Secondary"
                                 Command="{Binding RemoveSelectedArtistCommand}"
                                 Content="{DynamicResource common_remove_selected}"
@@ -281,7 +280,7 @@
                                 Command="{Binding ClearArtistsCommand}"
                                 Content="{DynamicResource window_blocklist_clear_artists}"
                                 Icon="{ui:SymbolIcon Delete24}" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
 
                     <!--  Users  -->
@@ -327,12 +326,11 @@
                             </ListBox.ItemsPanel>
                         </ListBox>
 
-                        <StackPanel
+                        <WrapPanel
                             Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Orientation="Horizontal">
+                            Margin="0,12,0,0">
                             <ui:Button
-                                Margin="0,0,8,0"
+                                Margin="0,0,8,8"
                                 Appearance="Secondary"
                                 Command="{Binding RemoveSelectedUserCommand}"
                                 Content="{DynamicResource common_remove_selected}"
@@ -342,7 +340,7 @@
                                 Command="{Binding ClearUsersCommand}"
                                 Content="{DynamicResource window_blocklist_clear_users}"
                                 Icon="{ui:SymbolIcon Delete24}" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
 
                     <!--  Songs  -->
@@ -411,12 +409,11 @@
                             </ListBox.ItemsPanel>
                         </ListBox>
 
-                        <StackPanel
+                        <WrapPanel
                             Grid.Row="2"
-                            Margin="0,12,0,0"
-                            Orientation="Horizontal">
+                            Margin="0,12,0,0">
                             <ui:Button
-                                Margin="0,0,8,0"
+                                Margin="0,0,8,8"
                                 Appearance="Secondary"
                                 Command="{Binding RemoveSelectedSongCommand}"
                                 Content="{DynamicResource common_remove_selected}"
@@ -426,7 +423,7 @@
                                 Command="{Binding ClearSongsCommand}"
                                 Content="{DynamicResource window_blocklist_clear_songs}"
                                 Icon="{ui:SymbolIcon Delete24}" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
                 </Grid>
             </ui:Card>

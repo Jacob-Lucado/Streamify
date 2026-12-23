@@ -30,7 +30,7 @@ public sealed class CrowdPage : Page
     public CrowdPage()
     {
         Title = "Crowd"; ScrollViewer.SetCanContentScroll(this, false); CrowdFile d = Crowd.Data;
-        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980 };
         DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("crowd"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Crowd", 28, bold: true)); all.Children.Add(top);
         TextBlock sub = CountersPage.Text("Ways to make your viewers part of the show.", dim: true); sub.Margin = new Thickness(0, 2, 0, 14); all.Children.Add(sub);
 

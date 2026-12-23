@@ -29,7 +29,7 @@ public sealed class CoHostPage : Page
     {
         Title = "Co-host"; ScrollViewer.SetCanContentScroll(this, false);
         CoHostSettings s = CoHost.Current;
-        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980 };
         DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("co-host"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Co-host", 28, bold: true)); all.Children.Add(top);
         all.Children.Add(Gap(CountersPage.Text("An extra pair of hands while you're live. It reads the room, picks the music, does what you say and keeps the good parts. It all happens on this PC.", dim: true), 2, 14));
 

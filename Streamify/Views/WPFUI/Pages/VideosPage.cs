@@ -27,7 +27,7 @@ public sealed class VideosPage : Page
     public VideosPage()
     {
         Title = "Videos"; ScrollViewer.SetCanContentScroll(this, false); VideosFile d = Videos.Data;
-        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980 };
         DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("videos"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Videos", 28, bold: true)); all.Children.Add(top);
         all.Children.Add(Gap(CountersPage.Text("The music video of every song, and videos your viewers send, up on your stream.", dim: true), 2, 12));
         Button put = new() { Content = "Put the screen on my stream", Icon = new SymbolIcon(SymbolRegular.Layer24), Margin = new Thickness(0, 0, 0, 14) }; put.Click += (_, _) => { if (Window.GetWindow(this) is ShellWindow shell) StudioPage.OpenAt(shell, "/overlays?show=videoscreen"); }; all.Children.Add(put);

@@ -100,6 +100,7 @@ public partial class ActionsPage : Page
             s.Children.Add(Note("Each one is a working action you can change. Or start from scratch."));
         }
         var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Margin = new Thickness(0, 8, 0, 8) };
+        grid.SizeChanged += (_, e) => { int n = e.NewSize.Width < 860 ? 2 : 4; if (grid.Columns != n) grid.Columns = n; };
         foreach (var (id, name, blurb, icon) in ActionEngine.Templates)
         {
             var c = new CardAction { Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(14), VerticalAlignment = VerticalAlignment.Stretch, IsChevronVisible = false };

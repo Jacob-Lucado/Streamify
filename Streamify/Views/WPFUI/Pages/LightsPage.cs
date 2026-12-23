@@ -22,7 +22,7 @@ public sealed class LightsPage : Page
     public LightsPage()
     {
         Title = "Lights"; ScrollViewer.SetCanContentScroll(this, false); LightsFile d = Lights.Data;
-        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        StackPanel all = new() { Margin = new Thickness(24, 16, 24, 16), MaxWidth = 980 };
         DockPanel top = new(); HyperlinkButton guide = CountersPage.Guide("lights"); DockPanel.SetDock(guide, Dock.Right); top.Children.Add(guide); top.Children.Add(CountersPage.Text("Lights", 28, bold: true)); all.Children.Add(top);
         TextBlock sub = CountersPage.Text("Your room takes on the colors of the song that's playing. Works with WLED strips, Philips Hue and Govee lights.", dim: true); sub.Margin = new Thickness(0, 2, 0, 14); all.Children.Add(sub);
 

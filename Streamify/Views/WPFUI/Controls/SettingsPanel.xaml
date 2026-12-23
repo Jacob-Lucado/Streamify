@@ -980,11 +980,11 @@
                                                     FontSize="10" />
                                             </StackPanel>
                                         </DockPanel>
-                                        <StackPanel Orientation="Horizontal">
+                                        <WrapPanel>
                                             <Button
                                                 x:Name="BtnLogInTwitch"
                                                 MinWidth="150"
-                                                Margin="0,0,8,0"
+                                                Margin="0,0,8,8"
                                                 Click="BtnLogInTwitch_Click"
                                                 Visibility="Visible">
                                                 <StackPanel Orientation="Horizontal">
@@ -1010,7 +1010,7 @@
                                                 Tag="main">
                                                 <TextBlock d:Text="{x:Static local:Resources.menu_twitch_doesnt_work}" Text="{DynamicResource menu_twitch_doesnt_work}" />
                                             </Button>
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </StackPanel>
 
                                     <!--  Bot  -->
@@ -1109,11 +1109,11 @@
                                                     FontSize="10" />
                                             </StackPanel>
                                         </DockPanel>
-                                        <StackPanel Orientation="Horizontal">
+                                        <WrapPanel>
                                             <Button
                                                 x:Name="BtnLogInTwitchBot"
                                                 MinWidth="150"
-                                                Margin="0,0,8,0"
+                                                Margin="0,0,8,8"
                                                 Click="BtnLogInTwitchBot_OnClick">
                                                 <StackPanel Orientation="Horizontal">
                                                     <Viewbox
@@ -1138,7 +1138,7 @@
                                                 Tag="bot">
                                                 <TextBlock d:Text="{x:Static local:Resources.menu_twitch_doesnt_work}" Text="{DynamicResource menu_twitch_doesnt_work}" />
                                             </Button>
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -1878,14 +1878,10 @@
                                         </ComboBox>
                                     </DockPanel>
                                     <DockPanel Margin="0,6,0,0" LastChildFill="True">
-                                        <Label
-                                            Padding="0,5,5,5"
-                                            VerticalAlignment="Center"
-                                            d:Content="{x:Static local:Resources.window_settings_spotify_sr_userlevel_reward}"
-                                            Content="{DynamicResource window_settings_spotify_sr_userlevel_reward}" />
+                                        <TextBlock Margin="0,5,8,5" VerticalAlignment="Center" d:Text="{x:Static local:Resources.window_settings_spotify_sr_userlevel_reward}" Text="{DynamicResource window_settings_spotify_sr_userlevel_reward}" TextWrapping="Wrap" />
                                         <ComboBox
                                             x:Name="CbxAllowedUserLevelsReward"
-                                            Width="220"
+                                            Width="240"
                                             HorizontalAlignment="Right"
                                             IsReadOnly="True"
                                             SelectedIndex="0"
@@ -2558,11 +2554,7 @@
                                         Content="{DynamicResource window_settings_spotify_sr_block_explicit}"
                                         Unchecked="Chbx_BlockAllExplicit_Checked" />
                                     <DockPanel Margin="0,0,0,8" LastChildFill="True">
-                                        <Label
-                                            Padding="0,5,5,5"
-                                            VerticalAlignment="Center"
-                                            d:Content="{x:Static local:Resources.window_settings_spotify_sr_userlevel_explicit}"
-                                            Content="{DynamicResource window_settings_spotify_sr_userlevel_explicit}" />
+                                        <TextBlock Margin="0,5,8,5" VerticalAlignment="Center" d:Text="{x:Static local:Resources.window_settings_spotify_sr_userlevel_explicit}" Text="{DynamicResource window_settings_spotify_sr_userlevel_explicit}" TextWrapping="Wrap" />
                                         <ComboBox
                                             x:Name="CbxAllowedUserLevelsExplicit"
                                             Width="220"
@@ -2705,7 +2697,7 @@
                                         </StackPanel>
                                     </DockPanel>
                                     <DockPanel Margin="0,12,0,0">
-                                        <TextBlock VerticalAlignment="Center" Text="{DynamicResource window_settings_bits_keyword_hint}" />
+                                        <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource window_settings_bits_keyword_hint}" />
                                         <TextBox
                                             x:Name="TbBitsKeyword"
                                             Width="150"

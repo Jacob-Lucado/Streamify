@@ -118,6 +118,7 @@
 
         <!--  Header + options  -->
         <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock
                     x:Name="TxtTitle"
@@ -126,10 +127,9 @@
                     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                     Text="{DynamicResource window_history_title}" />
             </StackPanel>
-            <StackPanel
+            <WrapPanel Grid.Column="1"
                 HorizontalAlignment="Right"
-                VerticalAlignment="Center"
-                Orientation="Horizontal">
+                VerticalAlignment="Center">
                 <ui:ToggleSwitch
                     Margin="0,0,12,0"
                     VerticalAlignment="Center"
@@ -167,7 +167,7 @@
                     Content="{DynamicResource common_refresh}"
                     Icon="{ui:SymbolIcon ArrowSync24}"
                     ToolTip="{DynamicResource window_history_refresh_tooltip}" />
-            </StackPanel>
+            </WrapPanel>
         </Grid>
 
         <!--  Search, and what to list  -->

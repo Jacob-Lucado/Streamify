@@ -212,6 +212,9 @@ namespace Streamify.Views.WPFUI.Controls
         public SettingsPanel()
         {
             InitializeComponent();
+            // the control keeps its place on the right and the words beside it wrap
+            foreach (FrameworkElement c in new FrameworkElement[] { CbxAllowedUserLevelsReward, CbxAllowedUserLevelsExplicit, TbBitsKeyword, CbxUserLevelsMaxReq.Parent as FrameworkElement })
+                if (c?.Parent is DockPanel row) { row.Children.Remove(c); DockPanel.SetDock(c, Dock.Right); row.Children.Insert(0, c); row.LastChildFill = true; }
         }
 
         private void OnPremiumStatusChanged()
