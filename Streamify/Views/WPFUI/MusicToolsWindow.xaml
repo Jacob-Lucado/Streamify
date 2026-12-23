@@ -51,7 +51,7 @@
                         <TextBlock Margin="0,4,0,10" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="A small card in the corner, over windowed and borderless games. Clicks go right through it." TextWrapping="Wrap" />
                         <ui:ToggleSwitch x:Name="TglSongs" Click="Change" Content="When a new song starts" />
                         <ui:ToggleSwitch x:Name="TglRequests" Margin="0,6,0,0" Click="Change" Content="When someone requests a song" />
-                        <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                        <WrapPanel Margin="0,12,0,0">
                             <ComboBox x:Name="CbCorner" Width="150" AutomationProperties.Name="Corner" SelectionChanged="Pop_Changed">
                                 <ComboBoxItem Content="Top left" Tag="tl" /><ComboBoxItem Content="Top right" Tag="tr" /><ComboBoxItem Content="Bottom left" Tag="bl" /><ComboBoxItem Content="Bottom right" Tag="br" />
                             </ComboBox>
@@ -59,7 +59,7 @@
                                 <ComboBoxItem Content="3 seconds" Tag="3" /><ComboBoxItem Content="5 seconds" Tag="5" /><ComboBoxItem Content="8 seconds" Tag="8" /><ComboBoxItem Content="12 seconds" Tag="12" />
                             </ComboBox>
                             <ui:Button Margin="8,0,0,0" Click="TryPop_Click" Content="Show me one" />
-                        </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
                 </ui:Card>
 

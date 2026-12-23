@@ -125,7 +125,10 @@ internal static class UiScaleHandler
     {
         // Loaded bubbles; only handle the window's own Loaded.
         if (sender is Window window && ReferenceEquals(e.OriginalSource, window))
-            { ApplyToWindow(window, Clamp(Settings.UiScale)); if (window is not GuestWindow) window.Dispatcher.BeginInvoke(() => WindowFit.Keep(window), System.Windows.Threading.DispatcherPriority.Loaded); }
+            {
+            // the window style asks for at least 320 of height, which leaves a big gap under two lines of text
+            if (window.SizeToContent == SizeToContent.Height && DependencyPropertyHelper.GetValueSource(window, FrameworkElement.MinHeightProperty).BaseValueSource != BaseValueSource.Local) window.MinHeight = 0;
+            ApplyToWindow(window, Clamp(Settings.UiScale)); if (window is not GuestWindow) window.Dispatcher.BeginInvoke(() => WindowFit.Keep(window), System.Windows.Threading.DispatcherPriority.Loaded); }
     }
 
     private static void OnPopupLikeLoaded(object sender, RoutedEventArgs e)
@@ -190,7 +193,11 @@ internal static class UiScaleHandler
         {
             double width = double.IsNaN(window.Width) || window.Width <= 0 ? window.ActualWidth : window.Width;
             if (width > 0)
-                window.Width = Math.Max(width * ratio, window.MinWidth);
+            {
+                double wide = Math.Max(width * ratio, window.MinWidth); window.Width = wide;
+                // a window that fits its height to what's in it takes its old width back while it loads
+                if (autoHeight) window.Dispatcher.BeginInvoke(() => { if (Math.Abs(window.ActualWidth - wide) > 2) window.Width = wide; }, System.Windows.Threading.DispatcherPriority.Loaded);
+            }
         }
 
         if (!autoHeight)
