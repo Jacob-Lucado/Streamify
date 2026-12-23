@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   mac:
-    # Intel machines: one builds both downloads, and the Apple Silicon ones often have no room
+    # one machine builds both downloads
     runs-on: macos-15
     timeout-minutes: 45
     steps:
