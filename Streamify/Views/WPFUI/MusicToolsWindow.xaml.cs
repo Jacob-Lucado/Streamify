@@ -78,7 +78,7 @@ namespace Streamify.Views.WPFUI
             if (_filling) return;
             MusicToolsSettings s = MusicTools.Current;
             s.Duck = TglDuck.IsChecked == true; s.Threshold = (int)SlThreshold.Value; s.DuckTo = (int)SlDuck.Value; s.HoldMs = (int)SlHold.Value;
-            s.Mic = (CbMic.SelectedItem as MicItem)?.Id ?? "";
+            Mics.Pick((CbMic.SelectedItem as MicItem)?.Id, (CbMic.SelectedItem as MicItem)?.Name);
             s.PopSongs = TglSongs.IsChecked == true; s.PopRequests = TglRequests.IsChecked == true; s.PopCorner = Tag(CbCorner);
             if (int.TryParse(Tag(CbSeconds), out int sec)) s.PopSeconds = sec;
             Labels();

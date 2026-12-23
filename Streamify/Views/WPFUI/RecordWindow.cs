@@ -48,9 +48,7 @@ namespace Streamify.Views.WPFUI
             try
             {
                 using MMDeviceEnumerator all = new();
-                MMDevice device = null; string id = MusicTools.Current.Mic ?? ""; // the same mic as Music tools
-                if (id.Length > 0) try { device = all.GetDevice(id); if (device.State != DeviceState.Active) device = null; } catch { }
-                device ??= all.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
+                MMDevice device = Mics.PickedOrAny(all); // the same mic as Music tools
                 _mic = new WasapiCapture(device, true, 60);
                 _writer = new WaveFileWriter(_file, _mic.WaveFormat.AsStandardWaveFormat());
                 _mic.DataAvailable += (_, e) => { lock (_gate) _writer?.Write(e.Buffer, 0, e.BytesRecorded); };

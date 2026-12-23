@@ -47,9 +47,11 @@ public sealed class CoHostPage : Page
         wake.LostFocus += (_, _) => { string w = Voice.Plain(wake.Text); wake.Text = w.Length > 1 ? w : "Streamify"; if (s.Wake != wake.Text) { s.Wake = wake.Text; CoHost.Save(); } };
         ComboBox sure = Pick("How sure it has to be", [("60", "Relaxed"), ("70", "Normal"), ("82", "Strict")], s.Sure.ToString(), v => { s.Sure = int.Parse(v); CoHost.Save(); });
         Button what = new() { Content = "What can I say?", VerticalAlignment = VerticalAlignment.Bottom }; what.Click += (_, _) => new SayWindow { Owner = Window.GetWindow(this) }.ShowDialog();
-        WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("It listens for", wake), Named("How sure it has to be", sure), what } };
-        StackPanel voice = new() { Children = { Switch("Do what I say", s.Voice, v => { s.Voice = v; CoHost.Save(); }), Gap(CountersPage.Text("\"Streamify, skip this song.\" \"Streamify, add a death.\" Hands stay on the game. Windows does the listening without the internet, it only knows the sentences on its list, and nothing is recorded or sent. English only for now.", 12, dim: true), 4), row,
-            Gap(Switch("Show a pop-up when it hears me", s.VoicePop, v => { s.VoicePop = v; CoHost.Save(); }), 10), Gap(_voice, 10), _heard } };
+        Button teach = new() { Content = "Teach it my voice", Icon = new SymbolIcon(SymbolRegular.Mic24), Appearance = ControlAppearance.Primary, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 0, 0, 0) }; teach.Click += (_, _) => { new TeachWindow { Owner = Window.GetWindow(this) }.ShowDialog(); OnVoice(); };
+        _wrong.Click += (_, _) => Voice.Wrong();
+        WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("It listens for", wake), Named("How sure it has to be", sure), what, teach } };
+        StackPanel voice = new() { Children = { Switch("Do what I say", s.Voice, v => { s.Voice = v; CoHost.Save(); }), Gap(CountersPage.Text("\"Streamify, skip this song.\" \"Streamify, add a death.\" Hands stay on the game. It listens on this PC without the internet, only knows the commands on its list, and never records or sends anything. Teach it your voice and it hears you much better, in any language.", 12, dim: true), 4), row,
+            Gap(Switch("Show a pop-up when it hears me", s.VoicePop, v => { s.VoicePop = v; CoHost.Save(); }), 10), Gap(new MicPicker(), 14), Gap(_voice, 12), _heard, Gap(_wrong, 8) } };
         all.Children.Add(Card(voice));
 
         // moments
@@ -98,7 +100,8 @@ public sealed class CoHostPage : Page
         _rate.Text = Room.PerMinute == 0 ? "Chat is quiet. Messages, subs, cheers and raids move it." : $"{Room.PerMinute} message{(Room.PerMinute == 1 ? "" : "s")} in the last minute";
         _dj.Text = Dj.Said.Length > 0 ? "Last pick: " + Dj.Said : ""; _line.InvalidateVisual();
     }
-    private void OnVoice() { _voice.Text = CoHost.Current.Voice ? Voice.Status : ""; _heard.Text = CoHost.Current.Voice ? Voice.LastHeard : ""; }
+    private void OnVoice() { _voice.Text = CoHost.Current.Voice ? Voice.Status : ""; _heard.Text = CoHost.Current.Voice ? Voice.LastHeard : ""; _wrong.Visibility = CoHost.Current.Voice && Voice.CanUndo ? Visibility.Visible : Visibility.Collapsed; if (_voice.Text.Length > 0) _voice.Text += Taught.OldWake is { Length: > 0 } old ? $" You taught it with \"{old}\", so teach it again or change the word back." : Taught.Ready.Count > 0 ? $" It knows {Taught.Ready.Count} command{(Taught.Ready.Count == 1 ? "" : "s")} in your voice." : Voice.Wake.Length <= 4 ? $" \"{Voice.Wake}\" is short and easy to miss. Something like \"hey {Voice.Wake}\" works better." : ""; }
+    private readonly Button _wrong = new() { Content = "That was wrong", ToolTip = "It learns not to fall for that one again", Visibility = Visibility.Collapsed };
 
     private readonly StackPanel _rules = new();
     private void DrawRules()

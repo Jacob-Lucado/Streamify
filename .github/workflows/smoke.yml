@@ -1,10 +1,14 @@
 name: Smoke test
 
 # Opens the real apps on a real Mac and a real Windows PC, checks they stay up, and keeps a screenshot. Run it by hand before a release.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      voice: { description: Only look at the voice trainer, type: boolean, default: false }
 
 jobs:
   mac:
+    if: ${{ !inputs.voice }}
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
@@ -36,6 +40,7 @@ jobs:
           done
           cat ~/Library/Application\ Support/Streamify/streamify.log || true
   windows:
+    if: ${{ !inputs.voice }}
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -70,3 +75,29 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows, path: "*.png" }
+  voice:
+    if: ${{ inputs.voice }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - name: Build
+        run: dotnet build Streamify/Streamify.csproj -c Release -o out -p:Version=9.9.9 -p:FileVersion=9.9.9 -p:AssemblyVersion=9.9.9.0
+      - name: Open the Co-host page and the trainer
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+          function Shot($name) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\$name.png") }
+          function Named($name) { [Windows.Automation.AutomationElement]::RootElement.FindFirst("Descendants", (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $name))) }
+          New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"; Set-Content out\cohost.json '{"Voice":true,"Wake":"bot","Sure":60}'
+          $p = Start-Process out\Streamify.exe "--open cohost" -PassThru; Start-Sleep 28; Shot "a-start"
+          $b = Named "Teach it my voice"; if ($b) { $b.GetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern).ScrollIntoView(); Start-Sleep 2; Shot "b-page"; Start-Job { } | Out-Null; $b.SetFocus(); [Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 5; Shot "c-trainer"
+            $s = Named "Start"; if ($s) { $s.SetFocus(); [Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 2; Shot "d-lesson" } } else { Write-Output "no trainer button" }
+          if ($p.HasExited) { Write-Output "::error::closed by itself" ; $bad = 1 }
+          Get-ChildItem out -Recurse -Filter *.log | ForEach-Object { Get-Content $_ -Tail 30 }
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: voice, path: "*.png" }

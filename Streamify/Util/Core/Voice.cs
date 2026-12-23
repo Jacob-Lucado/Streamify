@@ -18,7 +18,7 @@ namespace Streamify.Util.Core
 {
     /// <summary>
     /// Runs things by voice: "Streamify, skip this song". Windows' own offline speech recognition does the listening, and it only
-    /// knows the sentences on the list, so it can't write down anything else. Nothing is recorded and nothing leaves the PC.
+    /// knows the sentences on the list, so it can't write down anything else. Commands taught in the trainer are matched by VoicePrint instead. Nothing leaves the PC.
     /// </summary>
     internal static class Voice
     {
@@ -35,7 +35,7 @@ namespace Streamify.Util.Core
         /// <summary>What it's doing, for the page.</summary>
         public static string Status { get; private set; } = "";
         public static string LastHeard { get; private set; } = "";
-        public static bool On => _engine != null;
+        public static bool On => _mic != null;
         public static event Action Changed;
         private static void Tell() => Application.Current?.Dispatcher.BeginInvoke(() => Changed?.Invoke());
 
@@ -87,14 +87,29 @@ namespace Streamify.Util.Core
         // the recognizer reads words, so a name keeps only its letters and digits: "BRB scene!" becomes "BRB scene"
         internal static string Plain(string s) => Regex.Replace(Regex.Replace(s ?? "", @"[^\p{L}\p{Nd}' ]", " "), @"\s+", " ").Trim();
 
+        /// <summary>How close to your own takes it has to be, for each setting on the page.</summary>
+        private static double Loose => CoHost.Current.Sure >= 80 ? 1.15 : CoHost.Current.Sure >= 65 ? 1.25 : 1.4;
+        internal static string Wake { get { string w = Plain(CoHost.Current.Wake); return w.Length < 2 ? "Streamify" : w; } }
+
+        private static Action<float[]> _teach; private static Boost _boost; private static VoicePrint.Cutter _cutter; private static string _openId = ""; private static long _lastData, _lastSound, _lastRun; private static bool _english;
+        private static Dictionary<string, Phrase> _does = [];
+        /// <summary>How loud the microphone is, 0 to 100, and whether someone is talking.</summary>
+        public static int Level => _boost?.Level ?? 0;
+        public static bool Talking => _cutter?.Talking == true;
+        /// <summary>The microphone it's listening to right now.</summary>
+        public static string MicNow { get; private set; } = "";
+        public static bool CanUndo { get; private set; }
+
+        /// <summary>While the trainer is open every sentence goes there and nothing runs. Null gives it back. On the UI thread.</summary>
+        public static void Teach(Action<float[]> said) { _teach = said; Apply(); }
+
         /// <summary>Starts, stops or restarts to match the settings. Cheap when nothing changed. On the UI thread.</summary>
         public static void Apply()
         {
-            CoHostSettings s = CoHost.Current;
-            List<Phrase> all = s.Voice ? Phrases() : [];
-            string wake = Plain(s.Wake); if (wake.Length < 2) wake = "Streamify";
-            string want = s.Voice ? $"{wake}|{MusicTools.Current.Mic}|{string.Join("|", all.Select(p => p.Say))}" : "";
-            Task.Run(() => { lock (Gate) { if (want == _loaded) return; _loaded = want; Close(); if (want.Length > 0) Open(wake, all); } Tell(); });
+            CoHostSettings s = CoHost.Current; bool teach = _teach != null;
+            List<Phrase> all = s.Voice || teach ? Phrases() : [];
+            string wake = Wake, want = s.Voice || teach ? $"{wake}|{MusicTools.Current.Mic}|{teach}|{string.Join("|", all.Select(p => p.Say))}" : "";
+            Task.Run(() => { lock (Gate) { if (want == _loaded) return; _loaded = want; Close(); if (want.Length > 0) Open(wake, all, teach); } Tell(); });
         }
 
         public static void Stop() { lock (Gate) { _loaded = ""; Close(); } }
@@ -102,87 +117,162 @@ namespace Streamify.Util.Core
         private static void Close()
         {
             _again?.Dispose(); _again = null;
-            SpeechRecognitionEngine e = _engine; _engine = null; Status = "";
+            SpeechRecognitionEngine e = _engine; _engine = null; Status = MicNow = ""; _boost = null; _cutter = null;
             _stream?.End(); // lets the engine out of its read before it's told to stop
-            try { if (_mic != null) { _mic.StopRecording(); _mic.Dispose(); } } catch { }
+            try { if (_mic != null) { WasapiCapture m = _mic; _mic = null; m.StopRecording(); m.Dispose(); } } catch { }
             _mic = null; _stream = null;
             try { if (e != null) { e.RecognizeAsyncCancel(); e.Dispose(); } } catch (Exception ex) { Logger.Debug(LogSource.Core, $"Voice: {ex.Message}"); }
         }
 
-        private static void Open(string wake, List<Phrase> phrases)
+        private static void Open(string wake, List<Phrase> phrases, bool teach)
         {
             try
             {
-                RecognizerInfo r = SpeechRecognitionEngine.InstalledRecognizers().OrderByDescending(x => x.Culture.Name == "en-US").ThenByDescending(x => x.Culture.TwoLetterISOLanguageName == "en").FirstOrDefault();
-                if (r == null || r.Culture.TwoLetterISOLanguageName != "en") { Status = "Windows is missing its English speech pack. Add it in Windows Settings, Time and language, Speech, then switch this off and on."; return; }
-
-                _known = phrases.ToDictionary(p => p.Say, StringComparer.OrdinalIgnoreCase);
-                GrammarBuilder b = new() { Culture = r.Culture }; b.Append(wake); b.Append(new Choices(phrases.Select(p => p.Say).ToArray()));
-                SpeechRecognitionEngine e = new(r) { EndSilenceTimeout = TimeSpan.FromMilliseconds(250), EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(500) };
-                e.LoadGrammar(new Grammar(b) { Name = "commands" });
-                e.SpeechRecognized += OnHeard;
-
-                using MMDeviceEnumerator devices = new(); MMDevice device = null; string id = MusicTools.Current.Mic ?? "";
-                if (id.Length > 0) try { device = devices.GetDevice(id); if (device.State != DeviceState.Active) device = null; } catch { }
-                device ??= devices.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
-                _mic = new WasapiCapture(device, true, 60); MicStream stream = _stream = new MicStream(_mic.WaveFormat);
-                _mic.DataAvailable += (_, d) => stream.Add(d.Buffer, d.BytesRecorded);
-                _mic.RecordingStopped += (x, _) => { if (ReferenceEquals(x, _mic)) Later(3000); }; // unplugged, or another program took it over
+                using MMDeviceEnumerator devices = new(); MMDevice device = Mics.Picked(devices);
+                if (device == null) { string name = MusicTools.Current.MicName; Status = $"{(name.Length > 0 ? name : "The microphone you picked")} isn't plugged in. It starts by itself when it's back, or pick another one."; Again(4000); return; }
+                _known = phrases.ToDictionary(p => p.Say, StringComparer.OrdinalIgnoreCase); _does = phrases.GroupBy(p => p.Does).ToDictionary(g => g.Key, g => g.First());
+                _openId = device.ID; MicNow = device.FriendlyName; _mic = new WasapiCapture(device, true, 60);
+                MicStream stream = _stream = new MicStream(); MicFront front = new(_mic.WaveFormat); Boost boost = _boost = new Boost(); VoicePrint.Cutter cut = _cutter = new VoicePrint.Cutter(x => Task.Run(() => OnSaid(x)));
+                _lastData = _lastSound = Environment.TickCount64;
+                _mic.DataAvailable += (_, d) =>
+                {
+                    if (d.BytesRecorded == 0) return; _lastData = Environment.TickCount64; List<short> up = new(1000); bool sound = false;
+                    front.Add(d.Buffer, d.BytesRecorded, v => { if (v > 2e-5f || v < -2e-5f) sound = true; cut.Add(v); up.Add((short)(boost.Up(v) * 32767)); });
+                    if (sound) _lastSound = _lastData; stream.Add(up);
+                };
+                _mic.RecordingStopped += (x, _) => { if (ReferenceEquals(x, _mic)) Again(2000); }; // unplugged, or another program took it over
                 _mic.StartRecording();
-                e.SetInputToAudioStream(stream, new SpeechAudioFormatInfo(16000, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
-                e.RecognizeAsync(RecognizeMode.Multiple);
-                _engine = e; Status = $"Listening. Say \"{wake}\" first, then what you want.";
-                Logger.Info(LogSource.Core, $"Voice control is on with {phrases.Count} phrases.");
+                if (!teach) Windows(wake, phrases, stream);
+                Status = teach ? "" : _english || Taught.Ready.Count > 0 ? $"Listening on {MicNow}. Say \"{wake}\" first, then what you want." : "Windows is missing its English speech pack, so it only knows the commands you teach it. Press Teach it my voice, or add the pack in Windows Settings, Time and language, Speech.";
+                Logger.Info(LogSource.Core, $"Voice control is on with {phrases.Count} phrases, {Taught.Ready.Count} of them taught.");
+                _again = new Timer(_ => Watch(), null, 4000, 4000);
             }
             catch (Exception ex)
             {
                 Logger.Warning(LogSource.Core, $"Voice control: {ex.Message}"); Close();
                 Status = "Streamify can't hear a microphone. Check that one is plugged in, and that Windows lets desktop apps use it (Settings, Privacy, Microphone).";
-                Later(15_000);
+                Again(10_000);
             }
         }
-        private static void Later(int ms) { _again?.Dispose(); _again = new Timer(_ => { _loaded = ""; Application.Current?.Dispatcher.BeginInvoke(Apply); }, null, ms, Timeout.Infinite); }
 
-        private static void OnHeard(object sender, SpeechRecognizedEventArgs e)
+        // Windows' own recognizer, for everything that isn't taught
+        private static void Windows(string wake, List<Phrase> phrases, MicStream stream)
         {
-            CoHostSettings s = CoHost.Current; string wake = Plain(s.Wake); if (wake.Length < 2) wake = "Streamify";
-            string say = e.Result.Text; if (say.StartsWith(wake, StringComparison.OrdinalIgnoreCase)) say = say[wake.Length..].Trim();
-            if (!_known.TryGetValue(say, out Phrase p)) return;
-            // every word has to be likely, or a sentence that only starts right would count
-            float sure = Math.Min(e.Result.Confidence, e.Result.Words.Count > 0 ? e.Result.Words.Average(w => w.Confidence) : 1);
-            bool yes = sure >= s.Sure / 100f;
-            Logger.Info(LogSource.Core, $"Voice: {(yes ? "" : "not sure enough, ")}\"{say}\" ({sure:0.00})");
-            Application.Current?.Dispatcher.BeginInvoke(() =>
+            _english = false; SpeechRecognitionEngine e = null;
+            try
             {
-                LastHeard = yes ? $"Heard \"{say}\" at {DateTime.Now:h:mm:ss tt}." : $"Maybe \"{say}\", but it wasn't sure enough.";
-                Changed?.Invoke();
-                if (!yes) return;
-                if (s.VoicePop) PopUpWindow.Show("Heard you", p.Does, "", null);
-                ActionEngine.AddFeed("🎙", p.Does, "by voice");
-                try { p.Run(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"By voice, {p.Does}: {ex.Message}"); }
+                RecognizerInfo r = SpeechRecognitionEngine.InstalledRecognizers().Where(x => x.Culture.TwoLetterISOLanguageName == "en").OrderByDescending(x => x.Culture.Name == "en-US").FirstOrDefault();
+                if (r == null) return;
+                GrammarBuilder b = new() { Culture = r.Culture }; b.Append(wake); b.Append(new Choices(phrases.Select(p => p.Say).ToArray()));
+                e = new(r) { EndSilenceTimeout = TimeSpan.FromMilliseconds(300), EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(650), MaxAlternates = 4 };
+                e.LoadGrammar(new Grammar(b) { Name = "commands" });
+                e.SpeechRecognized += (_, a) => OnHeard(a.Result, true); e.SpeechRecognitionRejected += (_, a) => OnHeard(a.Result, false);
+                e.SetInputToAudioStream(stream, new SpeechAudioFormatInfo(16000, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+                e.RecognizeAsync(RecognizeMode.Multiple); _engine = e; _english = true;
+            }
+            catch (Exception ex) { Logger.Warning(LogSource.Core, $"Voice, Windows speech: {ex.Message}"); try { e?.Dispose(); } catch { } }
+        }
+
+        private static void Again(int ms) { _again?.Dispose(); _again = new Timer(_ => Restart(), null, ms, Timeout.Infinite); }
+        private static void Restart() { lock (Gate) _loaded = ""; Application.Current?.Dispatcher.BeginInvoke(Apply); }
+        // the picked mic came back on another port, Windows moved to another default, or the sound just stopped coming
+        private static void Watch()
+        {
+            string id = null; try { using MMDeviceEnumerator all = new(); using MMDevice d = Mics.Picked(all); id = d?.ID; } catch { }
+            if (id != _openId || Environment.TickCount64 - _lastData > 8000) Restart();
+        }
+        /// <summary>What's wrong with the sound right now, or nothing.</summary>
+        public static string Trouble => _boost == null || _mic == null ? "" : Environment.TickCount64 - _lastSound > 4000 ? "This microphone sends complete silence. Is it muted, or is it the wrong one?" : _boost.Gain > 22 ? "Your microphone is very quiet. Streamify turns it up, but turning it up in Windows works better." : "";
+
+        // ----- putting the two listeners together -----
+        private sealed record Win(Phrase P, float Sure, Phrase Or, long At);
+        private static Win _win; private static VoicePrint.Match _mine; private static long _mineAt; private static VoicePrint.Take _lastTake; private static readonly object Merge = new();
+
+        private static void OnHeard(RecognitionResult r, bool whole)
+        {
+            if (_teach != null || r == null) return;
+            Phrase Of(string text) { string wake = Wake, say = text ?? ""; if (say.StartsWith(wake, StringComparison.OrdinalIgnoreCase)) say = say[wake.Length..].Trim(); return _known.GetValueOrDefault(say); }
+            RecognizedPhrase top = whole ? r : r.Alternates.FirstOrDefault(); if (top == null || Of(top.Text) is not { } p) return;
+            // every word has to be likely, or a sentence that only starts right would count
+            float sure = Math.Min(top.Confidence, top.Words.Count > 0 ? top.Words.Average(w => w.Confidence) : 1); if (!whole) sure = Math.Min(sure, 0.5f);
+            Phrase or = r.Alternates.Skip(1).Where(a => a.Confidence >= top.Confidence - 0.05f).Select(a => Of(a.Text)).FirstOrDefault(x => x != null && x.Does != p.Does);
+            Win w = new(p, sure, or, Environment.TickCount64);
+            if (Taught.Ready.Count == 0) { lock (Merge) Decide(null, w); return; }
+            lock (Merge) _win = w;
+            Task.Delay(900).ContinueWith(_ => { lock (Merge) { if (!ReferenceEquals(_win, w)) return; _win = null; Decide(Environment.TickCount64 - _mineAt < 2500 ? _mine : null, w); } });
+        }
+
+        private static void OnSaid(float[] x)
+        {
+            if (_teach is { } teach) { teach(x); return; }
+            VoicePrint.Take t = VoicePrint.From(x); if (Taught.Ready.Count == 0) return;
+            VoicePrint.Match m = VoicePrint.Find(t, Taught.Ready.Where(k => _does.ContainsKey(k.Does)).ToList(), Taught.Others, Loose); if (m == null) return;
+            lock (Merge) { _lastTake = t; _mine = m; _mineAt = Environment.TickCount64; Win w = _win != null && _mineAt - _win.At < 2500 ? _win : null; if (!m.Yes && w == null) return; _win = null; Decide(m, w); }
+        }
+
+        private static void Decide(VoicePrint.Match m, Win w)
+        {
+            if (Environment.TickCount64 - _lastRun < 1500) return; // the other listener had it already
+            if (m?.Yes == true && _does.TryGetValue(m.Does, out Phrase mine)) { Go(mine, mine.Say, "in your voice", true); return; }
+            if (w == null) return;
+            bool taught = Taught.Ready.Any(k => k.Does == w.P.Does); int sure = (int)Math.Round(w.Sure * 100);
+            if (w.Sure < CoHost.Current.Sure / 100f) { if (sure >= 45) Unsure($"Sounded like \"{w.P.Say}\"", $"Only {sure}% sure, so nothing happened"); return; }
+            if (w.Or != null) { Unsure($"\"{w.P.Say}\" or \"{w.Or.Say}\"?", "It could be either, so nothing happened"); return; }
+            if (taught && m != null && w.P.Say == _known.Values.Where(x => x.Does == w.P.Does).MaxBy(x => x.Say.Length)?.Say && (m.Does != w.P.Does ? m.Score < Loose * 1.3 : m.Score > Loose * 1.5)) { Unsure($"Sounded like \"{w.P.Say}\"", "But not the way you taught it, so nothing happened"); return; }
+            Go(w.P, w.P.Say, $"{sure}% sure", false);
+        }
+
+        private static void Unsure(string what, string why)
+        {
+            Logger.Info(LogSource.Core, $"Voice: {what} {why}.");
+            Application.Current?.Dispatcher.BeginInvoke(() => { CanUndo = false; LastHeard = $"{what}. {why}."; Changed?.Invoke(); if (CoHost.Current.VoicePop) PopUpWindow.Show("Say that again?", what, why, null); });
+        }
+
+        private static void Go(Phrase p, string said, string how, bool mine)
+        {
+            _lastRun = Environment.TickCount64; Logger.Info(LogSource.Core, $"Voice: \"{said}\" ({how})");
+            Application.Current?.Dispatcher.BeginInvoke(async () =>
+            {
+                LastHeard = $"{DateTime.Now:h:mm:ss tt}: \"{said}\", {how}. {p.Does}."; CanUndo = mine && _lastTake != null; Changed?.Invoke(); ActionEngine.AddFeed("🎙", p.Does, "by voice");
+                string song = PlayerControls.SongText(), ask = Approvals.Waiting.FirstOrDefault()?.Title;
+                try { p.Run(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"By voice, {p.Does}: {ex.Message}"); if (CoHost.Current.VoicePop) PopUpWindow.Show($"You said \"{said}\"", "That didn't work", p.Does, null); return; }
+                if (!CoHost.Current.VoicePop) return;
+                try { (string title, string more, string cover) = await Result(p, song, ask); PopUpWindow.Show($"You said \"{said}\", {how}", title, more, cover); } catch (Exception ex) { Logger.Debug(LogSource.Core, $"Voice pop-up: {ex.Message}"); }
             });
         }
 
-        /// <summary>The microphone as 16 kHz mono, the way the recognizer wants it. Reading waits until there's enough.</summary>
-        internal sealed class MicStream(WaveFormat from) : Stream
+        /// <summary>What it did, in words: the song it went to, the new volume, the number on the counter.</summary>
+        private static async Task<(string Title, string More, string Cover)> Result(Phrase p, string before, string ask)
         {
-            private readonly Queue<byte> _q = new(); private bool _end; private double _pos, _sum; private int _n;
-
-            public void Add(byte[] data, int count)
+            static (string, string) Song() { var s = GlobalObjects.CurrentSong; return (s?.Title ?? "", s?.Artists ?? ""); } static string Cover() => GlobalObjects.CurrentSong?.Albums?.FirstOrDefault()?.Url;
+            string d = p.Does;
+            if (d is "Skip the song" or "Go back a song")
             {
-                int bytes = from.BitsPerSample / 8, ch = from.Channels; bool isFloat = from.Encoding == WaveFormatEncoding.IeeeFloat || bytes == 4;
-                double step = 16000.0 / from.SampleRate;
+                for (int i = 0; i < 16 && PlayerControls.SongText() == before; i++) await Task.Delay(250); (string t, string a) = Song();
+                return PlayerControls.SongText() == before || t.Length == 0 ? (d == "Skip the song" ? "Skipping" : "Going back a song", "Waiting for your player", null) : (t, $"{(d == "Skip the song" ? "Skipped to it" : "Went back to it")}{(a.Length > 0 ? ", by " + a : "")}", Cover());
+            }
+            if (d is "Pause" or "Play") { (string t, string a) = Song(); return (d == "Pause" ? "Music paused" : "Music playing", t.Length == 0 ? "No song showing yet. Is your player open?" : a.Length > 0 ? $"{t}, by {a}" : t, Cover()); }
+            if (d is "Louder" or "Quieter" || d.StartsWith("Volume ")) { await Task.Delay(700); int? v = await PlayerControls.GetVolumeAsync(); return (v is { } n ? $"Volume {n}%" : d, d == "Louder" ? "Turned up by 10" : d == "Quieter" ? "Turned down by 10" : "Set by voice", null); }
+            if (d == "Keep this song in favorites") { (string t, string a) = Song(); return ("Kept in favorites", a.Length > 0 ? $"{t}, by {a}" : t, Cover()); }
+            if (d == "Post the song in chat") return ("Posted in chat", before, Cover());
+            if (d is "Open song requests" or "Close song requests") { await Task.Delay(300); return (PlayerControls.RequestsOpen ? "Song requests are open" : "Song requests are closed", PlayerControls.RequestsOpen ? "Chat can request now" : "Chat can't request for now", null); }
+            if (d is "Approve the oldest request" or "Decline the oldest request") return (ask == null ? "No requests are waiting" : ask, ask == null ? "Nothing to answer" : d.StartsWith("Approve") ? "Approved, it's going in the queue" : "Declined", null);
+            if (Counters.Data.Counters.FirstOrDefault(c => d == $"{c.Name} up" || d == $"{c.Name} down") is { } k) return ($"{k.Name}: {k.Value}", $"{(d.EndsWith(" up") ? "Up" : "Down")} by {k.Step}", null);
+            return (d, "Done", null);
+        }
+
+        /// <summary>It did the wrong thing: whatever was said last doesn't count as a command from now on. On the UI thread.</summary>
+        public static void Wrong() { if (_lastTake == null) return; Taught.NotThis(_lastTake); _lastTake = null; CanUndo = false; LastHeard = "Got it. It won't fall for that one again."; Changed?.Invoke(); }
+
+        /// <summary>The boosted sound for Windows' recognizer. Reading waits until there's enough.</summary>
+        internal sealed class MicStream : Stream
+        {
+            private readonly Queue<byte> _q = new(); private bool _end;
+            public void Add(List<short> samples)
+            {
                 lock (_q)
                 {
-                    for (int i = 0; i + bytes * ch <= count; i += bytes * ch)
-                    {
-                        double v = 0;
-                        for (int c = 0; c < ch; c++) { int o = i + c * bytes; v += isFloat ? BitConverter.ToSingle(data, o) : bytes == 2 ? BitConverter.ToInt16(data, o) / 32768.0 : ((data[o] << 8 | data[o + 1] << 16 | data[o + 2] << 24) >> 8) / 8388608.0; }
-                        _sum += v / ch; _n++; _pos += step;
-                        if (_pos < 1) continue; // average the samples that fall into one, which also takes the highest notes out
-                        _pos -= 1; short s = (short)Math.Clamp(_sum / _n * 32767, short.MinValue, short.MaxValue); _sum = 0; _n = 0;
-                        _q.Enqueue((byte)s); _q.Enqueue((byte)(s >> 8));
-                    }
+                    foreach (short s in samples) { _q.Enqueue((byte)s); _q.Enqueue((byte)(s >> 8)); }
                     while (_q.Count > 32000 * 5) _q.Dequeue(); // never more than five seconds behind
                     Monitor.PulseAll(_q);
                 }

@@ -27,6 +27,8 @@ namespace Streamify.Util.Core
         public bool Duck { get; set; }
         /// <summary>The microphone's Windows id. Empty is whatever Windows uses.</summary>
         public string Mic { get; set; } = "";
+        /// <summary>Its name, to find it again after it moved to another USB port.</summary>
+        public string MicName { get; set; } = "";
         /// <summary>How loud the mic has to be to count as talking, on the 0 to 100 meter.</summary>
         public int Threshold { get; set; } = 45;
         /// <summary>How loud the music stays while talking, in percent of its own volume.</summary>
@@ -247,9 +249,7 @@ namespace Streamify.Util.Core
                 try
                 {
                     using MMDeviceEnumerator all = new();
-                    MMDevice device = null;
-                    if (id.Length > 0) try { device = all.GetDevice(id); if (device.State != DeviceState.Active) device = null; } catch { } // unplugged: use the default
-                    device ??= all.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
+                    MMDevice device = Mics.PickedOrAny(all);
                     WasapiCapture c = new(device, true, 40);
                     c.DataAvailable += OnData; c.RecordingStopped += OnStopped;
                     c.StartRecording();
