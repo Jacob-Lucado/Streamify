@@ -46,10 +46,11 @@ public partial class StudioPage : Page
         InitializeComponent();
         foreach (var (label, path, icon) in Pages)
         {
-            var b = new Wpf.Ui.Controls.Button { Content = label, Tag = path, Margin = new Thickness(0, 2, 6, 2), Icon = new Wpf.Ui.Controls.SymbolIcon(icon), Appearance = Wpf.Ui.Controls.ControlAppearance.Transparent };
+            var b = new Wpf.Ui.Controls.Button { Content = label, ToolTip = label, Tag = path, Margin = new Thickness(0, 2, 6, 2), Icon = new Wpf.Ui.Controls.SymbolIcon(icon), Appearance = Wpf.Ui.Controls.ControlAppearance.Transparent };
             b.Click += (_, _) => Go(path);
-            Sections.Children.Add(b);
+            System.Windows.Automation.AutomationProperties.SetName(b, label); Sections.Children.Add(b);
         }
+        System.Windows.Automation.AutomationProperties.SetName(BtnOpenBrowser, "Open in browser"); Bar.SizeChanged += (_, _) => FitTabs();
         BtnBack.Click += (_, _) => { if (_ready && Web.CanGoBack) Web.GoBack(); };
         BtnForward.Click += (_, _) => { if (_ready && Web.CanGoForward) Web.GoForward(); };
         BtnReload.Click += (_, _) => { if (_ready) Web.Reload(); };
@@ -215,6 +216,19 @@ public partial class StudioPage : Page
         if (on != null) Util.Core.Session.Set("studio.path", on); // the tab only, the rest of the address can hold private ids
         foreach (Wpf.Ui.Controls.Button b in Sections.Children)
             b.Appearance = (string)b.Tag == on ? Wpf.Ui.Controls.ControlAppearance.Primary : Wpf.Ui.Controls.ControlAppearance.Transparent;
+        FitTabs();
+    }
+
+    private double _tabsWide; // how much room the tabs take with all their names
+
+    // On a narrow window only the open tab keeps its name, the rest are icons. Otherwise they stack up and push the page away.
+    private void FitTabs()
+    {
+        if (Bar.ActualWidth <= 0) return;
+        if (_tabsWide == 0) foreach (Wpf.Ui.Controls.Button b in Sections.Children) { b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); _tabsWide += b.DesiredSize.Width; }
+        bool tight = Bar.ActualWidth < _tabsWide + 310; string on = TabFor(_lastPath);
+        foreach (Wpf.Ui.Controls.Button b in Sections.Children) { object name = !tight || (string)b.Tag == on ? b.ToolTip : null; if (b.Content != name) b.Content = name; }
+        BtnOpenBrowser.Content = tight ? null : "Open in browser";
     }
 
     private void Go(string path)

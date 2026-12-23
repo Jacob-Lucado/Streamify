@@ -10,13 +10,13 @@
     ScrollViewer.VerticalScrollBarVisibility="Disabled">
     <DockPanel>
         <Border DockPanel.Dock="Top" Padding="12,8" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-            <DockPanel>
+            <DockPanel x:Name="Bar">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,14,0">
                     <ui:Button x:Name="BtnBack" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowLeft24}" ToolTip="Back" />
                     <ui:Button x:Name="BtnForward" Margin="0,0,4,0" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowRight24}" ToolTip="Forward" />
                     <ui:Button x:Name="BtnReload" Appearance="Transparent" Icon="{ui:SymbolIcon ArrowClockwise24}" ToolTip="Reload" />
                 </StackPanel>
-                <ui:Button x:Name="BtnOpenBrowser" DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Open24}" Content="Open in browser" />
+                <ui:Button x:Name="BtnOpenBrowser" DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Open24}" Content="Open in browser" ToolTip="Open in browser" />
                 <WrapPanel x:Name="Sections" VerticalAlignment="Center" />
             </DockPanel>
         </Border>

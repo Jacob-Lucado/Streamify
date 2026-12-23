@@ -20,6 +20,7 @@
 
         <StackPanel x:Name="LinkRow" Grid.ColumnSpan="2" Margin="0,0,0,12">
             <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -31,6 +32,7 @@
                         KeyDown="TbUrl_KeyDown"
                         PlaceholderText="Paste a playlist, profile or track link" />
                     <ui:Button
+                        x:Name="BtnPlayNow"
                         Grid.Column="1"
                         Margin="8,0,0,0"
                         Appearance="Primary"

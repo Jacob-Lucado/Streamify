@@ -61,6 +61,12 @@ namespace Streamify.Views.WPFUI.Controls
             Grid.SetColumn(Side, wide ? 1 : 0); Grid.SetRow(Side, wide ? 1 : 2);
             Side.Margin = wide ? new Thickness(16, 0, 0, 0) : new Thickness(0, 12, 0, 0);
             Grid.SetColumnSpan(WebCard, wide ? 1 : 2); Grid.SetColumnSpan(Side, wide ? 1 : 2);
+            // a short window gives the player less room, or it would hang out of the bottom
+            WebCard.MinHeight = e.NewSize.Height < 460 ? 0 : 180;
+            // the link gets its own line when the buttons would squeeze it
+            bool slim = e.NewSize.Width < 620; Grid.SetColumnSpan(TbUrl, slim ? 4 : 1); BtnPlayNow.HorizontalAlignment = slim ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+            foreach (FrameworkElement b in new FrameworkElement[] { BtnPlayNow, BtnAdd, BtnSave }) { Grid.SetRow(b, slim ? 1 : 0); b.Margin = new Thickness(slim && b == BtnPlayNow ? 0 : 8, slim ? 8 : 0, 0, 0); }
+            Grid.SetColumn(BtnPlayNow, slim ? 0 : 1);
         }
 
         private async void View_Loaded(object sender, RoutedEventArgs e)
