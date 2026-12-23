@@ -18,8 +18,19 @@ using System.Windows.Threading;
 
 namespace Streamify.Util.Core
 {
+    /// <summary>A voice command the streamer made: their words, and what it does.</summary>
+    internal sealed class OwnCommand
+    {
+        /// <summary>What to say, without the wake word. Commas split different ways to say it.</summary>
+        public string Say { get; set; } = "";
+        /// <summary>The name of something the voice list can do, or #chat or #popup.</summary>
+        public string Does { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
     internal sealed class CoHostSettings
     {
+        public List<OwnCommand> Own { get; set; } = [];
         public bool Voice { get; set; }
         public string Wake { get; set; } = "Streamify";
         /// <summary>How sure it has to be, in percent.</summary>

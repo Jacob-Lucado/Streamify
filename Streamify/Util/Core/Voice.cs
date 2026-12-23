@@ -22,7 +22,9 @@ namespace Streamify.Util.Core
     /// </summary>
     internal static class Voice
     {
-        public sealed record Phrase(string Say, string Does, Action Run);
+        /// <summary>As is what an own command stands for, so the pop-up can say what happened.</summary>
+        public sealed record Phrase(string Say, string Does, Action Run, string As = null);
+        public const string Chat = "#chat", Pop = "#popup";
 
         private static readonly object Gate = new();
         private static SpeechRecognitionEngine _engine;
@@ -79,9 +81,17 @@ namespace Streamify.Util.Core
                 foreach (string say in a.Triggers.Where(t => t.Kind == "voice").SelectMany(t => (t.Value ?? "").Split(','))) Add(a.Name, () => ActionEngine.Fire("voice", new Dictionary<string, string> { ["said"] = Plain(say) }), say);
             Add("Let chat vote on the next song", () => NextVote.Start(), "let chat pick", "start a song vote");
             foreach (StreamAction a in ActionEngine.Data.Actions.Where(a => a.Enabled)) Add($"Run {a.Name}", () => ActionEngine.RunByName(a.Name, null, "By voice"), $"run {a.Name}");
+            // the streamer's own words go before the ones that come with it
+            foreach (OwnCommand o in CoHost.Current.Own)
+            {
+                string[] says = (o.Say ?? "").Split(',').Select(Plain).Where(x => x.Length > 1).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(); if (says.Length == 0) continue;
+                string text = o.Text ?? ""; Action run = o.Does == Chat ? () => _ = Twitch.TwitchHandler.SayInChatAsync(text.Length > 450 ? text[..450] : text) : o.Does == Pop ? () => { } : l.FirstOrDefault(p => p.Does == o.Does)?.Run; if (run == null) continue;
+                l.RemoveAll(p => says.Contains(p.Say, StringComparer.OrdinalIgnoreCase)); foreach (string s in says) l.Add(new Phrase(s, NameOf(o), run, o.Does is Chat or Pop ? o.Does + text : o.Does));
+            }
             return l;
         }
 
+        internal static string NameOf(OwnCommand o) => $"Your command \"{Plain((o.Say ?? "").Split(',')[0])}\"";
         private static async Task Louder(int by) { int now = await PlayerControls.GetVolumeAsync() ?? 50; await PlayerControls.SetVolumeAsync(Math.Clamp(now + by, 0, 100)); }
 
         // the recognizer reads words, so a name keeps only its letters and digits: "BRB scene!" becomes "BRB scene"
@@ -163,7 +173,9 @@ namespace Streamify.Util.Core
             {
                 RecognizerInfo r = SpeechRecognitionEngine.InstalledRecognizers().Where(x => x.Culture.TwoLetterISOLanguageName == "en").OrderByDescending(x => x.Culture.Name == "en-US").FirstOrDefault();
                 if (r == null) return;
-                GrammarBuilder b = new() { Culture = r.Culture }; b.Append(wake); b.Append(new Choices(phrases.Select(p => p.Say).ToArray()));
+                // it can only read English letters, so anything else needs the trainer
+                static bool Reads(string s) => s.All(c => c < 128); string[] says = phrases.Select(p => p.Say).Where(Reads).ToArray(); if (!Reads(wake) || says.Length == 0) return;
+                GrammarBuilder b = new() { Culture = r.Culture }; b.Append(wake); b.Append(new Choices(says));
                 e = new(r) { EndSilenceTimeout = TimeSpan.FromMilliseconds(300), EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(650), MaxAlternates = 4 };
                 e.LoadGrammar(new Grammar(b) { Name = "commands" });
                 e.SpeechRecognized += (_, a) => OnHeard(a.Result, true); e.SpeechRecognitionRejected += (_, a) => OnHeard(a.Result, false);
@@ -233,7 +245,7 @@ namespace Streamify.Util.Core
             _lastRun = Environment.TickCount64; Logger.Info(LogSource.Core, $"Voice: \"{said}\" ({how})");
             Application.Current?.Dispatcher.BeginInvoke(async () =>
             {
-                LastHeard = $"{DateTime.Now:h:mm:ss tt}: \"{said}\", {how}. {p.Does}."; CanUndo = mine && _lastTake != null; Changed?.Invoke(); ActionEngine.AddFeed("🎙", p.Does, "by voice");
+                LastHeard = $"{DateTime.Now:h:mm:ss tt}: \"{said}\", {how}. {(p.As == null ? p.Does : p.As.StartsWith(Chat) ? "Posted in chat" : p.As.StartsWith(Pop) ? "Shown on screen" : p.As)}."; CanUndo = mine && _lastTake != null; Changed?.Invoke(); ActionEngine.AddFeed("🎙", p.Does, "by voice");
                 string song = PlayerControls.SongText(), ask = Approvals.Waiting.FirstOrDefault()?.Title;
                 try { p.Run(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"By voice, {p.Does}: {ex.Message}"); if (CoHost.Current.VoicePop) PopUpWindow.Show($"You said \"{said}\"", "That didn't work", p.Does, null); return; }
                 if (!CoHost.Current.VoicePop) return;
@@ -245,7 +257,7 @@ namespace Streamify.Util.Core
         private static async Task<(string Title, string More, string Cover)> Result(Phrase p, string before, string ask)
         {
             static (string, string) Song() { var s = GlobalObjects.CurrentSong; return (s?.Title ?? "", s?.Artists ?? ""); } static string Cover() => GlobalObjects.CurrentSong?.Albums?.FirstOrDefault()?.Url;
-            string d = p.Does;
+            string d = p.As ?? p.Does; if (d.StartsWith(Chat)) return (d[Chat.Length..], "Posted in chat", null); if (d.StartsWith(Pop)) return (d[Pop.Length..], "", null);
             if (d is "Skip the song" or "Go back a song")
             {
                 for (int i = 0; i < 16 && PlayerControls.SongText() == before; i++) await Task.Delay(250); (string t, string a) = Song();

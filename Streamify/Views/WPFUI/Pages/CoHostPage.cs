@@ -48,8 +48,9 @@ public sealed class CoHostPage : Page
         ComboBox sure = Pick("How sure it has to be", [("60", "Relaxed"), ("70", "Normal"), ("82", "Strict")], s.Sure.ToString(), v => { s.Sure = int.Parse(v); CoHost.Save(); });
         Button what = new() { Content = "What can I say?", VerticalAlignment = VerticalAlignment.Bottom }; what.Click += (_, _) => new SayWindow { Owner = Window.GetWindow(this) }.ShowDialog();
         Button teach = new() { Content = "Teach it my voice", Icon = new SymbolIcon(SymbolRegular.Mic24), Appearance = ControlAppearance.Primary, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 0, 0, 0) }; teach.Click += (_, _) => { new TeachWindow { Owner = Window.GetWindow(this) }.ShowDialog(); OnVoice(); };
+        Button own = new() { Content = "My own commands", Icon = new SymbolIcon(SymbolRegular.Add24), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8, 6, 0, 0) }; own.Click += (_, _) => { new OwnWindow { Owner = Window.GetWindow(this) }.ShowDialog(); OnVoice(); };
         _wrong.Click += (_, _) => Voice.Wrong();
-        WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("It listens for", wake), Named("How sure it has to be", sure), what, teach } };
+        WrapPanel row = new() { Margin = new Thickness(0, 6, 0, 0), Children = { Named("It listens for", wake), Named("How sure it has to be", sure), what, teach, own } };
         StackPanel voice = new() { Children = { Switch("Do what I say", s.Voice, v => { s.Voice = v; CoHost.Save(); }), Gap(CountersPage.Text("\"Streamify, skip this song.\" \"Streamify, add a death.\" Hands stay on the game. It listens on this PC without the internet, only knows the commands on its list, and never records or sends anything. Teach it your voice and it hears you much better, in any language.", 12, dim: true), 4), row,
             Gap(Switch("Show a pop-up when it hears me", s.VoicePop, v => { s.VoicePop = v; CoHost.Save(); }), 10), Gap(new MicPicker(), 14), Gap(_voice, 12), _heard, Gap(_wrong, 8) } };
         all.Children.Add(Card(voice));
@@ -206,7 +207,7 @@ internal sealed class SayWindow : FluentWindow
     {
         Title = "What can I say?"; Width = 520; Height = 600; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         StackPanel s = new() { Margin = new Thickness(24, 6, 24, 20) }; string wake = Voice.Plain(CoHost.Current.Wake); if (wake.Length < 2) wake = "Streamify";
-        s.Children.Add(CountersPage.Text($"Say \"{wake}\" first. Sounds, counters, timers, lists and Actions you add show up here by themselves.", 13, dim: true));
+        s.Children.Add(CountersPage.Text($"Say \"{wake}\" first. Sounds, counters, timers, lists and Actions you add show up here by themselves. Want other words? Press My own commands on the Co-host page.", 13, dim: true));
         foreach (IGrouping<string, Voice.Phrase> g in Voice.Phrases().Where(p => !p.Say.StartsWith("volume ") || p.Say == "volume fifty").GroupBy(p => p.Does == "Volume 50" ? "Set the volume, by tens" : p.Does))
         {
             TextBlock t = CountersPage.Text(g.Key, 14, bold: true); t.Margin = new Thickness(0, 12, 0, 1); s.Children.Add(t);

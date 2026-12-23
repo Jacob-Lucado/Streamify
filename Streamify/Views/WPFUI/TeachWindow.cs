@@ -24,7 +24,8 @@ namespace Streamify.Views.WPFUI
         private readonly List<Voice.Phrase> _all = Voice.Phrases(); private readonly Queue<Voice.Phrase> _next = new();
         private Voice.Phrase _now; private readonly List<VoicePrint.Take> _takes = []; private DateTime? _talkUntil; private int _talked, _misses;
 
-        public TeachWindow()
+        /// <summary>With a name it starts teaching that one right away.</summary>
+        public TeachWindow(string does = null)
         {
             Title = "Teach it my voice"; Width = 600; Height = Math.Min(720, SystemParameters.WorkArea.Height - 40); MinWidth = 420; MinHeight = 420; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
             _go.Click += (_, _) => Lesson(BasicsLeft()); _skip.Click += (_, _) => Next(); _stop.Click += (_, _) => { _next.Clear(); _now = null; _talkUntil = null; Idle(); }; _talk.Click += (_, _) => Talk();
@@ -34,7 +35,7 @@ namespace Streamify.Views.WPFUI
             StackPanel s = new() { Margin = new Thickness(24, 6, 24, 24), Children = { CountersPage.Text("Say each command three times, the way you'd say it while playing. It works with any accent or language, and what it learns stays on this PC as numbers, not as a recording.", 13, dim: true), new MicPicker(true) { Margin = new Thickness(0, 12, 0, 0) }, card, _list } };
             DockPanel d = new(); TitleBar bar = new() { Title = Title, ShowMaximize = false, ShowMinimize = false }; DockPanel.SetDock(bar, Dock.Top); d.Children.Add(bar); d.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = s });
             Content = d; ThemeHandler.ApplyTheme(); PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) Close(); };
-            _clock.Tick += (_, _) => Tick(); Loaded += (_, _) => { Voice.Teach(x => Dispatcher.BeginInvoke(() => Said(x))); _clock.Start(); Idle(); }; Closed += (_, _) => { _clock.Stop(); Voice.Teach(null); };
+            _clock.Tick += (_, _) => Tick(); Loaded += (_, _) => { Voice.Teach(x => Dispatcher.BeginInvoke(() => Said(x))); _clock.Start(); Idle(); if (does != null && _all.FirstOrDefault(p => p.Does == does) is { } one) Lesson([Longer(one)]); }; Closed += (_, _) => { _clock.Stop(); Voice.Teach(null); };
         }
 
         private List<Voice.Phrase> BasicsLeft()
