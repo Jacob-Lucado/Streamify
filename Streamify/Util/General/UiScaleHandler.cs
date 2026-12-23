@@ -177,6 +177,8 @@ internal static class UiScaleHandler
 
         double ratio = scale / state.AppliedScale;
         state.AppliedScale = scale;
+        // read before the new minimum stretches the window, or it would grow twice
+        double width = double.IsNaN(window.Width) || window.Width <= 0 ? window.ActualWidth : window.Width, height = double.IsNaN(window.Height) || window.Height <= 0 ? window.ActualHeight : window.Height;
 
         if (state.OriginalMinWidth > 0)
             window.MinWidth = state.OriginalMinWidth * scale;
@@ -191,7 +193,6 @@ internal static class UiScaleHandler
 
         if (!autoWidth)
         {
-            double width = double.IsNaN(window.Width) || window.Width <= 0 ? window.ActualWidth : window.Width;
             if (width > 0)
             {
                 double wide = Math.Max(width * ratio, window.MinWidth); window.Width = wide;
@@ -202,7 +203,6 @@ internal static class UiScaleHandler
 
         if (!autoHeight)
         {
-            double height = double.IsNaN(window.Height) || window.Height <= 0 ? window.ActualHeight : window.Height;
             if (height > 0)
                 window.Height = Math.Max(height * ratio, window.MinHeight);
         }
