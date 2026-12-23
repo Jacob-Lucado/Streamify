@@ -552,8 +552,14 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
     private async void SizesAsync(string dir)
     {
         _pickedUp = true; await Task.Delay(3000);
+        Application.Current.DispatcherUnhandledException += (_, e) => { e.Handled = true; System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "windows.txt"), $"PROBLEM {e.Exception.Message}\n"); };
+        if (Environment.GetCommandLineArgs().Contains("--windows"))
+        {
+            WindowState = WindowState.Minimized;
+            await SizeTour.Windows(this, dir, "normal"); UiScaleHandler.Apply(1.5); await SizeTour.Windows(this, dir, "zoom"); Environment.Exit(0);
+        }
         var pages = new System.Collections.Generic.List<(string, Func<Task>)>();
-        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage) })
+        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })
             pages.Add((t.Name.Replace("Page", ""), () => { RootNavigationView.Navigate(t); return Task.CompletedTask; }));
         foreach (string tag in new[] { "Spotify", "Twitch", "TwitchSongRequest" }) pages.Add(("Settings-" + tag, () => OpenSettingsTabAsync(tag)));
         await SizeTour.Run(this, dir, pages, new[] { (720, 440), (900, 500), (1366, 728), (2560, 1400) }, () => Environment.Exit(0));

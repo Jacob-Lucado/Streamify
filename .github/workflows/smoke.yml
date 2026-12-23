@@ -117,7 +117,9 @@ jobs:
         run: |
           New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"
           $p = Start-Process out\Streamify.exe "--sizes $pwd\sizes" -PassThru; $p.WaitForExit(600000) | Out-Null
+          $q = Start-Process out\Streamify.exe "--sizes $pwd\sizes --windows" -PassThru; $q.WaitForExit(400000) | Out-Null; if (-not $q.HasExited) { Write-Output "::error::the window tour never finished"; Stop-Process -Id $q.Id -Force }
           Get-Content sizes\log.txt
+          Get-Content sizes\windows.txt
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime'; StartTime = (Get-Date).AddMinutes(-12) } -ErrorAction SilentlyContinue | Select-Object -First 3 | ForEach-Object { $_.Message }
           if (-not $p.HasExited) { Write-Output "::error::the size tour never finished"; exit 1 }
       - name: The window comes back where it was, and never on a screen that is gone
