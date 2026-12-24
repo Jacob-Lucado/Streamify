@@ -142,6 +142,7 @@ public partial class OverviewPage
         if (_look != null) try { _look.Show(Looks.LookData.Live()); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Home layout: {ex.Message}"); }
         string say = "", button = "";
         if (_look == null) { if (_everything && AppThemes.Layout != "home") { say = "Every control, for as long as you need it."; button = $"Back to {AppThemes.Layouts.First(l => l.Id == AppThemes.Layout).Name}"; } }
+        else if (Looks.LookData.Pretend) { }
         else if (SpotifyLiveGate.IsFetchPaused) { say = "Streamify is waiting for your stream to go live before it asks Spotify for songs."; button = "Show me"; }
         else if (!_showed && (GuidedSetup.ShouldShowChecklist() || !AccountLinking.HasStreamifyApiToken())) { say = "A few things still need setting up."; button = "Show me"; }
         LookBar.Visibility = say.Length > 0 ? Visibility.Visible : Visibility.Collapsed; if (TxtLookBar.Text != say) { TxtLookBar.Text = say; BtnLookBar.Content = button; }

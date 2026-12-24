@@ -49,13 +49,13 @@ namespace Streamify.Views.WPFUI.Looks
             StackPanel buttons = new StackPanel { Orientation = Orientation.Horizontal }.Put(PlayButton, Gap(SkipButton, 10), Gap(KeepButton, 8), Gap(DoorButton, 14)); foreach (FrameworkElement b in buttons.Children) b.VerticalAlignment = VerticalAlignment.Center;
             Grid left = Rows("auto", "auto", "*", "auto").Put(At(new Grid { MaxHeight = 118 }.Put(_title), 0), At(M(_by, 0, 5), 1), At(M(new Words(3, [0, 1], _now, _after), 0, 6, 0, 6), 2), At(Snug(buttons), 3)); left.Margin = new Thickness(30, 16, 24, 14);
             Grid art = new Grid().Put(_pic, new Border { Background = B(p.Bg, 0.86), CornerRadius = new CornerRadius(20), Padding = new Thickness(6, 0, 2, 0), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Child = Extras(p.Text) });
-            Grid head = Cols("*", "0.58*").Put(At(left, 0, 0), At(art, 0, 1));
-            StackPanel line = new StackPanel().Put(Head("Next up"), _next); Grid people = Cols("*", 206).Put(At(new Grid { ClipToBounds = true }.Put(_crowd, M(_hint, 4, 14, 20)), 0, 0), At(M(line, 0, 18, 22), 0, 1)); people.Margin = new Thickness(22, 10, 0, 0);
+            _fit = Snug(_crowd); _fit.VerticalAlignment = VerticalAlignment.Top; Grid head = Cols("*", "0.58*").Put(At(left, 0, 0), At(art, 0, 1));
+            StackPanel line = new StackPanel().Put(Head("Next up"), _next); Grid people = Cols("*", 206).Put(At(new Grid { ClipToBounds = true }.Put(_fit, M(_hint, 4, 14, 20)), 0, 0), At(M(line, 0, 18, 22), 0, 1)); people.Margin = new Thickness(22, 10, 0, 0);
             Grid low = new Grid { Background = B(floor), ClipToBounds = true }.Put(people, new Grid { VerticalAlignment = VerticalAlignment.Top }.Put(Progress(p.Text, Hue.Mix(floor, p.Dark ? p.Text : Colors.White, 0.3), 10, 0, false)));
-            Root.Put(Rows("1.12*", "*").Put(At(head, 0), At(low, 1))); _crowd.SizeChanged += (_, _) => { }; people.SizeChanged += (_, e) => { if (e.WidthChanged) { _wide = Math.Max(0, e.NewSize.Width - 206); Again(); } };
+            Root.Put(Rows("1.12*", "*").Put(At(head, 0), At(low, 1))); people.SizeChanged += (_, e) => { if (e.WidthChanged) { _wide = Math.Max(0, e.NewSize.Width - 206); Again(); } };
             Moves.Add((dt, beat) => { _time += dt; foreach ((TranslateTransform T, double Off) b in _bob) b.T.Y = -Math.Abs(Math.Sin(_time * 2.6 + b.Off)) * (Playing ? 3 : 1.5) - beat * 13; });
         }
-        private double _wide = 640;
+        private readonly Viewbox _fit; private double _wide = 640;
         private TextBlock Head(string s) { TextBlock t = T(P.Text, 19, true); t.Text = s; t.Margin = new Thickness(0, 0, 0, 10); return t; }
 
         protected override void Draw(LookData d)
@@ -74,7 +74,7 @@ namespace Streamify.Views.WPFUI.Looks
             Grid g = new() { Width = 192, Margin = new Thickness(0, 0, 12, 0) }; g.Children.Add(who); if (s == null) return g;
             FitText song = new() { Family = P.Font, Weight = FontWeights.Bold, Most = 20, Least = 14, Lines = 1, Ink = B(_ink), Text = s.Title }; TextBlock by = T(_ink, 13); by.Text = s.Who; StackPanel inside = new StackPanel().Put(song, by);
             if (s.Asking) inside.Put(M(Cols("1.2*", 7, "*").Put(At(Press("Play it", _ink, _card, () => _ = LookData.Yes(s), 36, 9, 6, 14.5, font: P.Font, say: $"Play {s.Title}"), 0, 0), At(Press("Pass", _card, _ink, () => _ = LookData.No(s), 36, 9, 6, 14.5, empty: true, font: P.Font, say: $"Pass on {s.Title}"), 0, 2)), 0, 7));
-            g.Children.Add(new Border { Background = B(_card), CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 8, 12, 10), Margin = new Thickness(0, 106 + i % 2 * 8, 0, 0), VerticalAlignment = VerticalAlignment.Top, Child = inside, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(i % 2 == 0 ? -1.6 : 1.8), Effect = Shade() }); return g;
+            g.Children.Add(new Border { Background = B(_card), CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 8, 12, 10), Margin = new Thickness(0, 106 + i % 2 * 8, 0, 0), VerticalAlignment = VerticalAlignment.Top, Child = inside, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(i % 2 == 0 ? -1.6 : 1.8), Effect = Shade() }); g.MinHeight = 232; return g;
         }
     }
 
