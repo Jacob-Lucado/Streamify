@@ -162,7 +162,7 @@ namespace Streamify.Util.General
             new() { Id = "desk", Name = "Mixing desk", Blurb = "Faders for the music, your sounds and the radio, with your soundboard next to them.", Bg = "#B7C1BC", Panel = "#DCE2DF", Text = "#1C2321", Soft = "#37423E", Accent = "#B83A10", Lamp = "#FFB14A", Layout = "desk", Font = "Desk", Big = "Dots" },
             new() { Id = "front", Name = "Front row", Blurb = "A stage in the woods, and a crowd that waves signs when chat asks for a song.", Bg = "#2A1A12", Panel = "#3D281C", Text = "#FFF3DF", Soft = "#F0CFA6", Accent = "#FFC93C", Layout = "front", Font = "Round" },
             new() { Id = "vinyl", Name = "Record shop", Blurb = "The cover as a record that spins while the music plays.", Bg = "#3A1219", Panel = "#4F1D26", Text = "#FFEBDD", Soft = "#E8BFAE", Accent = "#F4B740", Layout = "record", Font = "Round", Big = "Poster" },
-            new() { Id = "sing", Name = "Sing along", Blurb = "The words, wall to wall, with the line you're on lit up.", Bg = "#1B1A4B", Panel = "#292768", Text = "#F5F3FF", Soft = "#BFBAF2", Accent = "#FF7A9C", Layout = "lyrics", Font = "Round" },
+            new() { Id = "sing", Name = "Sing along", Blurb = "The words, wall to wall, with the line you're on lit up.", Bg = "#1B1A4B", Panel = "#292768", Text = "#F5F3FF", Soft = "#BFBAF2", Accent = "#FF7A9C", Layout = "lyrics", Font = "Round", Stage = "" },
             new() { Id = "neon", Name = "Neon arcade", Blurb = "Front row at the club. Pink signs, purple floor.", Bg = "#150A30", Panel = "#241350", Text = "#F5EEFF", Soft = "#BFA9F5", Accent = "#FF45B5", Layout = "front", Font = "Round", Stage = "neon" },
             new() { Id = "lava", Name = "Cinder pit", Blurb = "Front row at the volcano, for metal nights.", Bg = "#1F0D0B", Panel = "#351814", Text = "#FFEFE6", Soft = "#EDB9A3", Accent = "#FF7433", Layout = "front", Font = "Round", Stage = "lava" },
             new() { Id = "crystal", Name = "Crystal cave", Blurb = "Blue glass and quiet water, with the lyrics up front.", Bg = "#0B1C38", Panel = "#15305A", Text = "#EAF7FF", Soft = "#A6CBE8", Accent = "#63E3E6", Layout = "lyrics", Font = "Round", Stage = "crystal" },
@@ -181,7 +181,7 @@ namespace Streamify.Util.General
         ];
         public static readonly IReadOnlyList<(string Id, string Name)> Fonts = [("", "Windows"), ("Round", "Round"), ("Desk", "Narrow")];
         public static readonly IReadOnlyList<(string Id, string Name)> BigFonts = [("Big", "Heavy"), ("Poster", "Poster"), ("Marker", "Marker"), ("Dots", "Dots")];
-        public static readonly IReadOnlyList<(string Id, string Name)> Stages = [("woods", "Mushroom woods"), ("snow", "Snowy night"), ("lava", "Volcano"), ("crystal", "Crystal cave"), ("neon", "Neon club")];
+        public static readonly IReadOnlyList<(string Id, string Name)> Stages = [("", "None"), ("woods", "Mushroom woods"), ("snow", "Snowy night"), ("lava", "Volcano"), ("crystal", "Crystal cave"), ("neon", "Neon club")];
 
         public static IReadOnlyList<Theme> Mine => Data.Mine;
         public static Theme Current => Find(Data.Theme) ?? Built[0];

@@ -41,6 +41,31 @@ namespace Streamify.Views.WPFUI.Looks
         private sealed class Peer(FitText t) : FrameworkElementAutomationPeer(t) { protected override string GetNameCore() => ((FitText)Owner).Text; protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text; }
     }
 
+    /// <summary>Lines of text under each other, centered in their space. When there isn't room for all of them, the least important ones stay away.</summary>
+    internal sealed class Words : Panel
+    {
+        private readonly double _gap; private readonly int[] _first; private readonly HashSet<UIElement> _in = [];
+        /// <summary>First is which line matters most, then the next one.</summary>
+        public Words(double gap, int[] first, params UIElement[] lines) { _gap = gap; _first = first; foreach (UIElement e in lines) Children.Add(e); }
+        protected override Size MeasureOverride(Size room)
+        {
+            double h = 0, w = 0; _in.Clear();
+            foreach (int i in _first)
+            {
+                UIElement e = Children[i]; e.Measure(new Size(room.Width, double.PositiveInfinity)); double left = room.Height - h - (_in.Count > 0 ? _gap : 0), need = e.DesiredSize.Height; if (need < 1) continue;
+                if (need > left + 0.5) { if (i != _first[0]) continue; e.Measure(new Size(room.Width, Math.Max(0, left))); need = e.DesiredSize.Height; if (need > left + 0.5 || need < 14) break; }
+                h += need + (_in.Count > 0 ? _gap : 0); w = Math.Max(w, e.DesiredSize.Width); _in.Add(e);
+            }
+            return new Size(double.IsInfinity(room.Width) ? w : Math.Min(w, room.Width), h);
+        }
+        protected override Size ArrangeOverride(Size size)
+        {
+            double y = Math.Max(0, (size.Height - DesiredSize.Height) / 2);
+            foreach (UIElement e in Children) { bool on = _in.Contains(e); e.Opacity = on ? 1 : 0; e.Arrange(on ? new Rect(0, y, size.Width, e.DesiredSize.Height) : new Rect(0, 0, 0, 0)); if (on) y += e.DesiredSize.Height + _gap; }
+            return size;
+        }
+    }
+
     internal static class HomeColors
     {
         /// <summary>The classic look's colors for a layout: light or dark, with the streamer's own accent.</summary>
@@ -95,6 +120,9 @@ namespace Streamify.Views.WPFUI.Looks
             AutomationProperties.SetName(b, say ?? content as string ?? ""); if (say != null) b.ToolTip = say; if (click != null) b.Click += (_, _) => click(); return b;
         }
         public static void Say(Button b, string s) { if (b.Content is TextBlock t && t.Text != s) { t.Text = s; AutomationProperties.SetName(b, s); } }
+
+        /// <summary>Makes a row smaller when it's wider than its space.</summary>
+        public static Viewbox Snug(UIElement e) => new() { Child = e, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
 
         public static System.Windows.Shapes.Path Icon(string data, Color c, double size) => new() { Data = Geometry.Parse(data), Fill = B(c), Stretch = Stretch.Uniform, Width = size, Height = size };
         public const string Pause = "M5,4 H10 V20 H5 Z M14,4 H19 V20 H14 Z", Play = "M6,3.4 L20,12 L6,20.6 Z", Skip = "M4,4 L14,12 L4,20 Z M15.5,4 H19 V20 H15.5 Z";

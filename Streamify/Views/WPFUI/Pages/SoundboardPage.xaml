@@ -25,7 +25,7 @@
             <WrapPanel>
                 <StackPanel Margin="0,0,12,6" Orientation="Horizontal">
                     <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="12" Text="Plays on" />
-                    <ComboBox x:Name="CbDevice" Width="190" AutomationProperties.Name="Plays on" DisplayMemberPath="Name" SelectionChanged="Device_Changed" />
+                    <ComboBox x:Name="CbDevice" Width="220" AutomationProperties.Name="Plays on" DisplayMemberPath="Name" SelectionChanged="Device_Changed" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,6" Orientation="Horizontal" ToolTip="Like a virtual cable that OBS or Discord listens to">
                     <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" FontSize="12" Text="Also on" />

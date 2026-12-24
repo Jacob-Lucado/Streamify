@@ -117,7 +117,7 @@ public partial class OverviewPage
     }
 
     // ----- a theme's own Home -----
-    private Looks.HomeLook _look; private string _lookKey = ""; private bool _everything;
+    private Looks.HomeLook _look; private string _lookKey = ""; private bool _everything; private static bool _showed;
 
     private void OnThemesChanged()
     {
@@ -135,7 +135,7 @@ public partial class OverviewPage
         UpdateLook();
     }
 
-    private void ShowEverything(bool on) { if (_everything == on) return; _everything = on; OnThemesChanged(); UpdateChecklist(); }
+    private void ShowEverything(bool on) { if (_everything == on) return; _everything = on; _showed |= on; OnThemesChanged(); UpdateChecklist(); }
 
     private void UpdateLook()
     {
@@ -143,7 +143,7 @@ public partial class OverviewPage
         string say = "", button = "";
         if (_look == null) { if (_everything && AppThemes.Layout != "home") { say = "Every control, for as long as you need it."; button = $"Back to {AppThemes.Layouts.First(l => l.Id == AppThemes.Layout).Name}"; } }
         else if (SpotifyLiveGate.IsFetchPaused) { say = "Streamify is waiting for your stream to go live before it asks Spotify for songs."; button = "Show me"; }
-        else if (GuidedSetup.ShouldShowChecklist() || !AccountLinking.HasStreamifyApiToken()) { say = "A few things still need setting up."; button = "Show me"; }
+        else if (!_showed && (GuidedSetup.ShouldShowChecklist() || !AccountLinking.HasStreamifyApiToken())) { say = "A few things still need setting up."; button = "Show me"; }
         LookBar.Visibility = say.Length > 0 ? Visibility.Visible : Visibility.Collapsed; if (TxtLookBar.Text != say) { TxtLookBar.Text = say; BtnLookBar.Content = button; }
     }
 

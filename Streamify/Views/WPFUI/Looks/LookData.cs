@@ -13,7 +13,7 @@ namespace Streamify.Views.WPFUI.Looks
     /// <summary>One song in line, or one a viewer is asking for.</summary>
     public sealed class LookSong
     {
-        public string Title = "", Artist = "", Who = "", Cover = "";
+        public string Title = "", Artist = "", Who = "", Cover = ""; public bool Asking;
         internal WaitingRequest Ask;
         public string Key => $"{Title}|{Artist}|{Who}";
     }
@@ -56,7 +56,7 @@ namespace Streamify.Views.WPFUI.Looks
             }
             d.Done = Played.TakeLast(6).ToList();
             (d.Before, d.Line, d.After, d.Note) = LyricsService.Current();
-            d.WaitingCount = Approvals.Waiting.Count; d.Asks = Approvals.Waiting.Take(8).Select(w => new LookSong { Title = w.Title, Artist = w.Artist, Who = w.Requester, Cover = w.Cover ?? "", Ask = w }).ToList();
+            d.WaitingCount = Approvals.Waiting.Count; d.Asks = Approvals.Waiting.Take(8).Select(w => new LookSong { Title = w.Title, Artist = w.Artist, Who = w.Requester, Cover = w.Cover ?? "", Ask = w, Asking = true }).ToList();
             d.Next = GlobalObjects.QueueTracks?.Where(t => t != null && t.Played != -1 && (string.IsNullOrEmpty(s?.SongId) || t.Trackid != s.SongId)).Take(12).Select(t => new LookSong { Title = string.IsNullOrWhiteSpace(t.Title) ? "?" : t.Title, Artist = t.Artist ?? "", Who = Viewer(t.Requester), Cover = t.Albumcover ?? "" }).ToList() ?? [];
             return d;
         }
@@ -64,12 +64,12 @@ namespace Streamify.Views.WPFUI.Looks
         /// <summary>Made-up songs, for the pictures on the Themes page.</summary>
         public static LookData Demo()
         {
-            LookSong S(string t, string a, string w, string c) => new() { Title = t, Artist = a, Who = w, Cover = $"{Art}demo-{c}.jpg" };
+            LookSong S(string t, string a, string w, string c, bool ask = false) => new() { Title = t, Artist = a, Who = w, Cover = $"{Art}demo-{c}.jpg", Asking = ask };
             return new()
             {
                 On = true, Playing = true, Open = true, Title = "Midnight Run", Artist = "Neon Harbor", Who = "MochiBear", Cover = Art + "demo.jpg", At = 84000, Total = 206000, WaitingCount = 3,
                 Before = "Every light on the freeway blinks", Line = "and I'm still in the outside lane", After = "Turn it up till the mirrors shake", Done = ["Coin Drop", "Carpet Lights"],
-                Asks = [S("Loaded Dice", "Tumble", "BigDonk", "dicebox"), S("First Snow", "Pine Choir", "Riley", "snowchoir"), S("Price Drop", "Clearance", "Zephyr", "tags")],
+                Asks = [S("Loaded Dice", "Tumble", "BigDonk", "dicebox", true), S("First Snow", "Pine Choir", "Riley", "snowchoir", true), S("Price Drop", "Clearance", "Zephyr", "tags", true)],
                 Next = [S("Soft Keys", "Keycap City", "Nova", "keycity"), S("Quiet Arcade", "Last Token", "ToastyJay", "tags"), S("Snow Globe", "Pine Choir", "Riley", "snowchoir"), S("Double Six", "Tumble", "BigDonk", "dicebox")]
             };
         }

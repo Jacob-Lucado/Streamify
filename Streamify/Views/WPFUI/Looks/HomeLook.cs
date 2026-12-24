@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using Wpf.Ui.Controls;
+using Wpf.Ui.Extensions;
 using Button = System.Windows.Controls.Button;
 using TextBlock = System.Windows.Controls.TextBlock;
 using static Streamify.Views.WPFUI.Looks.LookKit;
@@ -55,7 +56,7 @@ namespace Streamify.Views.WPFUI.Looks
         /// <summary>The small buttons that lead back to every control and to the themes.</summary>
         protected StackPanel Extras(Color ink)
         {
-            Button Small(SymbolRegular s, string say, Action a) { SymbolIcon i = new(s) { FontSize = 18, Foreground = B(ink) }; Button b = Press(i, P.Bg, ink, a, 36, 18, 0, empty: true, say: say); b.BorderThickness = new Thickness(0); return b; }
+            Button Small(SymbolRegular s, string say, Action a) { TextBlock i = new() { Text = s.GetString(), FontSize = 19, Foreground = B(ink) }; i.SetResourceReference(TextBlock.FontFamilyProperty, "FluentSystemIcons"); Button b = Press(i, P.Bg, ink, a, 36, 18, 0, empty: true, say: say); b.BorderThickness = new Thickness(0); return b; }
             return new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }.Put(_mark, Small(SymbolRegular.PictureInPicture24, "Mini player", MiniPlayerWindow.Toggle), Small(SymbolRegular.Options24, "All controls", () => WantsAll?.Invoke()), Small(SymbolRegular.Color24, "Themes", () => WantsThemes?.Invoke()));
         }
 
@@ -77,7 +78,7 @@ namespace Streamify.Views.WPFUI.Looks
             public AskCard(Paint p, Color back, Color ink, double radius = 12, string yes = "Play it", string no = "Pass", bool stacked = false)
             {
                 CornerRadius = new CornerRadius(radius); Background = B(back); Padding = new Thickness(14, 9, 10, 10); Visibility = Visibility.Collapsed; _who = Text(p.Font, ink, 13); _song = Text(p.Font, ink, 18, true); StackPanel say = new StackPanel { VerticalAlignment = VerticalAlignment.Center }.Put(_who, _song);
-                Button y = Press(yes, ink, back, () => _ = LookData.Yes(_s), 40, Math.Min(radius, 20), 14, 15, font: p.Font), n = Press(no, back, ink, () => _ = LookData.No(_s), 40, Math.Min(radius, 20), 14, 15, empty: true, font: p.Font);
+                Button y = Press(yes, ink, back, () => _ = LookData.Yes(_s), 40, Math.Min(radius, 20), stacked ? 4 : 14, stacked ? 14 : 15, font: p.Font), n = Press(no, back, ink, () => _ = LookData.No(_s), 40, Math.Min(radius, 20), stacked ? 4 : 14, stacked ? 14 : 15, empty: true, font: p.Font);
                 if (stacked) { Grid row = Cols("*", 8, "*").Put(LookKit.At(y, 0, 0), LookKit.At(n, 0, 2)); row.Margin = new Thickness(0, 8, 4, 0); Child = new StackPanel().Put(say, row); }
                 else Child = Cols("*", "auto", "auto").Put(LookKit.At(say, 0, 0), LookKit.At(M(y, 10), 0, 1), LookKit.At(M(n, 8), 0, 2));
             }
@@ -111,9 +112,10 @@ namespace Streamify.Views.WPFUI.Looks
         public void Show(LookData d)
         {
             _d = d; if (!d.On) { d.Title = "Nothing playing"; d.Artist = "Put some music on and it shows up here."; }
-            _icon.Data = Geometry.Parse(d.Playing ? Pause : Play); Say(_keep, d.Kept ? "Kept" : "Keep it"); Say(_door, d.Open ? "Requests are open" : "Requests are closed"); _mark.Url = d.Url; Bars(d); Draw(d);
+            _icon.Data = Geometry.Parse(d.Playing ? Pause : Play); Say(_keep, d.Kept ? "Kept" : "Keep it"); Say(_door, Door(d.Open)); _mark.Url = d.Url; Bars(d); Draw(d);
         }
         private void Bars(LookData d) { foreach (var b in _bars) { b.Fill.Width = Math.Max(0, b.Bar.ActualWidth) * d.Part; Say(b.Now, d.Total > 0 ? LookData.Clock(d.At) : ""); Say(b.End, d.Total <= 0 ? "" : b.Left ? $"{LookData.Clock(d.Total - d.At)} left" : LookData.Clock(d.Total)); } }
+        protected virtual string Door(bool open) => open ? "Requests are open" : "Requests are closed";
         protected abstract void Draw(LookData d);
         protected void Again() { if (_d != null) Draw(_d); }
 
