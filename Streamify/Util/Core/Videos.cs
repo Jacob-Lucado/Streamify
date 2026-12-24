@@ -83,6 +83,8 @@ namespace Streamify.Util.Core
             return (true, n.Ok ? $"\"{n.Title}\" is coming up." : $"got it! \"{n.Title}\" plays once it's approved.");
         }
 
+        private static async System.Threading.Tasks.Task SkipAsync() { try { await Guests.SkipAsync(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Skipping the video: {ex.Message}"); } }
+
         public static async void OnChat(string user, string message, bool sub, bool vip, bool staff)
         {
             string c = Data.Command.Trim(); if (!Data.On || c.Length < 2 || !message.StartsWith(c, StringComparison.OrdinalIgnoreCase) || message.Length > c.Length && message[c.Length] != ' ') return;
@@ -92,9 +94,9 @@ namespace Streamify.Util.Core
             {
                 if (Data.Votes <= 0 || Guests.Playing is not { PlayerType: nameof(Enums.RequestPlayerType.Video) } on) return; if (_voteFor != on.Trackid) { _voteFor = on.Trackid; Away.Clear(); }
                 if (!Away.Add(user)) return; _sent = DateTime.UtcNow; Stage.Soon(); if (Away.Count < Data.Votes) return;
-                Away.Clear(); _ = TwitchHandler.SayInChatAsync("Chat has spoken. Next!"); await Guests.SkipAsync(); return;
+                Away.Clear(); _ = TwitchHandler.SayInChatAsync("Chat has spoken. Next!"); await SkipAsync(); return;
             }
-            if (staff && rest.Equals("skip", StringComparison.OrdinalIgnoreCase)) { if (Guests.Playing?.PlayerType == nameof(Enums.RequestPlayerType.Video)) await Guests.SkipAsync(); return; }
+            if (staff && rest.Equals("skip", StringComparison.OrdinalIgnoreCase)) { if (Guests.Playing?.PlayerType == nameof(Enums.RequestPlayerType.Video)) await SkipAsync(); return; }
             if (!(staff || Data.Who == "everyone" || Data.Who == "subs" && (sub || vip)) || Settings.UserBlacklist?.Any(b => string.Equals(b.Username, user, StringComparison.OrdinalIgnoreCase)) == true) return;
             if (!staff && Told.TryGetValue(user, out DateTime at) && DateTime.UtcNow - at < TimeSpan.FromSeconds(6)) return; Told[user] = DateTime.UtcNow;
             try { (_, string said) = rest.Length == 0 ? (false, $"type {c} and a YouTube link.") : await AddAsync(user, rest, user.Equals(Settings.TwitchUser?.DisplayName, StringComparison.OrdinalIgnoreCase)); _ = TwitchHandler.SayInChatAsync($"@{user} {said}"); }

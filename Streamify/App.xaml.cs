@@ -58,7 +58,28 @@ namespace Streamify
 
             // Prevent a second fatal path / nested crash while we show UI.
             e.Handled = true;
+            if (CanGoOn(e.Exception)) return;
             ShowCrashPromptAndMaybeRestart(e.Exception);
+        }
+
+        private static readonly Queue<DateTime> Slips = new();
+        private static DateTime _saidSo = DateTime.MinValue;
+
+        /// <summary>One button that failed is no reason to close in the middle of a stream. The app only gives up when it hasn't opened yet,
+        /// is out of memory, or keeps failing.</summary>
+        private static bool CanGoOn(Exception ex)
+        {
+            if (ex is OutOfMemoryException or AccessViolationException or InsufficientExecutionStackException || Current?.MainWindow is not { IsLoaded: true }) return false;
+            DateTime now = DateTime.UtcNow;
+            Slips.Enqueue(now);
+            while (Slips.Count > 0 && now - Slips.Peek() > TimeSpan.FromSeconds(30)) Slips.Dequeue();
+            if (Slips.Count > 6) return false;
+            if (now - _saidSo > TimeSpan.FromMinutes(1))
+            {
+                _saidSo = now;
+                try { Util.Core.Actions.ActionEngine.AddFeed("⚠️", "Something didn't work", "Streamify kept going. If it happens again, send a report from Help."); } catch { /* only a note */ }
+            }
+            return true;
         }
 
         private App()

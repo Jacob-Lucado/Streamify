@@ -60,7 +60,7 @@ namespace Streamify.Util.General
             ["send_to_chat"] = HandleSendToChatAsync,
             ["block_artist"] = c => { BlockArtist(); return Task.FromResult("Artist blocked."); },
             ["block_all_artists"] = c => { BlockAllArtists(); return Task.FromResult("All artists blocked."); },
-            ["block_song"] = async c => { BlockSong(); return await Task.FromResult("Song blocked."); },
+            ["block_song"] = async c => { await BlockSong(); return "Song blocked."; },
             ["block_user"] = c =>
             {
                 string user = BlockUser();
@@ -976,7 +976,7 @@ namespace Streamify.Util.General
             }
         }
 
-        private static async void BlockSong()
+        private static async Task BlockSong()
         {
             Streamify.Models.Spotify.TrackInfo song = GlobalObjects.CurrentSong;
             if (string.IsNullOrEmpty(song?.SongId)) return;
@@ -1004,7 +1004,8 @@ namespace Streamify.Util.General
 
         private static void BlockAllArtists()
         {
-            foreach (SimpleArtist currentSongFullArtist in GlobalObjects.CurrentSong.FullArtists)
+            if (GlobalObjects.CurrentSong?.FullArtists is not { Count: > 0 } artists) { BlockArtist(); return; }
+            foreach (SimpleArtist currentSongFullArtist in artists)
             {
                 Settings.ArtistBlacklist.Add(new BlockedArtist()
                 {
@@ -1017,11 +1018,11 @@ namespace Streamify.Util.General
 
         private static void BlockArtist()
         {
-            Settings.ArtistBlacklist.Add(new BlockedArtist()
-            {
-                Id = GlobalObjects.CurrentSong.FullArtists[0].Id,
-                Name = GlobalObjects.CurrentSong.FullArtists[0].Name
-            });
+            // Songs from other players only come with the artist's name.
+            SimpleArtist first = GlobalObjects.CurrentSong?.FullArtists?.FirstOrDefault();
+            string name = first?.Name ?? GlobalObjects.CurrentSong?.Artists;
+            if (string.IsNullOrWhiteSpace(name)) return;
+            Settings.ArtistBlacklist.Add(new BlockedArtist() { Id = first?.Id ?? "", Name = name });
             Settings.ArtistBlacklist = Settings.ArtistBlacklist;
         }
 
