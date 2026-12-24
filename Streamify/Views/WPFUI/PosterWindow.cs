@@ -28,17 +28,26 @@ namespace Streamify.Views.WPFUI
         public static async Task Open(StreamLog log, Window owner)
         {
             BitmapSource pic = await Make(log);
-            PosterWindow w = new("Stream poster", $"stream {log.Started:yyyy-MM-dd}", owner); w.Show(pic); w.ShowDialog();
+            PosterWindow w = new("Stream poster", $"stream {log.Started:yyyy-MM-dd}", owner) { Post = PostOf(log) }; w.Show(pic); w.ShowDialog();
         }
 
         private BitmapSource pic; private readonly Image _img = new() { Stretch = Stretch.Uniform }; private readonly TextBlock note = Pages.CountersPage.Text("", 12, dim: true); private readonly StackPanel _top = new() { Margin = new Thickness(24, 6, 24, 0) };
         public void Show(BitmapSource p) { pic = p; _img.Source = p; }
         public void Note(string t) => note.Text = t;
+        /// <summary>What "Post to Game Junkies" sends. The button only shows when there is something.</summary>
+        public object Post { get => _post; set { _post = value; _junkies.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible; _junkies.IsEnabled = true; } }
+        private object _post; private Button _junkies;
+        public static object PostOf(StreamLog log)
+        {
+            List<Moment> songs = log.Items.Where(m => m.Kind == "song").ToList(); if (songs.Count == 0) return null; DateTime end = log.Ended ?? DateTime.Now; List<string[]> n = [[songs.Count.ToString("N0"), songs.Count == 1 ? "song" : "songs"]];
+            if (log.Messages > 0) n.Add([log.Messages.ToString("N0"), log.Messages == 1 ? "message" : "messages"]); if (log.People > 0) n.Add([log.People.ToString("N0"), "in chat"]); if (log.NewPeople > 0) n.Add([log.NewPeople.ToString("N0"), log.NewPeople == 1 ? "new face" : "new faces"]);
+            return new { title = "Tonight's stream", when = $"{log.Started:dddd, MMMM d}, {Long(end - log.Started)}", nums = n, top = songs.GroupBy(m => m.Text, StringComparer.OrdinalIgnoreCase).Select(g => (M: g.OrderByDescending(m => m.Cover.Length).First(), S: Score(g.First().Text) + g.Count() * 4, N: g.Count())).OrderByDescending(x => x.S).Take(5).Select(x => { string[] p = x.M.Text.Split(" - ", 2); return new { t = p.Length > 1 ? p[1] : p[0], a = p.Length > 1 ? p[0] : "", n = x.N > 1 ? x.N : 0, c = x.M.Cover }; }).ToList() };
+        }
         public void Top(UIElement e) => _top.Children.Add(e);
 
         public PosterWindow(string title, string file, Window owner)
         {
-            Title = title; Owner = owner; Height = Math.Min(860, SystemParameters.WorkArea.Height - 30); Width = 660; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Title = title; Owner = owner; Height = Math.Min(860, SystemParameters.WorkArea.Height - 30); Width = 700; ShowInTaskbar = false; ExtendsContentIntoTitleBar = true; WindowBackdropType = WindowBackdropType.None; WindowStartupLocation = WindowStartupLocation.CenterOwner;
             note.Margin = new Thickness(0, 8, 0, 0);
             Button B(string t, bool main, Action go) { Button b = new() { Content = t, Appearance = main ? ControlAppearance.Primary : ControlAppearance.Secondary, Margin = new Thickness(0, 0, 8, 0) }; b.Click += (_, _) => { if (pic != null) go(); }; return b; }
             StackPanel buttons = new() { Orientation = Orientation.Horizontal, Children = {
@@ -57,6 +66,12 @@ namespace Streamify.Views.WPFUI
                     }
                     catch (Exception ex) { note.Text = "Couldn't reach Discord. Try again in a minute."; Logger.Warning(LogSource.Core, $"Poster to Discord: {ex.Message}"); }
                 }) } };
+            _junkies = B("Post to Game Junkies", false, async () =>
+            {
+                _junkies.IsEnabled = false; note.Text = "Posting…"; string a = await Util.Core.APIs.StreamifyApi.PostJunkiesAsync(JsonConvert.SerializeObject(_post)); string url = null; try { url = a == null ? null : Newtonsoft.Json.Linq.JObject.Parse(a)["url"]?.ToString(); } catch { }
+                if (url is { Length: > 1 } && url[0] == '/') { note.Text = "Posted."; try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://steamvaluechecker.com" + url) { UseShellExecute = true }); } catch { } }
+                else { _junkies.IsEnabled = true; note.Text = "That didn't post. Sign in to Streamify and pick your name on Game Junkies first, then try again in a minute."; }
+            }); _junkies.Visibility = Visibility.Collapsed; buttons.Children.Add(_junkies);
             RenderOptions.SetBitmapScalingMode(_img, BitmapScalingMode.HighQuality);
             DockPanel d2 = new(); TitleBar bar = new() { Title = title, ShowMaximize = false, ShowMinimize = false }; DockPanel.SetDock(bar, Dock.Top); d2.Children.Add(bar);
             StackPanel foot = new() { Margin = new Thickness(24, 12, 24, 18), Children = { buttons, note } }; DockPanel.SetDock(foot, Dock.Bottom); d2.Children.Add(foot); DockPanel.SetDock(_top, Dock.Top); d2.Children.Add(_top); d2.Children.Add(new Border { Margin = new Thickness(24, 6, 24, 0), Child = _img });

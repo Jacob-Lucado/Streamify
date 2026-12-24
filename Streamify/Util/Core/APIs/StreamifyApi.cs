@@ -56,6 +56,9 @@ namespace Streamify.Util.Core.APIs
         /// <summary>The queue and the streamer's own songs, for the request page.</summary>
         public static Task<string> PostPageAsync(string body) => ApiClient.PostIfSignedIn("page", body);
 
+        /// <summary>Posts a recap on the streamer's Game Junkies timeline. The answer holds the post's address; null when it didn't go through.</summary>
+        public static Task<string> PostJunkiesAsync(string body) => ApiClient.PostIfSignedIn("junkies", body);
+
         /// <summary>Turns the viewers' music page on or off.</summary>
         public static Task<string> OpenPageAsync(bool on) => ApiClient.PostIfSignedIn("page/open", on ? "{\"on\":true}" : "{\"on\":false}");
 

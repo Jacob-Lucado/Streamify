@@ -46,7 +46,7 @@ internal static class RecapWindow
         async Task Draw()
         {
             if (pick.SelectedItem is not ComboBoxItem { Tag: ValueTuple<DateTime?, string, string> t }) return; pick.IsEnabled = false; w.Note("Drawing it…");
-            try { if (Count(t.Item1, t.Item2, t.Item3) is { } n) { w.Show(await Make(n)); w.Note(""); } else w.Note("Fewer than five songs there. Pick something longer."); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Recap: {ex.Message}"); w.Note("Couldn't draw it. Try again."); } finally { pick.IsEnabled = true; }
+            try { if (Count(t.Item1, t.Item2, t.Item3) is { } n) { w.Post = null; w.Show(await Make(n)); List<object> top = []; foreach (var s in n.Top) top.Add(new { t = s.Title, a = s.Artist, n = s.N, c = await CoverOf(s.Artist, s.Title) }); w.Post = new { title = n.Title, when = n.When, nums = new[] { new[] { n.Songs.ToString("N0"), "songs played" }, new[] { n.Different.ToString("N0"), "different ones" }, new[] { n.Artists.ToString("N0"), n.Artists == 1 ? "artist" : "artists" }, new[] { n.Days.ToString("N0"), n.Days == 1 ? "day of music" : "days of music" } }, top }; w.Note(""); } else w.Note("Fewer than five songs there. Pick something longer."); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Recap: {ex.Message}"); w.Note("Couldn't draw it. Try again."); } finally { pick.IsEnabled = true; }
         }
         pick.SelectionChanged += async (_, _) => await Draw(); w.Top(pick); w.Loaded += (_, _) => pick.SelectedIndex = year != null ? 0 : 2; Session.Set("recap.seen", "1"); w.ShowDialog();
     }
