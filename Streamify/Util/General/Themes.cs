@@ -135,6 +135,8 @@ namespace Streamify.Util.General
             /// <summary>Whether colors follow the cover. Null leaves it to the theme.</summary>
             public bool? Cover { get; set; }
             public bool Still { get; set; }
+            /// <summary>Whether the account had a supporter pass the last time the site was asked.</summary>
+            public bool Pass { get; set; }
             public List<Theme> Mine { get; set; } = [];
         }
 
@@ -184,7 +186,21 @@ namespace Streamify.Util.General
         public static readonly IReadOnlyList<(string Id, string Name)> Stages = [("", "None"), ("woods", "Mushroom woods"), ("snow", "Snowy night"), ("lava", "Volcano"), ("crystal", "Crystal cave"), ("neon", "Neon club")];
 
         public static IReadOnlyList<Theme> Mine => Data.Mine;
-        public static Theme Current => Find(Data.Theme) ?? Built[0];
+        /// <summary>Themes that come with a supporter pass.</summary>
+        private static readonly HashSet<string> Supporter = ["vinyl", "neon", "crystal", "midnight"];
+        /// <summary>For the pictures of every theme.</summary>
+        internal static bool Showing;
+        public static bool ForSupporters(Theme t) => Supporter.Contains(t.Id);
+        public static bool HasPass => Data.Pass;
+        public static bool Locked(Theme t) => Supporter.Contains(t.Id) && !Data.Pass && !Showing;
+        /// <summary>The site said whether there's a pass. Supporter themes come and go with it.</summary>
+        public static void PassIs(bool on)
+        {
+            if (Application.Current?.Dispatcher is { } d && !d.CheckAccess()) { d.BeginInvoke(() => PassIs(on)); return; }
+            if (Data.Pass == on) return; Data.Pass = on; Save(); Apply();
+        }
+        /// <summary>The theme that's on. A supporter theme rests while there's no pass, and comes back with the next one.</summary>
+        public static Theme Current => Find(Data.Theme) is { } t && !Locked(t) ? t : Built[0];
         public static Theme Find(string id) => Built.Concat(Data.Mine).FirstOrDefault(t => t.Id == id);
         public static string Layout => Layouts.Any(l => l.Id == Data.Layout) ? Data.Layout : Current.Layout;
         /// <summary>The layout picked on its own, or "" for the theme's.</summary>
@@ -199,7 +215,7 @@ namespace Streamify.Util.General
 
         public static Paint Paint => Paint.Of(Current, FollowsCover ? CoverColor : null);
 
-        public static void Use(string id) { if (Find(id) == null) return; Data.Theme = id; Data.Cover = null; Data.Layout = ""; Save(); Session.Note($"Theme: {Current.Name}"); Apply(); }
+        public static void Use(string id) { if (Find(id) is not { } pick || Locked(pick)) return; Data.Theme = id; Data.Cover = null; Data.Layout = ""; Save(); Session.Note($"Theme: {Current.Name}"); Apply(); }
         public static void UseLayout(string id) { Data.Layout = id ?? ""; Save(); Tell(); }
         public static void FollowCover(bool on) { Data.Cover = on == Current.Cover ? null : on; Save(); Apply(); }
         public static void Keep(Theme t) { Tidy(t); int at = Data.Mine.FindIndex(m => m.Id == t.Id); if (at >= 0) Data.Mine[at] = t; else Data.Mine.Add(t); Data.Theme = t.Id; Data.Cover = null; Data.Layout = ""; Save(); Apply(); }

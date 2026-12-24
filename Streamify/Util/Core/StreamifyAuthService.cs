@@ -135,7 +135,7 @@ namespace Streamify.Util.Core
                     _noAuthUntil = DateTime.MinValue;
                     ApplyCanonicalUuid(auth.Uuid);
                     if (!string.IsNullOrEmpty(auth.Name)) StreamifyLogin.AccountName = auth.Name;
-                    StreamifyLogin.Supporter = auth.Supporter;
+                    StreamifyLogin.Supporter = auth.Supporter; AppThemes.PassIs(auth.Supporter);
                     if (!string.IsNullOrEmpty(auth.Uuid)) StreamifyLogin.OverlayId = auth.Uuid;
                     Views.WPFUI.Pages.OverviewPage.RefreshChecklist();
                     Logger.Info(LogSource.Api, "Streamify API authenticated.");

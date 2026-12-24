@@ -10,7 +10,7 @@ namespace Streamify.Mac
     {
         public static readonly IBrush Bg = Brush("#0B0F17"), Panel = Brush("#111826"), Line = Brush("#233049"), Track = Brush("#1A2436"),
             Text = Brush("#E6EDF6"), Muted = Brush("#93A1B6"), Accent = Brush("#66C0F4"), Good = Brush("#57F287"), Warn = Brush("#F2B84B"),
-            Bad = Brush("#FF6B6B"), Purple = Brush("#7C6CFF");
+            Bad = Brush("#FF6B6B"), Purple = Brush("#7C6CFF"), Ink = Brush("#06121E");
 
         public static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
 
@@ -29,7 +29,7 @@ namespace Streamify.Mac
             var b = new Button
             {
                 Content = t, Padding = new Thickness(14, 7), CornerRadius = new CornerRadius(9), FontWeight = FontWeight.SemiBold,
-                Background = primary ? Accent : Track, Foreground = primary ? Brush("#06121E") : Text, BorderBrush = Line, BorderThickness = new Thickness(primary ? 0 : 1)
+                Background = primary ? Accent : Track, Foreground = primary ? Ink : Text, BorderBrush = Line, BorderThickness = new Thickness(primary ? 0 : 1)
             };
             return b;
         }

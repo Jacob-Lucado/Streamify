@@ -10,6 +10,7 @@ namespace Streamify.Mac
         // Steam Value Checker sign-in
         public string Token { get; set; } = "";
         public string AccountName { get; set; } = "";
+        public bool Supporter { get; set; }
 
         // where to read the song from: auto, spotify, music or browser
         public string Source { get; set; } = "auto";

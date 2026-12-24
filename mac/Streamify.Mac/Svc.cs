@@ -30,6 +30,9 @@ namespace Streamify.Mac
         /// <summary>Set when the site said the saved sign-in is no longer valid.</summary>
         public event Action SignedOut;
 
+        // a pass opens a few themes, so they come and go with it
+        private void Pass(bool on) { if (_cfg.Supporter == on) return; _cfg.Supporter = on; _cfg.Save(); Avalonia.Threading.Dispatcher.UIThread.Post(Skins.Apply); }
+
         public Svc(Config cfg) { _cfg = cfg; Name = cfg.AccountName; }
 
         static Svc() { Http.DefaultRequestHeaders.UserAgent.ParseAdd("Streamify-Mac/" + App.Version); }
@@ -59,7 +62,7 @@ namespace Streamify.Mac
         public void SignOut()
         {
             _cfg.Token = ""; _cfg.AccountName = ""; _cfg.Save();
-            _access = ""; _accessUntil = DateTime.MinValue; Uuid = ""; Name = ""; Supporter = false;
+            _access = ""; _accessUntil = DateTime.MinValue; Uuid = ""; Name = ""; Supporter = false; Pass(false);
         }
 
         /// <summary>Trades the saved sign-in for a short-lived access token (and learns the overlay id).</summary>
@@ -82,7 +85,7 @@ namespace Streamify.Mac
                 _accessUntil = DateTime.UtcNow.AddSeconds(Math.Max(60, ((int?)j["expires_in"] ?? 3600) - 60));
                 Uuid = (string)j["uuid"] ?? "";
                 Name = (string)j["name"] is { Length: > 0 } n ? n : Name;
-                Supporter = (bool?)j["supporter"] == true;
+                Supporter = (bool?)j["supporter"] == true; Pass(Supporter);
                 if (Name != _cfg.AccountName) { _cfg.AccountName = Name; _cfg.Save(); }
                 return _access.Length > 0;
             }

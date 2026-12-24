@@ -21,7 +21,7 @@ namespace Streamify.Mac
         private readonly ContentControl _page = new();
         private readonly List<(Button btn, Func<Control> make)> _nav = new();
         private Action _refresh = () => { }, _lines = () => { };
-        private readonly Border _updateBar = new() { IsVisible = false, Background = Ui.Brush("#1B2B45"), Padding = new Thickness(14, 8), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 0, 14) };
+        private readonly Border _updateBar = new() { IsVisible = false, Background = Ui.Track, Padding = new Thickness(14, 8), CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 0, 14) };
 
         public MainWindow(Engine engine, Lyrics lyrics)
         {
@@ -423,7 +423,7 @@ namespace Streamify.Mac
             var x = Ui.Btn("Follow Jacob Lucado on X"); x.Click += (_, _) => App.Open("https://x.com/intent/follow?screen_name=twit_user69");
             var login = new CheckBox { Content = "Open Streamify when I log in", IsChecked = App.Login.On, Foreground = Ui.Text };
             login.IsCheckedChanged += (_, _) => App.Login.Set(login.IsChecked == true);
-            return Ui.Stack(0, Ui.H1("Settings"),
+            return Ui.Stack(0, Ui.H1("Settings"), Ui.Card(Skins.Shelf()),
                 Ui.Card(Ui.Stack(8, Ui.H2("Running"), login, Ui.P("Closing the window keeps Streamify going in the menu bar, so your overlays never stop mid-stream. Quit it from the menu bar icon.", Ui.Muted, 12))),
                 Ui.Card(Ui.Stack(10, ver, Ui.Row(check), checkMsg)),
                 Ui.Card(Ui.Stack(10, Ui.H2("More"), Ui.Row(dash, help, folder))),

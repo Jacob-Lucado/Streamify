@@ -40,13 +40,14 @@ namespace Streamify.Mac
             Name = "Streamify";
             RequestedThemeVariant = ThemeVariant.Dark;
             Styles.Add(new FluentTheme());
+            Skins.Apply();
         }
 
         public override void OnFrameworkInitializationCompleted()
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
             {
-                var engine = new Engine();
+                var engine = new Engine(); Skins.Pass = () => engine.Svc.Supporter || engine.Cfg.Supporter; Skins.Apply();
                 var lyrics = new Lyrics(engine);
                 var window = new MainWindow(engine, lyrics);
                 bool quitting = false;
