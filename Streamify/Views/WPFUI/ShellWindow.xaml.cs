@@ -29,6 +29,7 @@ using static Streamify.Util.General.Enums;
 using Button = System.Windows.Controls.Button;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using SymbolIcon = Wpf.Ui.Controls.SymbolIcon;
+using Theme = Streamify.Util.General.AppTheme;
 
 namespace Streamify.Views.WPFUI;
 
@@ -67,6 +68,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         InitializeComponent();
         DataContext = this;
         ThemeHandler.ApplyTheme();
+        _watch.Tick += (_, _) => { try { Looks.LookData.Watch(); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Themes: {ex.Message}"); } }; _watch.Start();
         UiScaleHandler.ApplyToWindow(this, Settings.UiScale);
         ApplyMinSizeOverride();
         ApplyPaneOpenAndToggle(InitialPaneDisplayMode, InitialPaneOpen);
@@ -83,6 +85,9 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     /// <summary>Opens a page from quick search.</summary>
     public void Go(Type page) => RootNavigationView.Navigate(page);
+
+    // the theme can follow the cover, whichever page is open
+    private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromSeconds(1) };
 
     /// <summary>Brings the main window back from the tray or behind other windows.</summary>
     public void BringBack() { RestoreFromTray(); Activate(); }
@@ -561,14 +566,21 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
             await SizeTour.Windows(this, dir, "normal"); Settings.UiScale = 1.5; UiScaleHandler.Apply(1.5); await SizeTour.Windows(this, dir, "zoom"); Settings.UiScale = 1; Environment.Exit(0);
         }
         var pages = new System.Collections.Generic.List<(string, Func<Task>)>();
-        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.RadioPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })
+        foreach (Type t in new[] { typeof(Pages.OverviewPage), typeof(Pages.QueuePage), typeof(Pages.FavoritesPage), typeof(Pages.BlacklistPage), typeof(Pages.HistoryPage), typeof(Pages.UserListPage), typeof(Pages.SoundboardPage), typeof(Pages.CoHostPage), typeof(Pages.CrowdPage), typeof(Pages.VideosPage), typeof(Pages.RadioPage), typeof(Pages.ThemesPage), typeof(Pages.LightsPage), typeof(Pages.CountersPage), typeof(Pages.ActionsPage), typeof(Pages.HelpPage), typeof(Pages.AboutPage), typeof(Pages.SettingsPage), typeof(Pages.StudioPage), typeof(Pages.SoundCloudPage) })
             pages.Add((t.Name.Replace("Page", ""), () => { RootNavigationView.Navigate(t); return Task.CompletedTask; }));
+        foreach (Theme theme in AppThemes.Built.Skip(1)) pages.Add(("Theme-" + theme.Id, () => { Looks.LookData.Pretend = true; AppThemes.Use(theme.Id); RootNavigationView.Navigate(typeof(Pages.QueuePage)); RootNavigationView.Navigate(typeof(Pages.OverviewPage)); return Task.CompletedTask; }));
+        foreach (string id in new[] { "house", "mint" }) pages.Add(("In-" + id, () => { AppThemes.Use(id); RootNavigationView.Navigate(typeof(Pages.SoundboardPage)); return Task.CompletedTask; }));
+        pages.Add(("Theme-back", () => { Looks.LookData.Pretend = false; AppThemes.Use("classic"); return Task.CompletedTask; }));
         foreach (string tag in new[] { "Spotify", "Twitch", "TwitchSongRequest" }) pages.Add(("Settings-" + tag, () => OpenSettingsTabAsync(tag)));
-        string[] args = Environment.GetCommandLineArgs(); int only = Array.IndexOf(args, "--only"); if (only >= 0 && only + 1 < args.Length) pages.RemoveAll(p => p.Item1 != args[only + 1]);
+        string[] args = Environment.GetCommandLineArgs(); int only = Array.IndexOf(args, "--only"); if (only >= 0 && only + 1 < args.Length) pages.RemoveAll(p => !p.Item1.StartsWith(args[only + 1], StringComparison.Ordinal));
         await SizeTour.Run(this, dir, pages, new[] { (720, 440), (900, 500), (1366, 728), (2560, 1400) }, () => Environment.Exit(0));
     }
 
     private bool _pickedUp;
+    private FrameworkElement _shown;
+
+    /// <summary>Puts the theme's letters on the page that's open.</summary>
+    internal void DressPage() { if (_shown != null) ThemeHandler.Dress(_shown); }
 
     // Opens the page and the windows from last time. A crash gets its report form instead.
     private void PickUp(string page, string tab)
@@ -592,6 +604,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
 
     private void RootNavigationView_OnNavigated(NavigationView sender, NavigatedEventArgs args)
     {
+        _shown = args.Page as FrameworkElement; DressPage();
         if (!_pickedUp && args.Page is Pages.OverviewPage) return; // that's the app starting
         string name = args.Page?.GetType().Name ?? "";
         if (name.Length == 0) return;

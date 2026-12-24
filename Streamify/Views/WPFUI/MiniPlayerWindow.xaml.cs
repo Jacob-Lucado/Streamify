@@ -38,7 +38,7 @@ namespace Streamify.Views.WPFUI
         private static Look _look;
         private static string FilePath => Path.Combine(AppPaths.GetDataDirectory(), "miniplayer.json");
         private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(200) };
-        private string _cover;
+        private string _cover, _asker;
 
         private static Look Saved
         {
@@ -72,7 +72,7 @@ namespace Streamify.Views.WPFUI
 
         public MiniPlayerWindow()
         {
-            InitializeComponent();
+            InitializeComponent(); ThemeHandler.Dress(this);
             ApplyLook();
             _tick.Tick += (_, _) => Refresh();
             Loaded += (_, _) => { Place(); Refresh(); _tick.Start(); };
@@ -136,6 +136,8 @@ namespace Streamify.Views.WPFUI
             WaitingRequest ask = Approvals.Waiting.FirstOrDefault();
             AskBar.Visibility = ask == null ? Visibility.Collapsed : Visibility.Visible;
             if (ask != null) { TxtAsk.Text = ask.Title; TxtAskBy.Text = Approvals.Waiting.Count > 1 ? $"{ask.By}, {Approvals.Waiting.Count - 1} more waiting" : ask.By; }
+            bool crowd = ask != null && AppThemes.Layout is "mix" or "front"; ImgAsker.Visibility = crowd ? Visibility.Visible : Visibility.Collapsed; PnlAsk.Margin = new Thickness(crowd ? 56 : 0, 0, 0, 0);
+            if (crowd && _asker != ask?.Requester) { _asker = ask?.Requester; ImgAsker.Source = Looks.LookKit.Pic($"{Looks.LookKit.Art}{Looks.LookKit.Face(_asker)}.png", 160); }
             if (Saved.Lyrics) { (_, string now, _, string note) = LyricsService.Current(); TxtLyric.Text = note ?? now; }
         }
 

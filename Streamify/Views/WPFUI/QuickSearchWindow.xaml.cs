@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Wpf.Ui.Controls;
+using Theme = Streamify.Util.General.AppTheme;
 
 namespace Streamify.Views.WPFUI
 {
@@ -67,6 +68,8 @@ namespace Streamify.Views.WPFUI
             Page("Co-host", SymbolRegular.Headset24, typeof(CoHostPage), "voice control speech dj mood chapters moments highlights youtube vod");
             l.Add(new("Mark this moment", "Co-host", SymbolRegular.Pin24, "highlight clip chapter", () => Moments.Mark("Marked by hand")));
             Page("Crowd", SymbolRegular.PeopleAudience24, typeof(CrowdPage), "walk up entrance music name that tune quiz guess game loved songs");
+            Page("Themes", SymbolRegular.Color24, typeof(ThemesPage), "look colors dark light font layout skin style");
+            foreach (Theme t in AppThemes.Mine.Concat(AppThemes.Built)) l.Add(new(t.Name, "Theme", SymbolRegular.Color24, "theme look " + t.Blurb, () => AppThemes.Use(t.Id)));
             Page("Lights", SymbolRegular.Lightbulb24, typeof(LightsPage), "wled hue govee room color led beat");
             l.Add(new(Aux.On ? "Take the aux back" : "Pass the aux", "Crowd", SymbolRegular.PlugConnected24, "viewer dj", () => { if (Aux.On) Aux.Stop(); else Aux.Start(); })); l.Add(new("Start a song bracket", "Crowd", SymbolRegular.Trophy24, "tournament versus battle", () => _ = Cup.StartAsync()));
             l.Add(new("Queue rules and themes", "Window", SymbolRegular.ArrowSort20, "turns repeat theme hour dedication skip line bits explicit clean", () => new QueueRulesWindow { Owner = shell }.ShowDialog())); l.Add(new("Your year in music", "Window", SymbolRegular.CalendarStar24, "recap wrapped top songs poster", () => _ = RecapWindow.OpenAsync(shell)));

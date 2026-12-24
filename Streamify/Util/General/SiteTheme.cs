@@ -138,7 +138,48 @@ internal static class SiteTheme
         if (res == null)
             return;
 
-        Dictionary<string, Color> palette = dark ? Dark : Light;
+        Paint(res, dark ? Dark : Light);
+    }
+
+    /// <summary>A theme's own colors, on everything the site palette covers.</summary>
+    public static void Apply(Paint p)
+    {
+        ResourceDictionary res = Application.Current?.Resources;
+        if (res == null)
+            return;
+
+        Color hover = Hue.Mix(p.Raised, p.Text, 0.07);
+        Color line = Color.FromArgb(0x38, p.Text.R, p.Text.G, p.Text.B), strong = Color.FromArgb(0x58, p.Text.R, p.Text.G, p.Text.B);
+        Paint(res, new()
+        {
+            ["ApplicationBackgroundColor"] = p.Bg,
+            ["SolidBackgroundFillColorBase"] = p.Bg,
+            ["SolidBackgroundFillColorSecondary"] = p.Panel,
+            ["SolidBackgroundFillColorTertiary"] = p.Raised,
+            ["SolidBackgroundFillColorQuarternary"] = hover,
+            ["LayerFillColorDefault"] = Hue.Mix(p.Bg, p.Panel, 0.35),
+            ["LayerFillColorAlt"] = p.Panel,
+            ["CardBackgroundFillColorDefault"] = p.Panel,
+            ["CardBackgroundFillColorSecondary"] = p.Raised,
+            ["CardStrokeColorDefault"] = line,
+            ["ControlFillColorDefault"] = p.Raised,
+            ["ControlFillColorSecondary"] = hover,
+            ["ControlFillColorTertiary"] = p.Panel,
+            ["ControlFillColorInputActive"] = p.Dark ? p.Bg : Hue.Mix(p.Panel, Colors.White, 0.7),
+            ["ControlStrokeColorDefault"] = line,
+            ["ControlStrokeColorSecondary"] = strong,
+            ["DividerStrokeColorDefault"] = line,
+            ["SubtleFillColorSecondary"] = Color.FromArgb(0x1E, p.Text.R, p.Text.G, p.Text.B),
+            ["SubtleFillColorTertiary"] = Color.FromArgb(0x12, p.Text.R, p.Text.G, p.Text.B),
+            ["TextFillColorPrimary"] = p.Text,
+            ["TextFillColorSecondary"] = Hue.Mix(p.Text, p.Soft, 0.5),
+            ["TextFillColorTertiary"] = p.Soft,
+            ["TextFillColorDisabled"] = Hue.Mix(p.Soft, p.Bg, 0.45),
+        });
+    }
+
+    private static void Paint(ResourceDictionary res, Dictionary<string, Color> palette)
+    {
         foreach ((string key, Color color) in palette)
         {
             Set(res, key, color);

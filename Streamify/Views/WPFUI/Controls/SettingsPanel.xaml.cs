@@ -55,6 +55,7 @@ using RadioButton = System.Windows.Controls.RadioButton;
 using TextBox = System.Windows.Controls.TextBox;
 using TextBlock = System.Windows.Controls.TextBlock;
 using PasswordBox = System.Windows.Controls.PasswordBox;
+using Theme = Streamify.Util.General.AppTheme;
 
 namespace Streamify.Views.WPFUI.Controls
 {
@@ -1956,6 +1957,15 @@ namespace Streamify.Views.WPFUI.Controls
             //    lbl_savingRestart.Visibility = Visibility.Hidden;
             //}
         }
+
+        // light, dark, the backdrop and the accent belong to the Classic theme; the others bring their own
+        private void Appearance_OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            Theme t = AppThemes.Current; PnlClassicLook.IsEnabled = t.Classic; PnlClassicLook.Opacity = t.Classic ? 1 : 0.5;
+            TxtThemeNow.Text = t.Classic ? "Streamify comes with a shelf of themes, and you can make your own." : $"You're using {t.Name}, which has its own colors. The settings below are for the Classic theme.";
+        }
+
+        private void BtnThemes_OnClick(object sender, RoutedEventArgs e) => (Application.Current.MainWindow as ShellWindow)?.Go(typeof(Pages.ThemesPage));
 
         private void ThemeToggleSwitchIsCheckedChanged(object sender, RoutedEventArgs e)
         {

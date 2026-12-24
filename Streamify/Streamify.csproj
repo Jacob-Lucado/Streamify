@@ -104,6 +104,8 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\img\creator-logo.png" />
+    <Resource Include="Resources\Fonts\*.ttf" />
+    <Resource Include="Resources\Themes\*.*" />
     <Resource Include="Resources\img\default-1.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>

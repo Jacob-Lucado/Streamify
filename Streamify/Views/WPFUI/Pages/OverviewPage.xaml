@@ -36,7 +36,19 @@
             </Style>
         </ResourceDictionary>
     </Page.Resources>
+    <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+    <!--  Shown over a theme's own Home when something needs the full page, and on the full page to get back  -->
+    <Border x:Name="LookBar" Padding="18,8,12,8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" Visibility="Collapsed">
+        <DockPanel>
+            <ui:Button x:Name="BtnLookBar" Click="BtnLookBar_Click" DockPanel.Dock="Right" />
+            <TextBlock x:Name="TxtLookBar" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,12,0" />
+        </DockPanel>
+    </Border>
+    <Border x:Name="LookHost" Grid.Row="1" Visibility="Collapsed" />
     <ScrollViewer
+        x:Name="Everything"
+        Grid.Row="1"
         HorizontalScrollBarVisibility="Disabled"
         PanningMode="VerticalOnly"
         VerticalScrollBarVisibility="Auto">
@@ -616,4 +628,5 @@
                 Visibility="Collapsed" />-->
         </Grid>
     </ScrollViewer>
+    </Grid>
 </Page>

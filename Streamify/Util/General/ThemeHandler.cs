@@ -16,6 +16,10 @@ internal static class ThemeHandler
     private static string _appliedBackdrop;
     private static string _appliedAccent;
     private static int _accentStampGeneration;
+    private static bool? _appliedDark;
+
+    /// <summary>The app paints its own colors, instead of the see-through Windows ones.</summary>
+    private static bool SiteLook => !AppThemes.Current.Classic || ParseBackdrop(Settings.WindowBackdrop) == WindowBackdropType.None;
 
     /// <summary>
     /// Brushes ApplicationAccentColorManager writes onto Application.Resources.
@@ -114,28 +118,32 @@ internal static class ThemeHandler
         if (string.IsNullOrEmpty(Settings.WindowBackdrop))
             Settings.WindowBackdrop = "None"; // Streamify's own look (see SiteTheme); Mica/Acrylic are still in Settings
 
-        bool dark = !Settings.Theme.Contains("Light", StringComparison.OrdinalIgnoreCase);
+        AppTheme mine = AppThemes.Current;
+        Paint paint = mine.Classic ? null : AppThemes.Paint;
+        bool dark = paint?.Dark ?? !Settings.Theme.Contains("Light", StringComparison.OrdinalIgnoreCase);
         ApplicationTheme theme = dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-        WindowBackdropType backdrop = ParseBackdrop(Settings.WindowBackdrop);
-        string accent = Settings.AccentColor ?? "";
+        WindowBackdropType backdrop = paint != null ? WindowBackdropType.None : ParseBackdrop(Settings.WindowBackdrop);
+        string accent = paint != null ? ToHex(paint.Accent) : Settings.AccentColor ?? "";
+        string look = paint?.Key ?? Settings.Theme;
         bool siteLook = backdrop == WindowBackdropType.None;
         // Streamify's look comes with the site's blue unless the streamer picked their own accent
         if (siteLook && string.IsNullOrWhiteSpace(accent))
             accent = dark ? SiteTheme.DefaultAccentDark : SiteTheme.DefaultAccentLight;
 
-        bool themeChanged = !string.Equals(_appliedTheme, Settings.Theme, StringComparison.OrdinalIgnoreCase);
-        bool backdropChanged = !string.Equals(_appliedBackdrop, Settings.WindowBackdrop, StringComparison.OrdinalIgnoreCase);
+        bool themeChanged = !string.Equals(_appliedTheme, look, StringComparison.OrdinalIgnoreCase);
+        bool backdropChanged = !string.Equals(_appliedBackdrop, backdrop.ToString(), StringComparison.OrdinalIgnoreCase);
         bool accentChanged = !string.Equals(_appliedAccent, accent, StringComparison.OrdinalIgnoreCase);
 
         if (!force && !themeChanged && !backdropChanged && !accentChanged)
         {
             ApplyBackdropToWindows(backdrop);
             PaintWindows(siteLook);
+            Letters();
             ThemeBrushes.EnsureAppResources();
             return;
         }
 
-        bool reloadTheme = themeChanged || backdropChanged;
+        bool reloadTheme = _appliedDark != dark || backdropChanged; // the Windows part of a theme is only light or dark
 
         SettingsUi.BeginExternalUiMutation();
         try
@@ -146,21 +154,48 @@ internal static class ThemeHandler
 
             ApplyBackdropToWindows(backdrop);
             ApplyAccent(accent, theme, useSystemAccent);
-            if (siteLook)
+            if (paint != null)
+                SiteTheme.Apply(paint);
+            else if (siteLook)
                 SiteTheme.Apply(dark);
             else
                 SiteTheme.Clear();
             PaintWindows(siteLook);
+            Letters();
 
             ThemeBrushes.EnsureAppResources();
-            _appliedTheme = Settings.Theme;
-            _appliedBackdrop = Settings.WindowBackdrop;
+            _appliedTheme = look;
+            _appliedDark = dark;
+            _appliedBackdrop = backdrop.ToString();
             _appliedAccent = accent;
         }
         finally
         {
             SettingsUi.EndExternalUiMutation();
         }
+    }
+
+    /// <summary>The theme's letters, on every open window. A page sits in its own frame, so the main window hands them on.</summary>
+    private static void Letters()
+    {
+        if (Application.Current?.Windows == null)
+            return;
+
+        foreach (Window window in Application.Current.Windows)
+        {
+            Dress(window);
+            (window as Views.WPFUI.ShellWindow)?.DressPage();
+        }
+    }
+
+    /// <summary>Puts the theme's letters on a window or a page.</summary>
+    public static void Dress(FrameworkElement on)
+    {
+        DependencyProperty font = System.Windows.Documents.TextElement.FontFamilyProperty;
+        if (AppThemes.Current.Font.Length > 0)
+            on.SetValue(font, AppThemes.Letters(AppThemes.Current.Font));
+        else if (on.ReadLocalValue(font) is FontFamily f && f.Source.Contains("Streamify", StringComparison.Ordinal))
+            on.ClearValue(font);
     }
 
     private static void ApplyAccent(string accent, ApplicationTheme theme, bool useSystemAccent)
@@ -373,7 +408,7 @@ internal static class ThemeHandler
             // WPF-UI may repaint the window once it's on screen, so do it again then
             window.Dispatcher.BeginInvoke(() =>
             {
-                if (ParseBackdrop(Settings.WindowBackdrop) == WindowBackdropType.None)
+                if (SiteLook)
                     window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "ApplicationBackgroundBrush");
             }, DispatcherPriority.ContextIdle);
         }

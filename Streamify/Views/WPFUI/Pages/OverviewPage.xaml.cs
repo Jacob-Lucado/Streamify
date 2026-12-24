@@ -21,13 +21,15 @@ using static Streamify.Util.General.Enums;
 using Button = System.Windows.Controls.Button;
 using ComboBox = System.Windows.Controls.ComboBox;
 using TextBlock = System.Windows.Controls.TextBlock;
+using Theme = Streamify.Util.General.AppTheme;
 
 namespace Streamify.Views.WPFUI.Pages;
 
 public partial class OverviewPage
 {
-    internal ComboBox PlayerCombo => CbxPlayer;
-    internal FrameworkElement WidgetCard => CardWidget;
+    // the setup tour points at these, so the full page has to be showing
+    internal ComboBox PlayerCombo { get { ShowEverything(true); return CbxPlayer; } }
+    internal FrameworkElement WidgetCard { get { ShowEverything(true); return CardWidget; } }
 
     internal static OverviewPage Instance { get; private set; }
 
@@ -84,6 +86,7 @@ public partial class OverviewPage
         SpotifyLiveGate.Changed -= OnSpotifyLiveGateChanged;
         SpotifyLiveGate.Changed += OnSpotifyLiveGateChanged;
 
+        AppThemes.Changed += OnThemesChanged; _everything = false; OnThemesChanged();
         UpdatePremiumButton();
         RefreshTestModeControls();
         UpdateNowPlaying();
@@ -94,12 +97,13 @@ public partial class OverviewPage
             // Smooth progress between Spotify/player fetch polls
             Interval = TimeSpan.FromMilliseconds(250)
         };
-        _updateTimer.Tick += (_, __) => UpdateNowPlaying();
+        _updateTimer.Tick += (_, __) => { if (_look == null) UpdateNowPlaying(); else UpdateLook(); };
         _updateTimer.Start();
     }
 
     private void OverviewPage_Unloaded(object sender, RoutedEventArgs e)
     {
+        AppThemes.Changed -= OnThemesChanged;
         SettingsUi.Refreshed -= OnSettingsRefreshed;
         IsVisibleChanged -= OverviewPage_IsVisibleChanged;
         StreamifyPremiumService.StatusChanged -= OnPremiumStatusChanged;
@@ -111,6 +115,39 @@ public partial class OverviewPage
         if (Instance == this)
             Instance = null;
     }
+
+    // ----- a theme's own Home -----
+    private Looks.HomeLook _look; private string _lookKey = ""; private bool _everything;
+
+    private void OnThemesChanged()
+    {
+        if (!Dispatcher.CheckAccess()) { _ = Dispatcher.BeginInvoke(OnThemesChanged); return; }
+        string layout = _everything ? "home" : AppThemes.Layout; Paint paint = AppThemes.Paint; Theme theme = AppThemes.Current; if (theme.Classic && layout != "home") paint = Looks.HomeColors.OfClassic(); string key = $"{layout}{theme.Id}{theme.Stage}{theme.Big}{paint.Key}{AppThemes.Still}";
+        if (key != _lookKey)
+        {
+            _lookKey = key; _look = layout == "home" ? null : Looks.HomeLook.Make(layout, theme, paint, false); LookHost.Child = _look; LookHost.Visibility = _look == null ? Visibility.Collapsed : Visibility.Visible; Everything.Visibility = _look == null ? Visibility.Visible : Visibility.Collapsed;
+            if (_look != null)
+            {
+                StopCanvasPlayback(); _look.WantsAll += () => ShowEverything(true); _look.WantsThemes += () => (Application.Current.MainWindow as ShellWindow)?.Go(typeof(ThemesPage)); _look.WantsSounds += () => (Application.Current.MainWindow as ShellWindow)?.Go(typeof(SoundboardPage));
+            }
+            else { _lastCoverUrl = null; ApplyPendingCanvas(); }
+        }
+        UpdateLook();
+    }
+
+    private void ShowEverything(bool on) { if (_everything == on) return; _everything = on; OnThemesChanged(); UpdateChecklist(); }
+
+    private void UpdateLook()
+    {
+        if (_look != null) try { _look.Show(Looks.LookData.Live()); } catch (Exception ex) { Logger.Warning(LogSource.Core, $"Home layout: {ex.Message}"); }
+        string say = "", button = "";
+        if (_look == null) { if (_everything && AppThemes.Layout != "home") { say = "Every control, for as long as you need it."; button = $"Back to {AppThemes.Layouts.First(l => l.Id == AppThemes.Layout).Name}"; } }
+        else if (SpotifyLiveGate.IsFetchPaused) { say = "Streamify is waiting for your stream to go live before it asks Spotify for songs."; button = "Show me"; }
+        else if (GuidedSetup.ShouldShowChecklist() || !AccountLinking.HasStreamifyApiToken()) { say = "A few things still need setting up."; button = "Show me"; }
+        LookBar.Visibility = say.Length > 0 ? Visibility.Visible : Visibility.Collapsed; if (TxtLookBar.Text != say) { TxtLookBar.Text = say; BtnLookBar.Content = button; }
+    }
+
+    private void BtnLookBar_Click(object sender, RoutedEventArgs e) => ShowEverything(_look != null);
 
     public static void RefreshChecklist()
     {
@@ -216,6 +253,8 @@ public partial class OverviewPage
             StopCanvasVisual();
             return;
         }
+
+        if (_look != null) return; // no room for the video in a theme's Home
 
         string path = _pendingCanvasPath;
         if (string.IsNullOrEmpty(path) && GlobalObjects.Canvas is { Item1: true })

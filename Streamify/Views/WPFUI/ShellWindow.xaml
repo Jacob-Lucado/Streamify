@@ -543,6 +543,15 @@
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem
+                    Content="Themes"
+                    TargetPageTag="themes"
+                    TargetPageType="{x:Type pages:ThemesPage}"
+                    ToolTip="Change how Streamify looks">
+                    <ui:NavigationViewItem.Icon>
+                        <ui:SymbolIcon Style="{StaticResource NavSymbolIconStyle}" Symbol="Color24" />
+                    </ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                     Content="Radio"
                     TargetPageTag="radio"
                     TargetPageType="{x:Type pages:RadioPage}"
