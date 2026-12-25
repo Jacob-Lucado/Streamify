@@ -117,9 +117,16 @@ public sealed class RadioPage : Page
         r.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { One(s.Name, 14, bold: true), about } }); to.Children.Add(r);
     }
 
+    private static readonly System.Net.Http.HttpClient Logos = new() { Timeout = TimeSpan.FromSeconds(8) };
+    /// <summary>A station's logo, read and shrunk away from the window so a long list doesn't hold it up.</summary>
+    private static Task<BitmapImage> LogoAsync(string url, int size) => Task.Run(async () =>
+    {
+        try { using System.IO.MemoryStream m = new(await Logos.GetByteArrayAsync(url).ConfigureAwait(false)); BitmapImage i = new(); i.BeginInit(); i.StreamSource = m; i.DecodePixelWidth = size; i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); i.Freeze(); return i; } catch { return null; } // a logo that isn't a picture
+    });
+
     private static async void Picture(Border b, string url, int size)
     {
-        b.Tag = url; b.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); if (await RadioDirectory.LogoAsync(url, size) is { } i && (string)b.Tag == url) b.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill };
+        b.Tag = url; b.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); if (await LogoAsync(url, size) is { } i && (string)b.Tag == url) b.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill };
     }
     private static SymbolIcon Wave(double size) { SymbolIcon i = new(SymbolRegular.Live24) { FontSize = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; i.SetResourceReference(ForegroundProperty, "TextFillColorSecondaryBrush"); return i; }
     private static TextBlock One(string s, double size, bool dim = false, bool bold = false) { TextBlock t = CountersPage.Text(s, size, dim, bold); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
