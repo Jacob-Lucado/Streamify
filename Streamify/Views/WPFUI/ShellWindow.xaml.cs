@@ -573,6 +573,12 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         pages.Add(("Theme-back", () => { Looks.LookData.Pretend = false; AppThemes.Use("classic"); return Task.CompletedTask; }));
         foreach (string tag in new[] { "Spotify", "Twitch", "TwitchSongRequest" }) pages.Add(("Settings-" + tag, () => OpenSettingsTabAsync(tag)));
         string[] args = Environment.GetCommandLineArgs(); int only = Array.IndexOf(args, "--only"); if (only >= 0 && only + 1 < args.Length) pages.RemoveAll(p => !p.Item1.StartsWith(args[only + 1], StringComparison.Ordinal));
+        if (args.Contains("--use"))
+        {
+            pages.RemoveAll(p => p.Item1.StartsWith("Theme-", StringComparison.Ordinal) || p.Item1.StartsWith("In-", StringComparison.Ordinal) || p.Item1 is "Studio" or "SoundCloud" or "Settings");
+            foreach (var x in new[] { "System", "Appearance", "Output", "Twitch", "TwitchRewards", "TwitchPolls", "TwitchSongRequest", "TwitchCommands", "TwitchResponses", "Spotify", "Youtube", "WebServer", "Proxy", "Config" }) if (!pages.Exists(p => p.Item1 == "Settings-" + x)) pages.Add(("Settings-" + x, () => OpenSettingsTabAsync(x)));
+            await UseTour.Run(this, dir, pages, "quit|restart|reboot|exit|log ?out|sign out|uninstall|reset everything|factory", () => (_shown, _shown?.GetType().Name ?? ""), () => Environment.Exit(0)); return;
+        }
         await SizeTour.Run(this, dir, pages, new[] { (720, 440), (900, 500), (1366, 728), (2560, 1400) }, () => Environment.Exit(0));
     }
 
