@@ -26,7 +26,8 @@ namespace Streamify.Util.General
     /// <summary>For testing: uses every page like a person would. Presses each button, flips each switch, opens each list and types in each box, and writes down what breaks, freezes or never finishes loading.</summary>
     internal static class UseTour
     {
-        [DllImport("user32.dll")] private static extern bool EnumWindows(Func<IntPtr, IntPtr, bool> f, IntPtr p);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(Each f, IntPtr p);
+        private delegate bool Each(IntPtr h, IntPtr p);
         [DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -55,7 +56,8 @@ namespace Streamify.Util.General
                 {
                     var next = (page().root is { } r0 ? Things(r0) : new()).Select(c => (c, id: Name(c))).FirstOrDefault(x => !tried.Contains(x.id)); if (next.c == null) break;
                     tried.Add(next.id); _now = $"{name} > {next.id}"; if (no.IsMatch(next.id)) continue;
-                    try { Use(next.c); pressed++; } catch (ElementNotEnabledException) { } catch (Exception e) { Say($"BROKE {_now}: {e.GetType().Name} {e.Message.Split('\n')[0]} | {Where(e)}"); }
+                    File.AppendAllText(Path.Combine(dir, "pressed.txt"), _now + "\n");
+                    try { Use(next.c); pressed++; } catch (ElementNotEnabledException) { Say($"BLOCKED: {_now}"); } catch (Exception e) { Say($"BROKE {_now}: {e.GetType().Name} {e.Message.Split('\n')[0]} | {Where(e)}"); }
                     await Task.Delay(260); await Others(w, dir, name); Lists(w);
                     if (!w.IsVisible) { Say($"HID the window: {_now}"); w.Show(); }
                     if (page().where != here) { try { await open(); await Task.Delay(700); here = page().where; } catch { } }
