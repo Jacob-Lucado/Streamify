@@ -47,6 +47,7 @@ namespace Streamify.Util.General
             var beat = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(60) }; beat.Tick += (_, _) => { if (last.ElapsedMilliseconds > 900) Say($"FROZE {last.ElapsedMilliseconds} ms: {_now}"); last.Restart(); }; beat.Start();
             _ = Task.Run(async () => { while (!over) { await Task.Delay(700); CloseBoxes(); if (last.ElapsedMilliseconds > 45000) { Say($"STUCK for good: {_now}"); Environment.Exit(3); } } });
             w.WindowState = WindowState.Normal; w.Left = w.Top = 0; w.Width = 1100; w.Height = 720;
+            string from = Environment.GetEnvironmentVariable("USE_FROM"); if (!string.IsNullOrEmpty(from)) pages = pages.SkipWhile(p => p.name != from);
             foreach (var (name, open) in pages)
             {
                 _now = name; try { await open(); } catch (Exception e) { Say($"BROKE opening {name}: {e.Message}"); continue; }
@@ -78,7 +79,7 @@ namespace Streamify.Util.General
                 case Slider s: double v = s.Value; s.Value = s.Minimum; s.Value = s.Maximum; s.Value = v; break;
                 case ButtonBase b:
                     var p = UIElementAutomationPeer.CreatePeerForElement(b);
-                    if (b is ToggleButton && p?.GetPattern(PatternInterface.Toggle) is IToggleProvider g) { g.Toggle(); if (b is CheckBox || b.GetType().Name.Contains("Switch")) b.Dispatcher.BeginInvoke(() => { try { g.Toggle(); } catch { } }, DispatcherPriority.Background); }
+                    if (b is ToggleButton && p?.GetPattern(PatternInterface.Toggle) is IToggleProvider g) { b.Dispatcher.BeginInvoke(() => { try { g.Toggle(); } catch { } }); if (b is CheckBox || b.GetType().Name.Contains("Switch")) b.Dispatcher.BeginInvoke(() => { try { g.Toggle(); } catch { } }, DispatcherPriority.Background); }
                     else if (p?.GetPattern(PatternInterface.Invoke) is IInvokeProvider i) i.Invoke();
                     else if (p?.GetPattern(PatternInterface.SelectionItem) is ISelectionItemProvider s) s.Select();
                     else b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, b));

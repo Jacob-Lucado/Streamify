@@ -2869,7 +2869,7 @@ namespace Streamify.Views.WPFUI.Controls
             Settings.UseDefaultBrowser = ((ToggleSwitch)sender).IsChecked == true;
         }
 
-        private async void TglDonationReminder_OnToggled(object sender, RoutedEventArgs e)
+        private void TglDonationReminder_OnToggled(object sender, RoutedEventArgs e)
         {
             if (IgnoreControlEvents)
                 return;
@@ -2877,30 +2877,6 @@ namespace Streamify.Views.WPFUI.Controls
                 return;
 
             Settings.DonationReminder = ((ToggleSwitch)sender).IsChecked == true;
-            if (!((ToggleSwitch)sender).IsChecked == true) return;
-
-            AppDialogResult msgResult = await ShowMsgAsync(
-                Loc("window_settings_premium_reminder_title", "Premium reminders off"),
-                Loc("window_settings_premium_reminder_body",
-                    "Streamify stays free. Premium adds stream recap, top songs and requesters, cloud sync, and extra widgets.\n\nYou can still open Streamify Premium any time from Home or About."),
-                AppDialogStyle.PrimaryAndSecondary,
-                new AppDialogSettings
-                {
-                    PrimaryButtonText = Loc("common_close", "Close"),
-                    NegativeButtonText = Loc("cta_premium", "Streamify Premium")
-                });
-            switch (msgResult)
-            {
-                case AppDialogResult.Secondary:
-                    AccountLinking.OpenPremium();
-                    return;
-
-                case AppDialogResult.Primary:
-                    break;
-
-                default:
-                    return;
-            }
         }
 
         private void BtnLogInTwitchAlt_Click(object sender, RoutedEventArgs e)

@@ -74,7 +74,7 @@ public sealed class RadioPage : Page
         if (tag == null && text.Length < 2) { _said.Text = "Type at least two letters."; return; }
         if (tag == null && Uri.TryCreate(text, UriKind.Absolute, out Uri u) && u.Scheme is "http" or "https") { RadioStation s = new() { Name = u.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? u.Host[4..] : u.Host, Url = text, About = "Added from a link" }; _said.Text = "Try it first. If it plays, keep it."; Row(_found, s, false); return; }
         _said.Text = "Looking…"; List<RadioStation> l = await RadioDirectory.FindAsync(text, tag); if (mine != _asked) return;
-        _said.Text = l == null ? "The station directory didn't answer. Try again in a minute, or paste a stream link." : l.Count == 0 ? "No stations by that name." : tag != null ? $"{kind}, most played first." : "Most played first."; foreach (RadioStation s in l ?? []) Row(_found, s, false);
+        _said.Text = l == null ? "The station directory didn't answer. Try again in a minute, or paste a stream link." : l.Count == 0 ? "No stations by that name." : tag != null ? $"{kind}, most played first." : "Most played first."; int n = 0; foreach (RadioStation s in l ?? []) { if (mine != _asked) return; Row(_found, s, false); if (++n % 4 == 0) await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background); } // a few at a time, so the window keeps answering
     }
 
     private void Draw()
@@ -117,9 +117,9 @@ public sealed class RadioPage : Page
         r.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { One(s.Name, 14, bold: true), about } }); to.Children.Add(r);
     }
 
-    private static void Picture(Border b, string url, int size)
+    private static async void Picture(Border b, string url, int size)
     {
-        try { BitmapImage i = new(); i.BeginInit(); i.UriSource = new Uri(url); i.DecodePixelWidth = size; i.CacheOption = BitmapCacheOption.OnLoad; i.EndInit(); b.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill }; } catch { b.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); } // a logo that isn't a picture
+        b.Tag = url; b.SetResourceReference(Border.BackgroundProperty, "ControlFillColorSecondaryBrush"); if (await RadioDirectory.LogoAsync(url, size) is { } i && (string)b.Tag == url) b.Background = new ImageBrush(i) { Stretch = Stretch.UniformToFill };
     }
     private static SymbolIcon Wave(double size) { SymbolIcon i = new(SymbolRegular.Live24) { FontSize = size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; i.SetResourceReference(ForegroundProperty, "TextFillColorSecondaryBrush"); return i; }
     private static TextBlock One(string s, double size, bool dim = false, bool bold = false) { TextBlock t = CountersPage.Text(s, size, dim, bold); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }

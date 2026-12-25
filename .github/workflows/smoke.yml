@@ -202,6 +202,7 @@ jobs:
         run: |
           New-Item out\portable.txt -Force | Out-Null; Set-Content out\AppConfig.yaml "player: SoundCloud`nsetupCompleted: true`nsetupWizardVersion: 999"
           if ("${{ matrix.net }}" -eq "offline") { $env:HTTPS_PROXY = $env:HTTP_PROXY = $env:ALL_PROXY = "http://127.0.0.1:9" }
+          $env:USE_FROM = "Radio"
           $p = Start-Process out\Streamify.exe "--sizes $pwd\use --use" -PassThru; $t = Get-Date
           while (-not $p.HasExited -and ((Get-Date) - $t).TotalMinutes -lt 42) { Start-Sleep 12; Get-Process msedge, SystemSettings, notepad, taskmgr, control, WinStore.App -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
           Get-Content use\use.txt

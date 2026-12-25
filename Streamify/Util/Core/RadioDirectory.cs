@@ -27,7 +27,13 @@ namespace Streamify.Util.Core
     internal static class RadioDirectory
     {
         private static readonly HttpClient Http = Make(); private static readonly string[] Servers = ["https://all.api.radio-browser.info", "https://de1.api.radio-browser.info", "https://de2.api.radio-browser.info"];
-        private static HttpClient Make() { HttpClient h = new() { Timeout = TimeSpan.FromSeconds(8) }; h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Streamify/1.0 (steamvaluechecker.com/streamify)"); return h; }
+        private static HttpClient Make() { HttpClient h = new() { Timeout = TimeSpan.FromSeconds(5) }; h.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Streamify/1.0 (steamvaluechecker.com/streamify)"); return h; }
+
+        /// <summary>A station's logo, read and shrunk away from the window so a long list doesn't hold it up.</summary>
+        public static Task<System.Windows.Media.Imaging.BitmapImage> LogoAsync(string url, int size) => Task.Run(async () =>
+        {
+            try { using System.IO.MemoryStream m = new(await Http.GetByteArrayAsync(url).ConfigureAwait(false)); System.Windows.Media.Imaging.BitmapImage i = new(); i.BeginInit(); i.StreamSource = m; i.DecodePixelWidth = size; i.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; i.EndInit(); i.Freeze(); return i; } catch { return null; }
+        });
 
         private static async Task<string> GetAsync(string path)
         {
