@@ -206,7 +206,7 @@ namespace Streamify.Util.Core.Actions
         }
 
         // ---------- variables in text: %user%, %song%, %random:1-6% … ----------
-        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%gamestats%", "%specs%", "%fps%", "%playtime%", "%gpu%", "%cpu%", "%ram%", "%temp%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
+        public static readonly string[] Variables = { "%user%", "%input%", "%message%", "%reward%", "%bits%", "%viewers%", "%raider%", "%months%", "%tier%", "%count%", "%song%", "%artist%", "%requester%", "%requestTitle%", "%game%", "%gamestats%", "%specs%", "%fps%", "%playtime%", "%town%", "%townlevel%", "%townwins%", "%townplace%", "%news%", "%gpu%", "%cpu%", "%ram%", "%temp%", "%time%", "%date%", "%random:1-100%", "%global:name%", "%counter:name%", "%timer:name%", "%mood%", "%channel%", "%scene%" };
 
         public static string Fill(string text, Dictionary<string, string> a)
         {
@@ -232,7 +232,7 @@ namespace Streamify.Util.Core.Actions
                     case "timer" when arg.Length > 0: return Counters.FindClock(arg)?.Time ?? "";
                     default:
                         foreach (var kv in a) if (kv.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) return kv.Value ?? "";
-                        return key == "game" ? BoosterLink.Game : BoosterLink.Word(key) ?? m.Value;
+                        return key == "game" ? BoosterLink.Game : BoosterLink.Word(key) ?? TownLink.Word(key) ?? m.Value;
                 }
             });
         }
@@ -431,6 +431,9 @@ namespace Streamify.Util.Core.Actions
             "specs" => new StreamAction { Name = "!specs", Triggers = { new() { Kind = "command", Value = "!specs, !pc" } }, Steps = { new() { Kind = "reply", A = "🖥️ %specs%" } }, UserCooldownSeconds = 15 },
             "fps" => new StreamAction { Name = "!fps", Triggers = { new() { Kind = "command", Value = "!fps, !game" } }, Steps = { new() { Kind = "reply", A = "🎮 %gamestats%" } }, UserCooldownSeconds = 15 },
             "newgame" => new StreamAction { Name = "Say what I'm playing", Triggers = { new() { Kind = "gameopen" } }, Steps = { new() { Kind = "chat", A = "🎮 Now playing %game%!" } } },
+            "town" => new StreamAction { Name = "!town", Triggers = { new() { Kind = "command", Value = "!town, !hometown" } }, Steps = { new() { Kind = "reply", A = "🏝️ %town%" } }, UserCooldownSeconds = 15 },
+            "townnews" => new StreamAction { Name = "Hometown news", Triggers = { new() { Kind = "townwin" }, new() { Kind = "towngold" }, new() { Kind = "townlevel" } }, Steps = { new() { Kind = "chat", A = "🏝️ %news%!" } } },
+            "townmusic" => new StreamAction { Name = "Storm run music", Triggers = { new() { Kind = "townstart" } }, Steps = { new() { Kind = "favorite" } } },
             _ => new StreamAction()
         };
         public static readonly (string id, string name, string blurb, string icon)[] Templates =
@@ -445,6 +448,9 @@ namespace Streamify.Util.Core.Actions
             ("specs", "!specs command", "Tells viewers what's in your PC. Lucado Booster has to be open.", "Desktop24"),
             ("fps", "!fps command", "Your game, your FPS and how long you've been playing. Lucado Booster has to be open.", "TopSpeed24"),
             ("newgame", "Say what I'm playing", "A message in chat when you start a game. Lucado Booster has to be open.", "Games24"),
+            ("town", "!town command", "How you're doing in Hometown: your level, your wins, or the storm run you're in. Needs the app signed in with Upload song info on.", "Location24"),
+            ("townnews", "Hometown news", "Tells chat when you win a storm run, win gold in a race or climb ten levels.", "Megaphone24"),
+            ("townmusic", "Storm run music", "Queues one of your favorites when you drop into a storm run. Pick a list to get the hype ones.", "Flash24"),
             ("brb", "BRB hotkey", "Ctrl+Shift+B switches OBS to your BRB scene and pauses the music.", "Keyboard24"),
         };
     }

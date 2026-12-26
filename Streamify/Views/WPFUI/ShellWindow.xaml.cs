@@ -490,7 +490,7 @@ public partial class ShellWindow : IAppShell, INotifyPropertyChanged
         PsaManager.ListUpdated -= OnPsaListUpdated;
         PsaManager.ListUpdated += OnPsaListUpdated;
         PsaManager.Start();
-        WebRequestPoller.Start();
+        WebRequestPoller.Start(); NowOut.Start();
         VrBridge.Start();
         AudioLevels.Start();
         DiscordPresence.Start();

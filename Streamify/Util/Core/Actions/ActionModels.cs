@@ -96,6 +96,11 @@ namespace Streamify.Util.Core.Actions
             new("gameopen", "A game or program opens", "Input", "The program, like eldenring.exe (blank for any game, with Lucado Booster open)"),
             new("gameclose", "A game or program closes", "Input", "The program, like eldenring.exe (blank for any game, with Lucado Booster open)"),
             new("obsscene", "OBS switched scene", "OBS", "Scene name (blank for any)"),
+            new("townstart", "I drop into a storm run", "Hometown"),
+            new("townend", "My storm run ends without a win", "Hometown"),
+            new("townwin", "I win a storm run", "Hometown"),
+            new("townlevel", "I climb ten levels", "Hometown"),
+            new("towngold", "I win gold in a race", "Hometown"),
             new("start", "Streamify starts", "Streamify"),
             new("websocket", "Called from a Stream Deck or the local API", "Streamify", "(nothing needed) call run_action with this action's name"),
         };
