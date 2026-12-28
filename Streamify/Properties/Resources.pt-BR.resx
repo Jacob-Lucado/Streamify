@@ -1857,7 +1857,7 @@
     <comment>Context: Section header for hourly CSV artist blocklist sync.</comment>
   </data>
   <data name="window_settings_artist_blocklist_sync_hint" xml:space="preserve">
-    <value>Baixe de hora em hora um CSV HTTPS (ex. raw GitHub) e adicione artistas à lista Spotify. Defina o mapeamento de colunas uma vez após Detectar.</value>
+    <value>Baixe de hora em hora um CSV HTTPS e adicione artistas à lista Spotify. Defina o mapeamento de colunas uma vez após Detectar.</value>
     <comment>Context: Description of artist blocklist CSV sync feature.</comment>
   </data>
   <data name="window_settings_csv_url" xml:space="preserve">

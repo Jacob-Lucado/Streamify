@@ -601,7 +601,7 @@ namespace Streamify.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GitHub.
+        ///   Looks up a localized string similar to Report a problem.
         /// </summary>
         public static string menu_github {
             get {

@@ -2041,7 +2041,7 @@
     <comment>Context: Section header for hourly CSV artist blocklist sync.</comment>
   </data>
   <data name="window_settings_artist_blocklist_sync_hint" xml:space="preserve">
-    <value>Кожную гадзіну спампоўвайце HTTPS CSV (напрыклад raw GitHub) і дадавайце выканаўцаў у блокліст Spotify. Наладзьце слупкі адзін раз, а затым націсніце «Знасці».</value>
+    <value>Кожную гадзіну спампоўвайце HTTPS CSV і дадавайце выканаўцаў у блокліст Spotify. Наладзьце слупкі адзін раз, а затым націсніце «Знасці».</value>
     <comment>Context: Description of artist blocklist CSV sync feature.</comment>
   </data>
   <data name="window_settings_csv_url" xml:space="preserve">

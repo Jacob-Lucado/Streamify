@@ -20,12 +20,12 @@ namespace Streamify.Views
     public partial class WindowPatchnotes
     {
         private const string BetaNotesRawUrl =
-            "https://raw.githubusercontent.com/Jacob-Lucado/Streamify/refs/heads/main/docs/releases/beta_update.md";
+            "https://steamvaluechecker.com/streamify/beta-notes.md";
 
         private const string BetaNotesPageUrl =
-            "https://github.com/Jacob-Lucado/Streamify/blob/main/docs/releases/beta_update.md";
+            "https://steamvaluechecker.com/streamify/notes";
 
-        // One template for both GitHub HTML and beta markdown
+        // One template for both release HTML and beta markdown
         private readonly string htmlTemplate = """
                                                <!DOCTYPE html>
                                                <html>
@@ -68,7 +68,7 @@ namespace Streamify.Views
                                                    if (payload.isMarkdown) {
                                                      el.innerHTML = marked.parse(payload.content || "");
                                                    } else {
-                                                     // GitHub already provides sanitized HTML in body_html
+                                                     // The site already sends safe HTML
                                                      el.innerHTML = payload.content || "";
                                                    }
                                                  </script>
@@ -90,7 +90,7 @@ namespace Streamify.Views
             {
                 CbxVersions.Items.Clear();
 
-                Task<List<GitHubReleaseDto>> releasesTask = FetchGitHubReleasesHtmlAsync("Jacob-Lucado", "Streamify");
+                Task<List<ReleaseDto>> releasesTask = FetchReleasesAsync();
                 Task<string> betaNotesTask = App.IsBeta
                     ? FetchBetaMarkdownAsync()
                     : Task.FromResult<string>(null);
@@ -108,11 +108,11 @@ namespace Streamify.Views
                     });
                 }
 
-                List<GitHubReleaseDto> releases = releasesTask.Result;
+                List<ReleaseDto> releases = releasesTask.Result;
                 if (!App.IsBeta)
                     releases.RemoveAll(r => r.IsPrelease);
 
-                foreach (GitHubReleaseDto r in releases)
+                foreach (ReleaseDto r in releases)
                 {
                     CbxVersions.Items.Add(new ReleaseObject
                     {
@@ -181,8 +181,8 @@ namespace Streamify.Views
             public override string ToString() => Version; // makes ComboBox show Version by default
         }
 
-        // Minimal DTO for GitHub API (releases endpoint)
-        private sealed class GitHubReleaseDto
+        // One release, as the site lists them
+        private sealed class ReleaseDto
         {
             [JsonPropertyName("tag_name")] public string TagName { get; set; }
 
@@ -194,24 +194,20 @@ namespace Streamify.Views
         }
 
         // Fetch list of releases including body_html
-        private static async Task<List<GitHubReleaseDto>> FetchGitHubReleasesHtmlAsync(string owner, string repo)
+        private static async Task<List<ReleaseDto>> FetchReleasesAsync()
         {
             using HttpClient client = new();
             client.Timeout = TimeSpan.FromSeconds(15);
 
-            // GitHub requires a User-Agent
             client.DefaultRequestHeaders.UserAgent.ParseAdd("StreamifyInfo");
 
-            // This media type returns body_html in the response
-            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github.v3.html+json");
-
-            string url = $"https://api.github.com/repos/{owner}/{repo}/releases";
+            const string url = "https://steamvaluechecker.com/streamify/releases.json";
             string json = await client.GetStringAsync(url);
 
-            List<GitHubReleaseDto> releases = JsonSerializer.Deserialize<List<GitHubReleaseDto>>(json) ??
-                                              new List<GitHubReleaseDto>();
+            List<ReleaseDto> releases = JsonSerializer.Deserialize<List<ReleaseDto>>(json) ??
+                                              new List<ReleaseDto>();
 
-            // Keep same ordering as GitHub returns (usually newest first)
+            // Newest first
             return releases;
         }
 

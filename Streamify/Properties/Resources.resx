@@ -1613,7 +1613,7 @@
   </data>
   <data name="menu_github" xml:space="preserve">
     <value>Report a problem</value>
-    <comment>Context: Main menu item that opens GitHub repository.</comment>
+    <comment>Context: Main menu item for reporting a problem.</comment>
   </data>
   <data name="menu_discord" xml:space="preserve">
     <value>Discord</value>
@@ -2279,7 +2279,7 @@
     <comment>Context: Section header for hourly CSV artist blocklist sync.</comment>
   </data>
   <data name="window_settings_artist_blocklist_sync_hint" xml:space="preserve">
-    <value>Hourly download an HTTPS CSV (e.g. raw GitHub) and add new artists to the Spotify artist blocklist. Set column mapping once after Detect.</value>
+    <value>Hourly download an HTTPS CSV and add new artists to the Spotify artist blocklist. Set column mapping once after Detect.</value>
     <comment>Context: Description of artist blocklist CSV sync feature.</comment>
   </data>
   <data name="window_settings_csv_url" xml:space="preserve">

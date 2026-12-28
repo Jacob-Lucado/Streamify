@@ -2,66 +2,66 @@
   {
     "name": "AutoUpdater.NET",
     "license": "MIT",
-    "url": "https://github.com/ravibpatel/AutoUpdater.NET"
+    "url": "https://www.nuget.org/packages/Autoupdater.NET.Official"
   },
   {
     "name": "EmbedIO",
     "license": "MIT",
-    "url": "https://github.com/unosquare/embedio"
+    "url": "https://www.nuget.org/packages/EmbedIO"
   },
   {
     "name": "FuzzySharp",
     "license": "MIT",
-    "url": "https://github.com/JakeBayer/FuzzySharp"
+    "url": "https://www.nuget.org/packages/FuzzySharp"
   },
   {
     "name": "HtmlAgilityPack",
     "license": "MIT",
-    "url": "https://github.com/zzzprojects/html-agility-pack"
+    "url": "https://www.nuget.org/packages/HtmlAgilityPack"
   },
   {
     "name": "LiveChartsCore",
     "license": "MIT",
-    "url": "https://github.com/beto-rodriguez/LiveCharts2"
+    "url": "https://www.nuget.org/packages/LiveChartsCore.SkiaSharpView.WPF"
   },
   {
     "name": "Newtonsoft.Json",
     "license": "MIT",
-    "url": "https://github.com/JamesNK/Newtonsoft.Json"
+    "url": "https://www.nuget.org/packages/Newtonsoft.Json"
   },
   {
     "name": "Resource.Embedder",
     "license": "MIT",
-    "url": "https://github.com/MarcStan/Resource.Embedder"
+    "url": "https://www.nuget.org/packages/Resource.Embedder"
   },
   {
     "name": "SkiaSharp",
     "license": "MIT",
-    "url": "https://github.com/mono/SkiaSharp"
+    "url": "https://www.nuget.org/packages/SkiaSharp"
   },
   {
     "name": "SpotifyAPI-NET",
     "license": "MIT",
-    "url": "https://github.com/JohnnyCrazy/SpotifyAPI-NET"
+    "url": "https://www.nuget.org/packages/SpotifyAPI.Web"
   },
   {
     "name": "TwitchLib",
     "license": "MIT",
-    "url": "https://github.com/TwitchLib/TwitchLib"
+    "url": "https://www.nuget.org/packages/TwitchLib"
   },
   {
     "name": "Unosquare.Swan",
     "license": "MIT",
-    "url": "https://github.com/unosquare/swan"
+    "url": "https://www.nuget.org/packages/Unosquare.Swan.Lite"
   },
   {
     "name": "WPF-UI",
     "license": "MIT",
-    "url": "https://github.com/lepoco/wpfui"
+    "url": "https://www.nuget.org/packages/WPF-UI"
   },
   {
     "name": "YamlDotNet",
     "license": "MIT",
-    "url": "https://github.com/aaubry/YamlDotNet"
+    "url": "https://www.nuget.org/packages/YamlDotNet"
   }
 ]

@@ -88,7 +88,7 @@
                             <ui:TextBox
                                 x:Name="TbImportUrl"
                                 PlaceholderText="https://…"
-                                Text="https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/refs/heads/main/SpotifyAiArtists.csv" />
+                                Text="https://steamvaluechecker.com/streamify/ai-artists.csv" />
                         </DockPanel>
 
                         <ui:Button
