@@ -432,7 +432,7 @@ namespace Streamify.Util.Core.Actions
             "fps" => new StreamAction { Name = "!fps", Triggers = { new() { Kind = "command", Value = "!fps, !game" } }, Steps = { new() { Kind = "reply", A = "🎮 %gamestats%" } }, UserCooldownSeconds = 15 },
             "newgame" => new StreamAction { Name = "Say what I'm playing", Triggers = { new() { Kind = "gameopen" } }, Steps = { new() { Kind = "chat", A = "🎮 Now playing %game%!" } } },
             "town" => new StreamAction { Name = "!town", Triggers = { new() { Kind = "command", Value = "!town, !hometown" } }, Steps = { new() { Kind = "reply", A = "🏝️ %town%" } }, UserCooldownSeconds = 15 },
-            "townnews" => new StreamAction { Name = "Hometown news", Triggers = { new() { Kind = "townwin" }, new() { Kind = "towngold" }, new() { Kind = "townlevel" } }, Steps = { new() { Kind = "chat", A = "🏝️ %news%!" } } },
+            "townnews" => new StreamAction { Name = "Hometown news", Triggers = { new() { Kind = "townwin" }, new() { Kind = "towngold" }, new() { Kind = "townlevel" }, new() { Kind = "townboss" }, new() { Kind = "townplanet" } }, Steps = { new() { Kind = "chat", A = "🏝️ %news%!" } } },
             "townmusic" => new StreamAction { Name = "Storm run music", Triggers = { new() { Kind = "townstart" } }, Steps = { new() { Kind = "favorite" } } },
             _ => new StreamAction()
         };

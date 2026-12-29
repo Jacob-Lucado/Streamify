@@ -101,6 +101,8 @@ namespace Streamify.Util.Core.Actions
             new("townwin", "I win a storm run", "Hometown"),
             new("townlevel", "I climb ten levels", "Hometown"),
             new("towngold", "I win gold in a race", "Hometown"),
+            new("townboss", "I bring down a giant or beat a planet's boss", "Hometown"),
+            new("townplanet", "I finish a planet", "Hometown"),
             new("start", "Streamify starts", "Streamify"),
             new("websocket", "Called from a Stream Deck or the local API", "Streamify", "(nothing needed) call run_action with this action's name"),
         };

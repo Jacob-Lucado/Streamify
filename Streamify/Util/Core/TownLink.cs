@@ -35,6 +35,9 @@ namespace Streamify.Util.Core
                     if (what == "run") { won = true; Tell("townwin", "⚡", $"Won storm run number {N(f, "n")}"); }
                     else if (what == "level") Tell("townlevel", "🏝️", $"Reached level {N(f, "n")} in Hometown");
                     else if (what == "race") Tell("towngold", "🥇", $"Won gold on {S(f, "race")} in {S(f, "time")}");
+                    else if (what == "giant") Tell("townboss", "💥", $"Brought down {S(f, "name")} in Hometown");
+                    else if (what == "boss") Tell("townboss", "👑", $"Beat {S(f, "name")} in Hometown");
+                    else if (what == "planet") Tell("townplanet", "🪐", $"Finished {S(f, "name")} in Hometown, {N(f, "n")} of 12 planets");
                 }
             if (_in && !was) Tell("townstart", "⚡", "In a storm run in Hometown");
             else if (!_in && was && !won) Tell("townend", "⚡", "The storm run is over");
